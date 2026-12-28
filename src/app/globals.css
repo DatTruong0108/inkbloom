@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --nen: light-dark(#ffffff, #1c0608);
+  --muc: light-dark(#2b090c, #ffeedd);
+  --mo: light-dark(#6d4a4c, #d9b5a8);
+  --do: light-dark(#c00d20, #ff6a5a);
+  --mai: light-dark(#ffc629, #3d0810);
+  --ke: light-dark(#ecd9d5, #5a2229);
+}
+
+@theme inline {
+  --color-nen: var(--nen);
+  --color-muc: var(--muc);
+  --color-mo: var(--mo);
+  --color-do: var(--do);
+  --color-mai: var(--mai);
+  --color-ke: var(--ke);
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-tua: Phudu, "Be Vietnam Pro", sans-serif;
+}
+
+body {
+  background: var(--nen);
+  color: var(--muc);
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
