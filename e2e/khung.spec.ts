@@ -80,6 +80,12 @@ test("trang thử lưu thiệp nằm ngoài khung nên không có tab", async ({
 
 test.describe("tắt JavaScript", () => {
   test.use({ javaScriptEnabled: false });
+  test("vẫn thấy biểu mẫu với giá trị mặc định", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByLabel("Người nhận", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Tôi xưng")).toHaveValue("em");
+    await expect(page.getByLabel("Gọi người nhận là")).toHaveValue("anh");
+  });
   test("vẫn thấy tiêu đề, tab và chuyển được tab", async ({ page }) => {
     await page.goto("/");
     for (const { tab, duongDan, tua } of [...TRANG].reverse()) {

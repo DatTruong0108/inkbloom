@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Đang làm giai đoạn B trên nhánh `feat/giai-doan-b`, xong G1-09. Chốt chặn A còn phần thử `/thu-luu` trên máy thật, cần trước G1-29.
+**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Đang làm giai đoạn B trên nhánh `feat/giai-doan-b`, xong G1-09, G1-10. Chốt chặn A còn phần thử `/thu-luu` trên máy thật, cần trước G1-29.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -365,22 +365,30 @@
 **Skill**: `frontend-ui-engineering`
 
 **Acceptance criteria:**
-- [ ] Mặc định miền Nam. Đổi vùng hoặc người nhận thì “Tôi xưng” và “Gọi là” đổi theo, sửa tay được, tối đa 30 ký tự
-- [ ] Tải lại trang vẫn còn lựa chọn, không nhấp nháy giá trị cũ. Dữ liệu hỏng thì về mặc định
-- [ ] Có dòng xem trước, ví dụ “Con chúc cô Ba năm mới bình an!”
-- [ ] Tắt JavaScript vẫn thấy biểu mẫu, thêm ca vào `e2e/khung.spec.ts` (chuyển từ G1-09)
+- [x] Mặc định miền Nam. Đổi vùng hoặc người nhận thì “Tôi xưng” và “Gọi là” đổi theo, sửa tay được, tối đa 30 ký tự
+- [x] Tải lại trang vẫn còn lựa chọn, không nhấp nháy giá trị cũ. Dữ liệu hỏng thì về mặc định
+- [x] Có dòng xem trước, ví dụ “Con chúc cô Ba năm mới bình an!”
+- [x] Tắt JavaScript vẫn thấy biểu mẫu, thêm ca vào `e2e/khung.spec.ts` (chuyển từ G1-09)
 
 **Verification:**
-- [ ] Tests pass: `npm run e2e -- bieu-mau`, có ca `localStorage` bị chặn và bị hỏng
-- [ ] Manual check: chọn “Chị của ba” ở Bắc, Trung, Nam → bác, o, cô
+- [x] Tests pass: `npm run e2e -- bieu-mau`, có ca `localStorage` bị chặn và bị hỏng
+- [x] Manual check: chọn “Chị của ba” ở Bắc, Trung, Nam → bác, o, cô
 
 **Dependencies:** G1-09
 
 **Files likely touched:**
-- `src/app/(khung)/page.tsx`, `src/app/features/loi-chuc/BieuMau.tsx`, `ChonNguoi.tsx`, `use-lua-chon.ts`
-- `e2e/bieu-mau.spec.ts`
+- `src/app/(khung)/page.tsx`, `src/app/features/loi-chuc/BieuMau.tsx`, `ChonNguoi.tsx`, `use-lua-chon.ts`, `src/lib/lua-chon.ts`
+- `e2e/bieu-mau.spec.ts`, `src/lib/lib.test.ts`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Đổi vùng hoặc người nhận thì luôn điền lại theo bảng**, kể cả ô đã sửa tay. App chỉ nhớ lựa chọn cuối cùng (chủ dự án duyệt).
+- **Rời ô mà bỏ trống thì điền lại mặc định**, nên lời chúc không bao giờ thiếu xưng hô.
+- **Chống nhấp nháy:** script nhỏ đầu biểu mẫu giấu các ô khi máy đã nhớ lựa chọn, nạp xong thì hiện, chậm nhất 3 giây. Bỏ dòng giấu thì test đỏ. G1-11 thêm ô mới vào trong thẻ `form` là được giấu cùng.
+- **“Chị của ba” ở ba vùng** được kiểm bằng test thay cho xem tay.
+- **Khóa trên máy:** `lua-chon`. JavaScript trang chủ 140,9 KB.
 
 ## Task G1-11: Kể chuyện, giọng, thể
 

@@ -3,6 +3,7 @@ import { hiepVan, lucBat, tieng, tuTuyet } from "./tho";
 import { NGUOI_NHAN, VUNG, dien, macDinh } from "./xung-ho";
 import { demCauQuen, demTu, doMuc, kiemLoiChuc, mucCuoi } from "./kiem-tra";
 import { CAM_NANG, KHO, type CauHoi, type CauSan, camNangDung, layCauSan } from "./kho";
+import { LUA_CHON_MAC_DINH, docLuaChon } from "./lua-chon";
 import { giaiMa, maHoa, type Thiep } from "./thiep";
 import { type YeuCau, bocCongThuc, promptLoiChuc, promptSuaTho } from "./prompt";
 
@@ -253,5 +254,30 @@ describe("prompt", () => {
     expect(new Set(da.map((d) => d.hinh)).size).toBe(8);
     expect(new Set(da.map((d) => d.cachMo)).size).toBe(8);
     expect(bocCongThuc(nam, da).cachMo).toBeTruthy(); // cả 8 cách mở đã dùng
+  });
+});
+
+describe("lựa chọn nhớ trên máy", () => {
+  const co = { vung: "bac", nguoi: "chi-cua-bo", toi: "em", goi: "bác Hai" };
+  const doc = (d: unknown) => docLuaChon(JSON.stringify(d));
+
+  test("dữ liệu tốt giữ nguyên, bỏ khoảng trắng thừa và khóa lạ", () => {
+    expect(doc(co)).toEqual(co);
+    expect(doc({ ...co, goi: " bác Hai ", la: 1 })).toEqual(co);
+  });
+  test("chưa có, hỏng, vùng hoặc người nhận lạ thì về mặc định", () => {
+    expect(LUA_CHON_MAC_DINH).toEqual({ vung: "nam", nguoi: "sep", toi: "em", goi: "anh" });
+    for (const c of [null, "", "{hỏng", "null", "5", '"sep"', "[]"]) expect(docLuaChon(c)).toEqual(LUA_CHON_MAC_DINH);
+    for (const d of [
+      { ...co, vung: "tay" },
+      { ...co, nguoi: "cu" },
+      { ...co, nguoi: 1 },
+    ])
+      expect(doc(d)).toEqual(LUA_CHON_MAC_DINH);
+  });
+  test("chỉ xưng hô hỏng thì điền lại ô đó theo bảng", () => {
+    expect(doc({ ...co, toi: "  " })).toEqual({ ...co, toi: "cháu" });
+    expect(doc({ ...co, goi: "a".repeat(31) })).toEqual({ ...co, goi: "bác" });
+    expect(doc({ ...co, toi: 5, goi: undefined })).toEqual({ ...co, toi: "cháu", goi: "bác" });
   });
 });
