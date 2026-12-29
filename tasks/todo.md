@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. G1-05 viết xong, chờ đẩy lên GitHub để chạy PR thử.
+**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. G1-05 xong, chờ bạn khóa nhánh `main`. Việc kế tiếp là G1-06.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -171,8 +171,8 @@
 - [x] Quét lộ key trên lịch sử git và `npm audit` mức cao. Báo cáo được lưu khi hỏng
 
 **Verification:**
-- [ ] Manual check: mở PR thử → mọi bước xanh
-- [ ] Manual check (đột biến): đẩy một lỗi kiểu lên nhánh thử → CI đỏ; bỏ nhánh thử
+- [x] Manual check: mở PR thử → mọi bước xanh
+- [x] Manual check (đột biến): đẩy một lỗi kiểu lên nhánh thử → CI đỏ; bỏ nhánh thử
 - [x] Manual check: `grep GEMINI .github/workflows/ci.yml` không có kết quả
 
 **Dependencies:** G1-03, G1-04
@@ -192,13 +192,14 @@
 4. **Target branches** → **Add target** → **Include default branch**.
 5. Trong **Branch rules**, giữ **Restrict deletions** và **Block force pushes**.
 6. Tick **Require a pull request before merging**, để **Required approvals** là 0, vì bạn không tự duyệt được pull request của mình.
-7. Tick **Require status checks to pass** → **Add checks** → gõ `CI đạt` → chọn mục có nguồn GitHub Actions. Không cần chọn mục nào khác.
+7. Tick **Require status checks to pass** → **Add checks** → gõ `CI passed` → chọn mục trong danh sách gợi ý. Tên phải giống hệt tên job, sai một chữ là pull request chờ mãi. Không cần chọn mục nào khác.
 8. Bấm **Create**. Thử lại: trong pull request đang có CI đỏ, nút merge phải bị khóa.
 
 **Ghi chú thực hiện (2026-12-29):**
 
 - **Đã kiểm trên máy:** chạy đủ mọi bước trong WSL Ubuntu với Node 22.24 và npm 10.9, tất cả xanh, cộng lại chưa tới 30 giây. Lỗi kiểu làm typecheck và build đỏ. Key đã xóa khỏi code vẫn bị bắt trong lịch sử, báo cáo không chứa giá trị key. `actionlint` sạch.
-- **Chưa kiểm được:** hai mục PR thử ở trên, vì nhánh chưa được đẩy lên GitHub. Tài khoản `gh` trên máy (`DatDevNV`) chỉ có quyền đọc repo.
+- **Đã kiểm trên GitHub:** PR #1 xanh cả 7 mục, khoảng 1 phút. PR #2 cố ý sai kiểu: Typecheck đỏ, Build bị bỏ qua, “CI passed” đỏ. Đã đóng PR #2 và xóa nhánh thử.
+- **Còn chờ bạn:** khóa nhánh `main` theo các bước ở trên.
 - **`npm ci --ignore-scripts`:** gói cài đặt không được tự chạy script trong CI. Build và test không cần script nào.
 - **Phiên bản gitleaks** ghi tay trong workflow, Dependabot không tự nâng.
 - **File ngoài danh sách:** `CONSTRAINTS.md` (hai dòng chuyển sang “Đang chặn”), `docs/decisions.md` (D-24, D-25).

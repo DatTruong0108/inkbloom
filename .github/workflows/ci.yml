@@ -1,5 +1,5 @@
 # Kiểm mọi pull request và mọi lần vào main. Không deploy, không dùng key nào.
-# Khóa nhánh main chỉ cần bắt buộc một mục: "CI đạt". Thêm job mới thì thêm tên vào "needs" của job đó.
+# Khóa nhánh main chỉ cần bắt buộc một mục: "CI passed". Thêm job mới thì thêm tên vào "needs" của job đó.
 name: CI
 
 on:
@@ -117,7 +117,7 @@ jobs:
       - run: npm run build
 
   ci-dat:
-    name: CI đạt
+    name: CI passed
     if: always()
     needs: [kiem, an-toan, build]
     runs-on: ubuntu-24.04
