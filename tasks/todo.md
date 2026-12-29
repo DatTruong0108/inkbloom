@@ -297,7 +297,8 @@
 
 **Ghi chú thực hiện (2026-12-29):**
 
-- **Link chính:** https://inkbloom-ruddy.vercel.app. Mở được không cần đăng nhập, thiệp mẫu đúng dấu tiếng Việt, `?tai=1` có lệnh tải về.
+- **Link chính:** https://inkbloom-tora.vercel.app. Mở được không cần đăng nhập, thiệp mẫu đúng dấu tiếng Việt, `?tai=1` có lệnh tải về.
+- **Đổi domain ngày 2026-12-29** sang địa chỉ trên. Các lần kiểm trên link thật ghi ở đây làm với domain cũ.
 - **Trước khi sửa:** hàm chạy ở `iad1` (Mỹ), chưa có `noindex` và header bảo vệ.
 - **Đã kiểm trên máy:** 18 test header, `noindex`, mã mời xanh trên cả hai trình duyệt. Đổi `Referrer-Policy` thành `unsafe-url` thì test mã mời đỏ.
 - **Đã kiểm trên link thật sau khi merge (2026-12-29):** trang chủ và ảnh thiệp có đủ header, `x-vercel-id` của route thiệp có `sin1`.
@@ -530,18 +531,22 @@
 
 ## Task G1-15: Lớp gọi Gemini
 
-**Description:** Một file duy nhất được phép dùng `@google/genai`. Nhận prompt và dạng JSON, trả chữ dần. SDK mặc định không tự thử lại; vẫn ghi rõ `attempts: 1`, vì truyền `retryOptions` mà thiếu trường này thì thành 5 lần. File mở đầu bằng `import "server-only"`.
+**Description:** Một file duy nhất được phép dùng `@google/genai`. Nhận prompt và dạng JSON, trả chữ dần. Mỗi lượt gọi tự chọn JSON Schema, mức suy nghĩ và thời hạn (D-33). SDK mặc định không tự thử lại; vẫn ghi rõ `attempts: 1`, vì truyền `retryOptions` mà thiếu trường này thì thành 5 lần. File mở đầu bằng `import "server-only"`.
 
 **Skill**: `source-driven-development`, `test-driven-development`
 
 **Acceptance criteria:**
 - [ ] Model chính lỗi, 429 hoặc quá hạn thì sang dự phòng. Cả hai hỏng thì báo lỗi có kiểu rõ ràng
 - [ ] Người dùng rời trang thì lượt gọi bị hủy và không gọi model dự phòng
+- [ ] Dạng JSON truyền qua `responseJsonSchema`, kèm `responseMimeType: "application/json"`. Mức suy nghĩ truyền qua `thinkingConfig.thinkingLevel`, giá trị lấy từ enum `ThinkingLevel` của SDK. Văn xuôi không gửi `thinkingConfig`, để model dùng mức mặc định
+- [ ] Có bảng ghi model nào nhận mức nào. Model không nhận mức đó, hoặc không có trong bảng, thì bỏ `thinkingConfig` và vẫn gọi bình thường. Không gọi thử rồi chờ lỗi 400, vì mất một lượt
+- [ ] Không đặt giới hạn token ra quá thấp: phần suy nghĩ cũng tính vào đó, chạm trần thì JSON bị cắt
 - [ ] Thiếu key không làm sập server. Log chỉ có mã lỗi, tên model và thời gian, không có chuyện hay key
 
 **Verification:**
 - [ ] Tests pass: `npm run check:task -- goi-ai` — 429, 500, quá giờ, hủy, thiếu key
 - [ ] Tests pass: máy chủ giả luôn trả 429 nhận đúng 1 request cho mỗi model, cả gọi thường và stream
+- [ ] Tests pass: đọc request máy chủ giả nhận được. Văn xuôi không có mức suy nghĩ, thơ có đúng mức, model dự phòng không hỗ trợ thì không có và chỉ tốn 1 request
 - [ ] Manual check (đột biến): bỏ `attempts`, chỉ để `retryOptions` → test đếm đỏ; hoàn tác
 - [ ] Manual check: import file này từ component trình duyệt → build báo lỗi; hoàn tác
 
@@ -555,49 +560,87 @@
 
 ## Task G1-41: Vòng sửa thơ
 
-**Description:** Hàm thuần nhận sẵn cách gọi AI, để G1-16 đo và G1-24 chạy thật dùng chung một code. Chọn cách **sửa gộp**: thêm `promptSuaNhieuBai` gửi các bài ít lỗi nhất trong một lượt. Lý do: cùng một lượt gọi mà sửa được tới 3 bài, trong khi `promptSuaTho` chỉ thêm được nhiều nhất 1 bài mỗi vòng.
+**Description:** Hàm thuần nhận sẵn cách gọi AI, để G1-16 đo và G1-24 chạy thật dùng chung một code. Chọn cách **ghép câu** (D-32): AI đưa nhiều phương án cho từng câu sai, code thử các cách ghép rồi chấm lại cả bài. Chép `khung-van.ts`, `ghep-cau.ts`, `tho-ai.test.ts` từ `materials/inkbloom-tho.zip` vào `src/lib`, sửa các chỗ hở nêu dưới đây, rồi viết `vong-tho.ts`.
 
 **Skill**: `test-driven-development`
 
 **Acceptance criteria:**
-- [ ] Lượt 1 viết 4 bài. Mỗi vòng sửa đúng 1 lượt gọi, tối đa 2 vòng. Cả lần bấm tối đa 3 lượt, tính cả lượt gọi model dự phòng
-- [ ] Số bài gửi sửa tối đa bằng số bài còn thiếu để đủ 3. Đủ 3 bài đạt thì dừng ngay, không gọi thêm
-- [ ] Bài sửa xong được chấm lại từ đầu bằng `kiemLoiChuc` và luật thơ, phải đủ 4 câu. AI trả thiếu hoặc đảo thứ tự bài không làm nhầm bài
+
+*Vòng sửa*
+- [ ] Lượt đầu xin 6 bài. Mỗi vòng sửa đúng 1 lượt gọi, tối đa 2 vòng. Cả lần bấm tối đa 3 lượt, tính cả lượt gọi model dự phòng
+- [ ] Mỗi vòng gửi tối đa 3 bài ít lỗi nhất, xin 6 phương án cho mỗi câu sai. Đủ 3 bài đạt thì dừng ngay, không gọi thêm
+- [ ] `ghepCau` chấm cả bài bằng luật thơ lẫn `kiemLoiChuc`, ưu tiên giữ nhiều câu gốc nhất. Không cách ghép nào đạt thì bài đó vẫn là hỏng
+- [ ] Vòng 2 chọn lại 3 bài ít lỗi nhất trong các bài còn hỏng. Bài đã sửa ở vòng 1 thì dùng cả phương án cũ lẫn mới, nên nâng mức cắt trong `ghepCau` từ 8 lên 12 phương án mỗi câu
+- [ ] Lượt đầu nhận được cả prompt thường lẫn khung vần, và mức suy nghĩ, để G1-16 so ba cách. Prompt thường cần dạng JSON riêng không có `van`
+
+*Prompt và dữ liệu trả về*
+- [ ] Prompt xin phương án gộp được 3 bài trong một lượt, kèm luật thơ, cặp xưng hô và từ kiêng. `promptPhuongAn` trong zip chỉ nhận 1 bài và chưa có các phần này
+- [ ] JSON trả về ghi rõ số bài và số câu. Ghép theo số đó, không theo thứ tự. AI trả thiếu, thừa, đảo thứ tự hoặc số lạ đều không làm nhầm bài. Prompt đếm từ 1, `ghepCau` đếm từ 0
+- [ ] `promptLoiChuc` đổi “Viết 4 bài thơ” thành 6, và bỏ “Mỗi câu thơ một dòng” vì mỗi câu là một phần tử JSON. Phần văn xuôi không đổi
+- [ ] Xóa `promptSuaTho`, vì ghép câu đã thay (chủ dự án duyệt 2026-12-29). Test của nó trong `lib.test.ts` chuyển thành test cho prompt xin phương án: có câu gốc, từng lỗi, đúng luật của thể. Không bớt `expect` trong file, vì `CONSTRAINTS.md` cấm và `check:fast` sẽ báo. Sửa dòng nhắc “prompt sửa thơ” trong `CLAUDE.md` và ghi thêm các file mới
+
+*Chỗ hở của code mẫu, đã chạy thử ngày 2026-12-29*
+- [ ] Tứ tuyệt sai vần ở câu 4 thì xin phương án cho câu 2 và 4. `cauCanSua` hiện trả câu 3 và 4, trong khi câu 4 vần với câu 2
+- [ ] Bài có câu sai số tiếng thì xin phương án cho cả 4 câu và xếp sau các bài khác. `tuTuyet` dừng ở lỗi số tiếng, `lucBat` bỏ qua câu đó, nên lỗi còn lại bị che và bài trông ít lỗi hơn thật
+- [ ] Bài đúng luật thơ nhưng dính `kiemLoiChuc` thì chấm từng câu để tìm câu có lỗi. Không tìm ra câu nào thì xin cả 4. `cauCanSua` hiện trả danh sách rỗng
+- [ ] Bài không đủ đúng 4 câu, hoặc một câu có xuống dòng, thì loại trước khi sửa. `lucBat` chấp nhận cả bài 2 câu và 6 câu
 
 **Verification:**
-- [ ] Tests pass: `npm run check:task -- vong-tho` — đạt ngay, đạt ở vòng 1, vòng 2, hỏng hết, model chính lỗi giữa chừng. Mỗi ca đếm số lượt gọi
-- [ ] Manual check (đột biến): bỏ bước chấm sau khi sửa → test đỏ; hoàn tác
+- [ ] Tests pass: `npm run check:task -- tho-ai` — đạt ngay, đạt ở vòng 1, vòng 2, hỏng hết, model chính lỗi giữa chừng. Mỗi ca đếm số lượt gọi
+- [ ] Tests pass: 6 test có sẵn trong `tho-ai.test.ts` giữ nguyên. Mỗi chỗ hở ở trên có test riêng
+- [ ] Tests pass: ghép 12 phương án cho cả 4 câu, kèm `kiemLoiChuc`, dưới 2 giây
+- [ ] Manual check (đột biến): bỏ bước chấm sau khi ghép → test đỏ; hoàn tác
 
 **Dependencies:** G1-03
 
 **Files likely touched:**
-- `src/lib/vong-tho.ts`, `src/lib/prompt.ts`, `src/lib/lib.test.ts`
+- `src/lib/vong-tho.ts`, `src/lib/ghep-cau.ts`, `src/lib/khung-van.ts`, `src/lib/tho-ai.test.ts`, `src/lib/prompt.ts`
+- Dọn `promptSuaTho`: `src/lib/lib.test.ts`, `CLAUDE.md`
+- `khung-van.ts` và `ghep-cau.ts` chưa đúng Prettier của dự án: chạy format sau khi chép
 
 **Estimated scope:** Medium
 
 ## Task G1-16: Đo tỷ lệ thơ đạt luật
 
-**Description:** Script gọi thật, làm sớm để biết thơ có khả thi không. Gọi thẳng `vong-tho.ts` nên đo đúng cách sửa gộp sẽ chạy thật. Có nghỉ giữa các lượt để không vượt 15 lượt mỗi phút.
+**Description:** Script gọi thật, làm sớm để biết thơ có khả thi không và chọn cách viết lượt đầu (D-34). Gọi thẳng `vong-tho.ts` nên đo đúng code sẽ chạy thật. Ba cách chỉ khác nhau ở lượt đầu, hai vòng sửa giống hệt nhau:
+
+| Cách | Prompt lượt đầu | Mức suy nghĩ lượt đầu |
+| --- | --- | --- |
+| a | Prompt hiện tại | Mặc định của model |
+| b | Prompt hiện tại | Cao hơn |
+| c | Khung vần | Cao hơn, bằng cách b |
 
 **Skill**: `source-driven-development`
 
 **Acceptance criteria:**
-- [ ] `npm run thu-tho` chạy 10 lần mỗi thể, in tỷ lệ đạt ngay, đạt sau vòng 1, sau vòng 2, hỏng, kèm thời gian và lỗi hay gặp nhất
-- [ ] In trước số lượt tối đa sẽ dùng, tối đa 60 (20 lần, mỗi lần 3 lượt), và in số lượt thật đã dùng. Có tùy chọn chạy ít lần hơn
+- [ ] `npm run thu-tho` chạy 3 cách, mỗi cách 10 lần mỗi thể. Có tùy chọn chạy riêng từng cách, từng thể và chạy ít lần hơn
+- [ ] Cả ba cách đều xin 6 bài, dùng chung bộ câu chuyện mẫu tự đặt ra. Không dùng chuyện thật của ai
+- [ ] In theo từng cách và từng thể: tỷ lệ đạt ngay, đạt sau vòng 1, sau vòng 2, hỏng, thời gian ra bài đầu tiên và lỗi hay gặp nhất. Tỷ lệ tính theo hai kiểu: lần chạy có ít nhất 1 bài đạt, và lần chạy đủ 3 bài
+- [ ] Thời gian ra bài đầu tiên tính tới lúc xong lượt gọi có bài đạt đầu tiên, và ghi rõ là mức trên. Bản chạy thật đọc dần nên có thể nhanh hơn
+- [ ] Đếm số lần chạy quá 40 giây, là thời hạn của thơ (D-06)
+- [ ] In trước số lượt tối đa sẽ dùng, tối đa 180 (3 cách × 2 thể × 10 lần × 3 lượt), và in số lượt thật đã dùng. Chạm 180 thì dừng
+- [ ] Có nghỉ để không quá 15 lượt mỗi phút, tính chung cho cả ba cách. Chạy đủ mất ít nhất 12 phút. Thời gian nghỉ không tính vào thời gian ra bài
+- [ ] Chỉ đo model chính, tắt model dự phòng, để kết quả không lẫn hai model. Lượt gọi lỗi thì đếm riêng, không tính là thơ sai luật
+- [ ] Ghi mọi bài thơ ra `do-tho/`, kèm cách, thể, vòng đạt và lỗi, để bạn đọc chấm độ hay. Thư mục này nằm trong `.gitignore`
+- [ ] Với cách c, đếm số bài có `van` đứng trước `cau` và số bài dùng đúng tiếng đã chọn
 - [ ] Không chạy trong CI, không nằm trong `npm test`
 
 **Verification:**
-- [ ] Bạn chạy `npm run thu-tho`, kết quả ghi vào phần ghi chú
-- [ ] Manual check: `npm test` không gọi mạng
+- [ ] Bạn chạy `npm run thu-tho`, đọc thơ trong `do-tho/`, kết quả ghi vào phần ghi chú
+- [ ] Manual check: `npm test` không gọi mạng. `git status` không thấy `do-tho/`
 
 **Dependencies:** G1-15, G1-41
 
 **Files likely touched:**
-- `scripts/thu-tho.thu.ts`, `vitest.thu.config.mts`, `package.json`
+- `scripts/thu-tho.thu.ts`, `vitest.thu.config.mts`, `package.json`, `.gitignore`
+- `.gitignore` chưa có dấu xuống dòng ở cuối: xuống dòng rồi mới thêm, kẻo dính vào `tasks/prompt.md`
 
 **Estimated scope:** Medium
 
-**Điểm cần bạn quyết:** nếu sau sửa, dưới 80% lượt lục bát có ít nhất 1 bài đạt thì dừng để bàn cách chỉnh prompt hoặc đổi model. Mặc định: không làm tiếp G1-24 khi chưa bàn.
+**Điểm cần bạn quyết:**
+- **Trước khi đo (đã chốt 2026-12-29):** mức “cao hơn” của cách b và c là `MEDIUM`. Hai vòng sửa của cả ba cách cũng dùng `MEDIUM`.
+- **Sau khi đo:** chọn cách a, b hay c, ghi vào `docs/decisions.md`. Không có mặc định, G1-24 chờ quyết định này.
+- Nếu ở cách tốt nhất, sau sửa vẫn dưới 80% lần chạy lục bát có ít nhất 1 bài đạt thì dừng để bàn cách chỉnh prompt hoặc đổi model. Mặc định: không làm tiếp G1-24 khi chưa bàn.
 
 ## Task G1-17: Đọc dần và chọn bản
 
@@ -802,7 +845,7 @@
 - [ ] Bạn mở link mời trong Zalo rồi chọn “Mở bằng trình duyệt”: AI vẫn dùng được
 - [ ] Lời nhắn cho chuyện nặng đã được bạn duyệt
 - [ ] Key không có trong mã gửi xuống trình duyệt: tìm tên biến và giá trị giả trong `.next/static`
-- [ ] Kết quả `npm run thu-tho` đã xem, quyết định đi tiếp giai đoạn D
+- [ ] Kết quả `npm run thu-tho` đã xem, đã chọn cách a, b hoặc c, quyết định đi tiếp giai đoạn D
 - [ ] Không test nào bị `skip`, `npm run check:full` xanh, đã review cả nhánh
 
 ---
@@ -811,12 +854,13 @@
 
 ## Task G1-24: API thơ
 
-**Description:** Thêm lục bát và tứ tuyệt vào route có sẵn. Vòng sửa đã có ở G1-41, việc này nối vào dòng sự kiện: bài đạt gửi ngay, bài sai đang sửa thì báo đúng câu.
+**Description:** Thêm lục bát và tứ tuyệt vào route có sẵn. Vòng ghép câu đã có ở G1-41. Lượt đầu dùng cách bạn chọn sau khi đo ở G1-16. Việc này nối vào dòng sự kiện: bài đạt gửi ngay, bài sai đang sửa thì báo đúng câu.
 
 **Skill**: `test-driven-development`, `api-and-interface-design`
 
 **Acceptance criteria:**
-- [ ] Mọi bài đều qua `kiemLoiChuc` và luật thơ, bài AI viết phải đủ 4 câu. Tối đa 2 vòng sửa, 3 lượt gọi, tổng không quá 40 giây
+- [ ] Chạy đúng cách và mức suy nghĩ đã ghi trong `docs/decisions.md` sau G1-16. Chưa có quyết định thì chưa làm việc này
+- [ ] Mọi bài đều qua `kiemLoiChuc` và luật thơ, kể cả bài vừa ghép câu, và bài AI viết phải đủ 4 câu. Tối đa 2 vòng sửa, 3 lượt gọi, tổng không quá 40 giây
 - [ ] Tứ tuyệt hỏng thì trả `goiY: "luc-bat"`. Lục bát hỏng thì trả văn xuôi với `the` là `van-xuoi`
 - [ ] **Bài sai luật không bao giờ được gửi với `the` là `luc-bat` hoặc `tu-tuyet`**
 
@@ -824,7 +868,7 @@
 - [ ] Tests pass: `npm run check:task -- loi-chuc`. AI giả lập trả bài sai ở mọi vòng, rồi đạt ở vòng 1 và vòng 2. Đếm không quá 3 lượt gọi
 - [ ] Manual check (đột biến): bỏ bước chấm sau khi sửa → test đỏ; hoàn tác
 
-**Dependencies:** G1-16, G1-18
+**Dependencies:** G1-16 (gồm cả quyết định chọn cách), G1-18
 
 **Files likely touched:**
 - `src/app/api/loi-chuc/route.ts`, `route.test.ts`, `src/lib/su-kien.ts`
@@ -857,7 +901,7 @@
 ### Chốt chặn D — Thơ
 
 - [ ] Bạn đọc to 5 bài lục bát và 5 bài tứ tuyệt, ghi bài nào trúc trắc
-- [ ] Chạy lại `npm run thu-tho`, so với kết quả ở G1-16
+- [ ] Chạy lại `npm run thu-tho` riêng cách đã chọn, tối đa 60 lượt gọi, so với kết quả ở G1-16
 - [ ] Ghi thời gian ra bài đầu tiên. Quá 8 giây thì báo số thật và đề xuất
 - [ ] Không test nào bị `skip`, `npm run check:full` xanh, đã review cả nhánh
 
@@ -927,10 +971,12 @@
 **Acceptance criteria:**
 - [ ] `/thiep/[ma]/xem-truoc` trả PNG đúng 1200×630, có tiêu đề và nền của thiệp, không đưa cả lời chúc ra khung chat. Cache dài hạn như ảnh thiệp
 - [ ] Thẻ Open Graph có địa chỉ đầy đủ `https`, kèm chiều rộng, chiều cao và mô tả. Không chứa mã mời
+- [ ] Không ghi cứng domain trong code. Địa chỉ gốc cho thẻ Open Graph lấy từ biến `VERCEL_PROJECT_PRODUCTION_URL` do Vercel tự đặt, chạy trên máy thì dùng `localhost`. Biến này không có sẵn `https://`, phải tự thêm
 - [ ] Link hỏng dùng ảnh mặc định của app. Nhà có tang dùng nền trầm và không ghi “Chúc mừng”
 
 **Verification:**
 - [ ] Tests pass: `npm run check:task -- xem-truoc` — kích thước, header, link hỏng, nhà có tang
+- [ ] Tests pass: có `VERCEL_PROJECT_PRODUCTION_URL` thì địa chỉ ảnh trong thẻ Open Graph là `https` đầy đủ, đúng domain đó. Không có biến thì ra `localhost`
 - [ ] Bạn dán link vào công cụ kiểm link của Zalo (https://developers.zalo.me/tools/debug-sharing), rồi gửi thử trong Zalo và Messenger
 
 **Dependencies:** G1-27
@@ -951,6 +997,7 @@
 - [ ] Xem trước là ảnh thật. Lúc chờ vẽ có bao lì xì rung, nhà có tang thì thay bằng nét mực
 - [ ] Nội dung quá dài báo ngay tại ô, không tạo link hỏng
 - [ ] Link thiệp không bao giờ có `m=`, kể cả khi trang chủ đang mở bằng link mời
+- [ ] Link thiệp lấy domain từ trang đang mở, không ghi cứng
 
 **Verification:**
 - [ ] Tests pass: `npm run e2e -- thiep`, đi trọn từ viết lời chúc tới mở link. Có ca mở app bằng `?m=` rồi kiểm link copy, link chia sẻ, link ảnh và thẻ Open Graph đều không có mã
@@ -976,6 +1023,7 @@
 - [ ] Cách nào không dùng được thì ẩn hoặc mời cách kế tiếp. Lúc nào cũng còn ít nhất một cách
 - [ ] Trong Zalo trên iPhone: không đưa ra tải thẳng và nhấn giữ. Bảng chia sẻ không chạy thì mời ngay “Mở bằng Safari”, có hình chỉ chỗ bấm và nút copy link
 - [ ] Link mở trình duyệt ngoài giữ nguyên phần `?m=`, cả trên iPhone lẫn Android. Đóng bảng chia sẻ (`AbortError`) không tính là lỗi
+- [ ] Link copy và link chia sẻ lấy domain từ trang đang mở, không ghi cứng
 - [ ] Đã xóa trang thử tạm: `src/app/thu-luu/` và `e2e/thu-luu.spec.ts`
 
 **Verification:**
@@ -1211,6 +1259,7 @@
 - [ ] `README.md` có cách chạy, tên các biến môi trường trên Vercel, cách đổi mã mời, cách nạp câu và thêm nền
 - [ ] Kiểm lại bốn số 113, 117, 111, 115 với nguồn chính thức, ghi nguồn và ngày kiểm vào `docs/decisions.md`
 - [ ] Đã thử quay về bản deploy trước trên Vercel. `docs/decisions.md` khớp code, không còn code gỡ lỗi
+- [ ] Domain đã chốt trước khi gửi link cho mọi người, sau đó không đổi nữa. Đổi domain thì link mời và link thiệp đã gửi có thể hỏng, dữ liệu nhớ trên máy người dùng cũng không theo sang
 
 **Verification:**
 - [ ] `npm run check:full` xanh, `git grep -nE "console\.log|TODO"` trong `src` không có mục nào thiếu lý do

@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-32. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-35. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -64,3 +64,11 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 | Mã | Quyết định | Lý do | Đã loại |
 | --- | --- | --- | --- |
 | D-31 | **Lời cho bạn thân phải thân thiết, hài hước, không sến.** Câu viết sẵn thiếu giọng đang chọn thì bù câu dí dỏm trước, không mượn câu “kính trọng” hay “kiểu xưa” của nhóm dùng chung. Prompt AI ở G1-18 theo cùng ý này | Chủ dự án yêu cầu. Bạn bè xưng tao mày mà nhận câu trang trọng thì gượng | Mượn câu dùng chung như các nhóm khác |
+
+## 2026-12-29: tăng tỷ lệ thơ đúng luật (G1-15, G1-41, G1-16)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-32 | **Sửa thơ bằng ghép câu, thay cho cách sửa gộp ở D-19.** Lượt đầu xin 6 bài. Mỗi vòng 1 lượt gọi, gửi tối đa 3 bài ít lỗi nhất, xin 6 phương án cho mỗi câu sai. Code thử các cách ghép và chấm lại cả bài bằng luật thơ lẫn `kiemLoiChuc`. Giữ từ D-19: cả lần bấm tối đa 3 lượt, tính cả lượt gọi model dự phòng | Viết lại cả bài thì sửa câu này dễ hỏng câu kia. Có nhiều phương án cho từng câu thì code tự tìm được cách ghép đúng luật mà không tốn thêm lượt gọi | Sửa gộp, AI viết lại cả bài: mỗi bài mỗi vòng chỉ có một cơ hội đạt. Thêm vòng sửa: tốn hạn mức và quá 40 giây |
+| D-33 | **Mỗi lượt gọi AI tự chọn mức suy nghĩ và JSON Schema.** Văn xuôi giữ mức mặc định, thơ đặt riêng. Tên tham số theo kiểu dữ liệu của `@google/genai`. Code giữ bảng model nào nhận mức nào, không nhận hoặc không rõ thì bỏ tham số | Văn xuôi cần nhanh, thơ cần đúng luật. Tài liệu trên web viết cho Interactions API, không phải `generateContent` mà dự án dùng | Một mức chung cho mọi lượt: văn xuôi chậm đi. Gọi thử rồi bỏ tham số khi gặp lỗi: mất một trong 3 lượt |
+| D-34 | **Đo ba cách viết lượt đầu rồi chủ dự án chọn:** (a) prompt hiện tại, (b) prompt hiện tại và suy nghĩ cao hơn, (c) khung vần và suy nghĩ cao hơn. Mỗi cách 10 lần mỗi thể, tối đa 180 lượt gọi. G1-24 dùng cách được chọn | Chưa biết suy nghĩ thêm hay khung vần giúp được bao nhiêu, và thơ đúng luật chưa chắc đã hay nên phải đọc | Chọn luôn khung vần: có thể gượng ý mà không biết. Chỉ nhìn tỷ lệ đạt: bỏ qua độ hay |

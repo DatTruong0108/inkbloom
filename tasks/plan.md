@@ -4,6 +4,7 @@
 - Ngày lập: 2026-12-29
 - Mốc: gửi link cho mọi người **chậm nhất thứ Bảy 30/1/2027**. Đêm giao thừa là 5/2/2027 (29 tháng Chạp, năm nay tháng Chạp thiếu), mùng 1 là 6/2/2027
 - Sửa lần 1 theo góp ý ở `tasks/prompt.md`: 2026-12-29. Việc mới: G1-39, G1-40, G1-41
+- Sửa lần 2, tăng tỷ lệ thơ đúng luật: 2026-12-29, **đã duyệt**. Đổi G1-15, G1-41, G1-16, G1-24 (D-32, D-33, D-34)
 - Trạng thái: **đã duyệt 2026-12-29, đang làm**. Danh sách việc để tick nằm ở [todo.md](todo.md)
 
 File này trả lời vì sao và theo thứ tự nào. Tiêu chí nghiệm thu chi tiết nằm ở `todo.md`. Hai file dùng chung mã việc `G1-xx`.
@@ -116,6 +117,9 @@ Cẩm nang: 10/29 câu hỏi đã duyệt, đủ cả ba mức. Số còn chờ 
 13. **Font khai riêng bộ `vietnamese` sẽ tự sinh “vn Fallback” là Arial.** Bản build thử ra `'vn', 'vn Fallback'`, nên chữ không dấu sẽ rơi vào Arial trước khi tới bộ `latin`. Đặt `adjustFontFallback: false` thì chỉ còn `'vnTat'`. ⇒ D-10.
 14. **Vitest không tìm thấy gói `server-only`**, dù Next tự hiểu khi build. Đặt alias tới `next/dist/compiled/server-only/empty.js` thì test chạy. ⇒ G1-15.
 15. **Tổng đài 117 về bạo lực gia đình có thật, ra mắt 8/9/2026.** Các bài báo cũ hơn vẫn ghi 111. ⇒ Giữ 117 trong bản nháp, kiểm lại cả bốn số trước khi ra mắt.
+16. **Tài liệu Gemini trên web viết cho Interactions API** (`response_format`, `thinking_level`), còn dự án gọi `generateContent`. Theo kiểu dữ liệu của `@google/genai` 3.12.0, tên đúng là `responseJsonSchema` kèm `responseMimeType`, và `thinkingConfig.thinkingLevel`. ⇒ G1-15 theo SDK.
+17. **Hai model trong `env.example` mặc định suy nghĩ ở mức `minimal`**, và đều nhận `minimal`, `low`, `medium`, `high`, theo bảng của Google. Tài liệu không nói gửi mức không hỗ trợ thì ra sao. ⇒ Tự giữ bảng model và mức (D-33), đo mức cao hơn ở G1-16.
+18. **Code mẫu ghép câu và khung vần qua đủ 6 test với `tho.ts` hiện có**, nhưng chạy thử thêm thì lộ bốn chỗ hở, ghi trong G1-41. Ghép 6 phương án cho cả 4 câu mất khoảng 16 ms mỗi bài. ⇒ Sửa chỗ hở khi chép vào.
 
 ### Chỗ các tài liệu lệch nhau và cách xử lý
 
@@ -152,11 +156,13 @@ Cẩm nang: 10/29 câu hỏi đã duyệt, đủ cả ba mức. Số còn chờ 
 | D-16 | **Code theo tính năng:** `src/app/features/<tên>/`. Hàm dùng chung không có hiệu ứng phụ ở `src/lib`, phần server ở `src/app/server` | Hợp hướng dẫn chung, không phải dời `src/lib` | Dời code có sẵn |
 | D-17 | **Cẩm nang có lựa chọn người hỏi riêng**, chỉ gồm họ hàng, mặc định “bác” | Đang chọn “bạn thân” bên Lời chúc thì câu đáp cẩm nang không thể xưng “tao” | Dùng chung lựa chọn hai tab |
 | D-18 | **Nền thiệp chỉ dùng JPG hoặc PNG**, chữ thiệp dùng TTF | WebP ra ảnh trắng mà vẫn trả 200 | WebP, AVIF |
-| D-19 | **Sửa thơ theo cụm:** mỗi vòng 1 lượt gọi, gửi cùng lúc các bài ít lỗi nhất, tối đa bằng số bài còn thiếu. Cả lần bấm tối đa 3 lượt, tính cả lượt gọi model dự phòng | Cùng một lượt mà sửa được tới 3 bài, nên dễ đủ 3 bản và không tốn thêm hạn mức. Bài nào đạt ở vòng nào thì giữ luôn | Chỉ sửa bài ít lỗi nhất bằng `promptSuaTho`: mỗi vòng thêm nhiều nhất 1 bài. Sửa từng bài một lượt: có thể tốn 9 lượt |
+| D-19 | *Phần sửa gộp đã được D-32 thay ngày 2026-12-29. Mức tối đa 3 lượt gọi vẫn giữ.* **Sửa thơ theo cụm:** mỗi vòng 1 lượt gọi, gửi cùng lúc các bài ít lỗi nhất, tối đa bằng số bài còn thiếu. Cả lần bấm tối đa 3 lượt, tính cả lượt gọi model dự phòng | Cùng một lượt mà sửa được tới 3 bài, nên dễ đủ 3 bản và không tốn thêm hạn mức. Bài nào đạt ở vòng nào thì giữ luôn | Chỉ sửa bài ít lỗi nhất bằng `promptSuaTho`: mỗi vòng thêm nhiều nhất 1 bài. Sửa từng bài một lượt: có thể tốn 9 lượt |
 | D-20 | **Chuyện bạo lực hoặc tuyệt vọng do code dò, trước khi gọi AI**, dùng chung cho hai API | Chuyện nặng không bị gửi đi và không phụ thuộc AI đoán đúng | Để AI tự nhận ra |
 | D-21 | **Giữ `?m=` trên địa chỉ trang chủ** | Bộ nhớ của Zalo không dùng chung với Safari hay Chrome, xóa đi thì “Mở bằng trình duyệt” mất mã | Xóa sau khi nhớ: gọn hơn nhưng làm hỏng cách mở lại |
 | D-22 | **8 sticker** (bánh tét, bánh chưng, mai, đào, bao lì xì, ấm trà, dưa hấu, đèn lồng). **Thơ viết sẵn 2 câu vẫn dùng**, thơ AI phải đủ 4 câu | Bạn đã chốt | — |
 | D-23 | **Vẫn dùng Gemini gói miễn phí** dù điều khoản ghi “not for consumer use”. Bạn chấp nhận ngày 2026-12-29 | App riêng tư, dưới 50 người, phi thương mại, có mã mời và cổng 18 tuổi | Chỉ dùng câu viết sẵn |
+
+Các quyết định từ D-24 chỉ ghi trong `docs/decisions.md`. Phần thơ xem D-32 (ghép câu), D-33 (mức suy nghĩ) và D-34 (đo ba cách rồi chọn).
 
 **Gói mới, tất cả là `devDependencies`, thêm 0 KB cho người dùng**
 
@@ -259,7 +265,7 @@ Bạn làm nền: duyệt câu, vẽ nền thiệp
 Thứ tự giai đoạn đúng như bạn muốn. Tôi đề xuất ba điều chỉnh nhỏ:
 
 - **Đưa lên Vercel ngay ở giai đoạn A** và thử lưu thiệp có sẵn trong Zalo. Đây là rủi ro chỉ lộ trên máy thật, biết sớm thì còn thời gian đổi cách.
-- **Đo tỷ lệ thơ đạt luật (G1-16) ngay khi gọi được Gemini**, trước khi làm giao diện thơ. Nếu tỷ lệ thấp thì phải chỉnh prompt sớm.
+- **Đo tỷ lệ thơ đạt luật (G1-16) ngay khi gọi được Gemini**, trước khi làm giao diện thơ. So ba cách viết lượt đầu rồi bạn chọn một. Nếu tỷ lệ thấp thì phải chỉnh prompt sớm.
 - **Khung chờ (G1-21) làm trước khi nối AI (G1-19)** để không phải làm phần chờ hai lần.
 
 **Đường găng**, dài 14 bước: `01 → 03 → 09 → 10 → 11 → 12 → 13 → 14 → 28 → 29 → 31 → 35 → 36 → 38`. Còn 27 việc nằm ngoài chuỗi này, tổng 41 việc.
@@ -396,9 +402,9 @@ Cỡ S là 1–2 file, M là 3–5 file. File test đi kèm được tính trong
 
 | Việc | Kết quả và điều kiện xong | File chính | Phụ thuộc | Lệnh kiểm | Skill | Cỡ |
 | --- | --- | --- | --- | --- | --- | --- |
-| **G1-15** Lớp gọi Gemini | Có thời hạn, hủy được, chuyển model dự phòng. Test đếm đúng 1 request mỗi lượt khi gặp 429. Không ghi log chuyện người dùng | `src/app/server/goi-ai.ts`, `goi-ai.test.ts`, `vitest.config.mts` | 03 | `npm run check:task -- goi-ai` | `source-driven-development`, `test-driven-development` | M |
-| **G1-41** Vòng sửa thơ | Mỗi vòng đúng 1 lượt gọi, cả lần tối đa 3 lượt. Có prompt sửa nhiều bài một lượt. Chạy được với AI giả lập | `src/lib/vong-tho.ts`, `src/lib/prompt.ts`, `lib.test.ts` | 03 | `npm run check:task -- vong-tho` | `test-driven-development` | M |
-| **G1-16** Đo tỷ lệ thơ đạt luật | `npm run thu-tho` dùng đúng `vong-tho.ts` sẽ chạy thật, in tỷ lệ đạt ngay, sau từng vòng, hỏng và thời gian, 10 lần mỗi thể | `scripts/thu-tho.thu.ts`, `vitest.thu.config.mts`, `package.json` | 15, 41 | Bạn chạy `npm run thu-tho` | `source-driven-development` | M |
+| **G1-15** Lớp gọi Gemini | Có thời hạn, hủy được, chuyển model dự phòng. Mỗi lượt gọi nhận JSON Schema và mức suy nghĩ riêng, model không hỗ trợ mức đó thì bỏ tham số. Test đếm đúng 1 request mỗi lượt khi gặp 429. Không ghi log chuyện người dùng | `src/app/server/goi-ai.ts`, `goi-ai.test.ts`, `vitest.config.mts` | 03 | `npm run check:task -- goi-ai` | `source-driven-development`, `test-driven-development` | M |
+| **G1-41** Vòng sửa thơ | Lượt đầu 6 bài. Mỗi vòng đúng 1 lượt gọi, gửi tối đa 3 bài, xin 6 phương án mỗi câu sai rồi ghép câu và chấm lại cả bài. Cả lần tối đa 3 lượt. Vá các chỗ hở của code mẫu. Chạy được với AI giả lập | `src/lib/vong-tho.ts`, `ghep-cau.ts`, `khung-van.ts`, `tho-ai.test.ts`, `prompt.ts` | 03 | `npm run check:task -- tho-ai` | `test-driven-development` | M |
+| **G1-16** Đo tỷ lệ thơ đạt luật | `npm run thu-tho` dùng đúng `vong-tho.ts` sẽ chạy thật, so 3 cách ở lượt đầu, 10 lần mỗi thể, tối đa 180 lượt gọi. In tỷ lệ đạt ngay, sau từng vòng, thời gian ra bài đầu tiên, lỗi hay gặp. Ghi thơ ra `do-tho/` để bạn đọc rồi chọn cách | `scripts/thu-tho.thu.ts`, `vitest.thu.config.mts`, `package.json`, `.gitignore` | 15, 41 | Bạn chạy `npm run thu-tho` | `source-driven-development` | M |
 | **G1-17** Đọc dần và chọn bản | Nhận JSON bị cắt giữa chừng vẫn lấy được từng bản. Loại bản sai luật, trùng ý, câu quen thứ hai, và câu vui khi nhà có tang | `src/lib/doc-dan.ts`, `src/lib/chon-ban.ts`, `src/lib/kiem-tra.ts`, `lib.test.ts` | 03 | `npm run test:phu` | `test-driven-development` | M |
 | **G1-39** Dò chuyện bạo lực hoặc tuyệt vọng | Hàm thuần dùng chung cho hai API, kèm khung lời nhắn đã duyệt. Câu nói quen như “mệt muốn chết” không bị bắt nhầm | `src/lib/do-nang.ts`, `src/app/components/LoiNhan.tsx`, `lib.test.ts` | 03 | `npm run check:task -- do-nang` | `test-driven-development`, `security-and-hardening` | M |
 | **G1-18** API văn xuôi | Bản đạt được gửi ngay. JSON hỏng, 429, quá giờ, thiếu key đều ra 3 bản. Chuyện nặng không gọi AI. Nhà có tang chỉ ra lời hỏi thăm. `MA_MOI` trống thì từ chối gọi AI | `api/loi-chuc/route.ts`, `route.test.ts`, `server/kiem-moi.ts`, `src/lib/su-kien.ts` | 15, 17, 39 | `npm run check:task -- loi-chuc` | `api-and-interface-design`, `security-and-hardening` | M |
@@ -414,10 +420,10 @@ Cỡ S là 1–2 file, M là 3–5 file. File test đi kèm được tính trong
 
 | Việc | Kết quả và điều kiện xong | File chính | Phụ thuộc | Lệnh kiểm | Skill | Cỡ |
 | --- | --- | --- | --- | --- | --- | --- |
-| **G1-24** API thơ | Nối `vong-tho.ts` vào route, tổng 40 giây, tối đa 3 lượt gọi. **Test chứng minh thơ sai luật không bao giờ ra với tên thể thơ** | `api/loi-chuc/route.ts`, `route.test.ts`, `src/lib/su-kien.ts` | 16, 18 | `npm run check:task -- loi-chuc` | `test-driven-development`, `api-and-interface-design` | M |
+| **G1-24** API thơ | Nối `vong-tho.ts` vào route, dùng cách bạn chọn sau G1-16, tổng 40 giây, tối đa 3 lượt gọi. **Test chứng minh thơ sai luật không bao giờ ra với tên thể thơ** | `api/loi-chuc/route.ts`, `route.test.ts`, `src/lib/su-kien.ts` | 16, 18 | `npm run check:task -- loi-chuc` | `test-driven-development`, `api-and-interface-design` | M |
 | **G1-25** Giao diện thơ | Dòng chữ nói đúng việc đang làm. Tứ tuyệt hỏng thì mời đổi lục bát, lục bát hỏng thì đưa văn xuôi | `KetQua.tsx`, `use-loi-chuc.ts`, `cho/OngDo.tsx`, `e2e/tho.spec.ts` | 19, 22, 24 | `npm run e2e -- tho` | `frontend-ui-engineering`, `accessibility-engineering` | M |
 
-> **Chốt chặn D.** Bạn thử: 5 bài lục bát, 5 bài tứ tuyệt, đọc to xem có trúc trắc không. Chạy lại `npm run thu-tho` và so với lần đầu.
+> **Chốt chặn D.** Bạn thử: 5 bài lục bát, 5 bài tứ tuyệt, đọc to xem có trúc trắc không. Chạy lại `npm run thu-tho` riêng cách đã chọn, tối đa 60 lượt gọi, và so với lần đầu.
 
 ### Giai đoạn E — Thiệp
 
@@ -462,9 +468,9 @@ Việc 35, 36, 37 là rà soát: lỗi nào cần sửa quá 5 file thì tách t
 
 | Mã | Rủi ro | Mức | Cách giảm |
 | --- | --- | --- | --- |
-| R-01 | **Hết hạn mức Gemini đêm giao thừa.** Đã xem trong AI Studio ngày 2026-12-29: mỗi model 500 lượt mỗi ngày và 15 lượt mỗi phút, hai model cộng lại 1.000 lượt mỗi ngày. Reset lúc 15:00 giờ Việt Nam, nên đêm giao thừa 5/2/2027 và sáng mùng 1 dùng chung. Hạn mức tính theo dự án, tạo thêm key không tăng. Google có thể đổi con số, nên xem lại trước khi ra mắt | **Cao** | “Viết sẵn cho giao thừa” (31). Model dự phòng rồi tới câu viết sẵn (15, 18). Ghi rõ `attempts: 1` và đếm request trong test (D-06). Thơ tối đa 3 lượt mỗi lần bấm (D-19). Giả lập quá tải (37). Bạn xem hạn mức thật ở chốt chặn A |
+| R-01 | **Hết hạn mức Gemini đêm giao thừa.** Đã xem trong AI Studio ngày 2026-12-29: mỗi model 500 lượt mỗi ngày và 15 lượt mỗi phút, hai model cộng lại 1.000 lượt mỗi ngày. Reset lúc 15:00 giờ Việt Nam, nên đêm giao thừa 5/2/2027 và sáng mùng 1 dùng chung. Hạn mức tính theo dự án, tạo thêm key không tăng. Google có thể đổi con số, nên xem lại trước khi ra mắt | **Cao** | “Viết sẵn cho giao thừa” (31). Model dự phòng rồi tới câu viết sẵn (15, 18). Ghi rõ `attempts: 1` và đếm request trong test (D-06). Thơ tối đa 3 lượt mỗi lần bấm (D-32). Đo thơ ở G1-16 tốn tới 180 lượt trong ngày, nên không chạy sát Tết. Giả lập quá tải (37). Bạn xem hạn mức thật ở chốt chặn A |
 | R-02 | **Zalo chặn tải ảnh.** Đã xảy ra trên iPhone 17 Pro Max, iOS 27.2.1 (2026-12-29): nhấn giữ và tải thẳng đều không được, mở bằng Safari thì lưu được. Android chưa thử | **Cao** | Trong Zalo trên iPhone, đường chính là “Mở bằng Safari” kèm hướng dẫn, và copy link (29). Bảng chia sẻ của điện thoại trong Zalo **chưa thử**, chạy được thì thành đường chính |
-| R-03 | **Thơ AI ít bài đạt luật**, nhất là tứ tuyệt | **Cao** | Đo sớm (16). Nếu sau sửa, dưới 80% lượt lục bát có ít nhất 1 bài đạt thì dừng để bàn trước khi làm 24. Luôn có đường lui sang văn xuôi |
+| R-03 | **Thơ AI ít bài đạt luật**, nhất là tứ tuyệt | **Cao** | Ghép câu (41). Đo sớm ba cách rồi chọn (16). Nếu ở cách tốt nhất, sau sửa, dưới 80% lượt lục bát có ít nhất 1 bài đạt thì dừng để bàn trước khi làm 24. Luôn có đường lui sang văn xuôi |
 | R-04 | **Câu chưa duyệt kịp.** Hiện 6 trong 9 nhóm chưa có câu nào, kể cả nhà có tang | **Cao** | Chốt chặn tự động (13). Bạn duyệt 20 câu trước chốt chặn B: nhóm “Dùng cho ai cũng được” và “Nhà có tang”. Không kịp thì các nhóm liên quan vẫn ở “Sắp có” |
 | R-05 | Bản đầu tiên quá 4 giây, thơ quá 8 giây. Thơ phải sửa vòng hai thì gần như chắc chắn quá 8 giây | Trung bình | Đo bằng key thật ở chốt chặn C và D, báo số thật. Bài đạt ngay thì hiện trước, bài đang sửa hiện sau |
 | R-06 | Mã mời lộ, người lạ dùng hết lượt | Trung bình | Mã thật chỉ ở Vercel. Giới hạn theo từng máy chủ. Đổi mã trên Vercel rồi deploy lại |

@@ -12,7 +12,7 @@ Tên app: **Những ngày Xuân đi, Xuân lại lại**. Tên ngắn: **Xuân l
 7. Trong 3 bản, tối đa 1 bản có câu quen kiểu “vạn sự như ý” (`demCauQuen`).
 
 ## Thơ
-AI viết 4 bài, code chấm. Bài đạt hiện ngay. Bài sai gửi lại kèm lỗi cụ thể, tối đa 2 vòng. Tứ tuyệt vẫn hỏng thì mời đổi sang lục bát. Lục bát vẫn hỏng thì đưa văn xuôi. Không bao giờ hiện bài sai luật mà vẫn gọi tên thể thơ.
+AI viết 6 bài, code chấm. Bài đạt hiện ngay. Bài sai thì xin AI nhiều phương án cho từng câu sai, code ghép lại rồi chấm cả bài, tối đa 2 vòng. Tứ tuyệt vẫn hỏng thì mời đổi sang lục bát. Lục bát vẫn hỏng thì đưa văn xuôi. Không bao giờ hiện bài sai luật mà vẫn gọi tên thể thơ.
 
 ## Tab Cẩm nang
 - Danh sách câu hỏi có sẵn, bấm là ra câu đáp, không tốn lượt AI.
