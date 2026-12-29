@@ -312,7 +312,7 @@
 - [x] CI xanh trên `main`, nhánh `main` đã khóa
 - [x] Bạn thử thiệp mẫu trong Zalo trên iPhone: nhấn giữ lưu ảnh, mở link `?tai=1` → ghi cách nào được
   - iPhone 17 Pro Max, iOS 27.2.1 (2026-12-29): trong Zalo nhấn giữ **không được**, tải thẳng **không được**. Mở bằng Safari rồi lưu **được**.
-- [ ] Bạn mở `/thu-luu` trong Zalo trên iPhone, thử đủ 6 cách, bấm xác nhận dưới từng cách, rồi gửi lại phần “Chép kết quả”
+- [x] Bạn mở `/thu-luu` trong Zalo trên iPhone, thử đủ 6 cách, bấm xác nhận dưới từng cách, rồi gửi lại phần “Chép kết quả”
 - [ ] Bạn thử tương tự trên Android (chưa có máy, thử sau, không chặn giai đoạn B)
 - [x] Bạn chạy `npm run kiem-tra-key`: cả hai model chạy được. Ghi hạn mức mỗi ngày và mỗi phút xem trong AI Studio
   - Xem ngày 2026-12-29, gói miễn phí: Gemini 3.5 Flash Lite và 3.1 Flash Lite, **mỗi model** 15 lượt/phút, 250.000 token/phút, 500 lượt/ngày. Các model Flash khác chỉ 20 lượt/ngày, không dùng làm dự phòng được.
@@ -521,7 +521,7 @@
 
 ### Chốt chặn B — Bản chạy được đầu tiên
 
-- [ ] Bạn mở link trong Zalo, viết cho sếp, đồng nghiệp, bạn thân, sao chép và dán thử
+- [x] Bạn mở link trong Zalo, viết cho sếp, đồng nghiệp, bạn thân, sao chép và dán thử
 - [x] Bạn đổi vùng, sửa xưng hô, tải lại trang, xem chế độ tối
 - [x] Bạn đã duyệt các câu “Dùng cho ai cũng được”, đã nạp bằng `npm run kho`. `npm run kho -- --chan` báo mọi nhóm văn xuôi đủ câu
 - [x] [TẠM HOÃN] Bạn đã duyệt các câu “Nhà có tang”, đã nạp bằng `npm run kho`
@@ -539,24 +539,27 @@
 
 ## Task G1-15: Lớp gọi Gemini
 
-**Description:** Một file duy nhất được phép dùng `@google/genai`. Nhận prompt và dạng JSON, trả chữ dần. Mỗi lượt gọi tự chọn JSON Schema, mức suy nghĩ và thời hạn (D-33). SDK mặc định không tự thử lại; vẫn ghi rõ `attempts: 1`, vì truyền `retryOptions` mà thiếu trường này thì thành 5 lần. File mở đầu bằng `import "server-only"`.
+**Description:** Một file duy nhất được phép dùng `@google/genai`. Nhận prompt và dạng JSON, trả chữ dần. Mỗi lượt gọi tự chọn JSON Schema, mức suy nghĩ cho từng model và thời hạn (D-33, D-36, D-37). Chỉ có stream, việc nào cần cả câu trả lời thì gom chữ lại. SDK mặc định không tự thử lại; vẫn ghi rõ `attempts: 1`, vì truyền `retryOptions` mà thiếu trường này thì thành 5 lần. File mở đầu bằng `import "server-only"`.
 
 **Skill**: `source-driven-development`, `test-driven-development`
 
 **Acceptance criteria:**
-- [ ] Model chính lỗi, 429 hoặc quá hạn thì sang dự phòng. Cả hai hỏng thì báo lỗi có kiểu rõ ràng
-- [ ] Người dùng rời trang thì lượt gọi bị hủy và không gọi model dự phòng
-- [ ] Dạng JSON truyền qua `responseJsonSchema`, kèm `responseMimeType: "application/json"`. Mức suy nghĩ truyền qua `thinkingConfig.thinkingLevel`, giá trị lấy từ enum `ThinkingLevel` của SDK. Văn xuôi không gửi `thinkingConfig`, để model dùng mức mặc định
-- [ ] Có bảng ghi model nào nhận mức nào. Model không nhận mức đó, hoặc không có trong bảng, thì bỏ `thinkingConfig` và vẫn gọi bình thường. Không gọi thử rồi chờ lỗi 400, vì mất một lượt
-- [ ] Không đặt giới hạn token ra quá thấp: phần suy nghĩ cũng tính vào đó, chạm trần thì JSON bị cắt
-- [ ] Thiếu key không làm sập server. Log chỉ có mã lỗi, tên model và thời gian, không có chuyện hay key
+- [x] Model chính lỗi, 429 hoặc quá hạn thì sang dự phòng. Cả hai hỏng thì báo lỗi có kiểu rõ ràng
+- [x] Key sai hoặc bị từ chối quyền thì không gọi dự phòng, log có mã riêng `KEY_BI_TU_CHOI`
+- [x] `GEMINI_MODEL` trống thì báo `THIEU_MODEL`. `GEMINI_MODEL_DU_PHONG` trống hoặc trùng model chính thì coi như không có dự phòng
+- [x] Người dùng rời trang thì lượt gọi bị hủy và không gọi model dự phòng
+- [x] Dạng JSON truyền qua `responseJsonSchema`, kèm `responseMimeType: "application/json"`. Mức suy nghĩ truyền qua `thinkingConfig.thinkingLevel`, giá trị lấy từ enum `ThinkingLevel` của SDK. Văn xuôi không gửi `thinkingConfig`, để model dùng mức mặc định
+- [x] Mức suy nghĩ đặt riêng cho model chính và dự phòng. Có bảng ghi model nào nhận mức nào, `gemini-3.1-flash-lite` không có trong bảng. Model không nhận mức đó, hoặc không có trong bảng, thì bỏ `thinkingConfig` và vẫn gọi bình thường. Không gọi thử rồi chờ lỗi 400, vì mất một lượt
+- [x] Không đặt giới hạn token ra quá thấp: phần suy nghĩ cũng tính vào đó, chạm trần thì JSON bị cắt
+- [x] Thiếu key không làm sập server. Log và `LoiGoiAi` chỉ có mã lỗi, tên model, số ms và mã HTTP. Không giữ lỗi gốc của SDK, không có chuyện, chữ AI hay key
 
 **Verification:**
-- [ ] Tests pass: `npm run check:task -- goi-ai` — 429, 500, quá giờ, hủy, thiếu key
-- [ ] Tests pass: máy chủ giả luôn trả 429 nhận đúng 1 request cho mỗi model, cả gọi thường và stream
-- [ ] Tests pass: đọc request máy chủ giả nhận được. Văn xuôi không có mức suy nghĩ, thơ có đúng mức, model dự phòng không hỗ trợ thì không có và chỉ tốn 1 request
-- [ ] Manual check (đột biến): bỏ `attempts`, chỉ để `retryOptions` → test đếm đỏ; hoàn tác
-- [ ] Manual check: import file này từ component trình duyệt → build báo lỗi; hoàn tác
+- [x] Tests pass: `npm run check:task -- goi-ai` — 429, 500, quá giờ, hủy, thiếu key
+- [x] Tests pass: máy chủ giả luôn trả 429 nhận đúng 1 request cho mỗi model
+- [x] Tests pass: in toàn bộ lỗi ra chuỗi, kể cả stack, không thấy chữ AI, prompt hay key
+- [x] Tests pass: đọc request máy chủ giả nhận được từ cả hai model. Văn xuôi không có mức suy nghĩ, thơ có đúng mức, model dự phòng không hỗ trợ thì không có và chỉ tốn 1 request
+- [x] Manual check (đột biến): bỏ `attempts`, chỉ để `retryOptions` → test đếm đỏ; hoàn tác
+- [x] Manual check: import file này từ component trình duyệt → build báo lỗi; hoàn tác
 
 **Dependencies:** G1-03
 
@@ -565,6 +568,12 @@
 - `vitest.config.mts`: alias `server-only` tới `node_modules/next/dist/compiled/server-only/empty.js`, vì Vitest không tìm thấy gói này còn Next thì tự hiểu
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-29):**
+- **Nơi gọi phải xử lý sự kiện `bat-dau`:** gặp nó thì xóa phần JSON đang đọc dở, giữ các bản đã đạt. Đếm nó để biết số lượt gọi đã dùng.
+- **Đột biến:** bỏ `attempts` thì 9 test đỏ. Import từ `ThanhTab.tsx` thì build báo “'server-only' cannot be imported from a Client Component module”. Đã hoàn tác cả hai.
+- **Chạy một file test thì dùng `npm run check:task -- <tên>`.** `npx vitest run` hỏng khi terminal mở bằng `d:` chữ thường.
+- **Chưa gọi Gemini thật qua lớp này.** Lần đầu là lúc bạn chạy `npm run thu-tho` ở G1-16.
 
 ## Task G1-41: Vòng sửa thơ
 
@@ -626,6 +635,7 @@
 - [ ] In theo từng cách và từng thể: tỷ lệ đạt ngay, đạt sau vòng 1, sau vòng 2, hỏng, thời gian ra bài đầu tiên và lỗi hay gặp nhất. Tỷ lệ tính theo hai kiểu: lần chạy có ít nhất 1 bài đạt, và lần chạy đủ 3 bài
 - [ ] Thời gian ra bài đầu tiên tính tới lúc xong lượt gọi có bài đạt đầu tiên, và ghi rõ là mức trên. Bản chạy thật đọc dần nên có thể nhanh hơn
 - [ ] Đếm số lần chạy quá 40 giây, là thời hạn của thơ (D-06)
+- [ ] In thời gian từ lúc gọi tới chữ đầu tiên của từng lượt, để chỉnh lại hạn 15 giây chuyển sang dự phòng của thơ (D-37)
 - [ ] In trước số lượt tối đa sẽ dùng, tối đa 180 (3 cách × 2 thể × 10 lần × 3 lượt), và in số lượt thật đã dùng. Chạm 180 thì dừng
 - [ ] Có nghỉ để không quá 15 lượt mỗi phút, tính chung cho cả ba cách. Chạy đủ mất ít nhất 12 phút. Thời gian nghỉ không tính vào thời gian ra bài
 - [ ] Chỉ đo model chính, tắt model dự phòng, để kết quả không lẫn hai model. Lượt gọi lỗi thì đếm riêng, không tính là thơ sai luật
@@ -713,16 +723,18 @@
 - [ ] Chuyện người dùng kể có nhắc người mới qua đời thì server lặng lẽ ép giọng ấm áp và loại câu đùa. Giao diện không hiện gì khác, không nhắc chữ “tang”. Có test
 - [ ] [TẠM HOÃN] Nhà có tang: luôn là văn xuôi dù yêu cầu ghi thể thơ, mọi bản qua hàm kiểm nhà có tang, thiếu thì chỉ bù bằng câu nhóm tang
 - [ ] Mã mời so ở server, sai trả 403. `MA_MOI` trống, toàn khoảng trắng hoặc chưa đặt thì từ chối mọi yêu cầu gọi AI, kể cả khi mã gửi lên cũng trống. Mã yêu cầu trùng không gọi AI lần hai. Quá 15 giây thì kết thúc bằng câu viết sẵn
+- [ ] Rời trang thì lượt gọi Gemini dừng cả trên Vercel: bật `supportsCancellation` trong `vercel.json` cho route gọi AI, truyền `request.signal` vào `goiAi`. Tài liệu: https://vercel.com/docs/functions/functions-api-reference
 
 **Verification:**
 - [ ] Tests pass: `npm run check:task -- loi-chuc` — JSON hỏng, từ kiêng, sai xưng hô, 429, quá giờ, thiếu key, sai mã mời, `MA_MOI` trống, gọi trùng, chuyện nặng
 - [ ] [TẠM HOÃN] Tests pass: nhà có tang, AI giả lập trả toàn câu vui → ra đủ 3 câu nhóm tang, không câu vui nào lọt
+- [ ] Manual check: trên link Vercel thật, so thời gian chạy của hàm trong trang Logs giữa một lượt rời trang sớm và một lượt để chạy hết. Lượt rời sớm phải ngắn hơn rõ rệt. Không dựa vào log `DA_HUY`, vì Vercel có thể tắt hàm trước khi kịp ghi, và không viết thêm code chỉ để giữ dòng log này
 - [ ] Manual check (đột biến): bỏ qua `kiemLoiChuc` trong route → test đỏ; hoàn tác
 
 **Dependencies:** G1-15, G1-17, G1-39
 
 **Files likely touched:**
-- `src/app/api/loi-chuc/route.ts`, `route.test.ts`, `src/app/server/kiem-moi.ts`, `src/lib/su-kien.ts`
+- `src/app/api/loi-chuc/route.ts`, `route.test.ts`, `src/app/server/kiem-moi.ts`, `src/lib/su-kien.ts`, `vercel.json`
 
 **Estimated scope:** Medium
 
@@ -874,7 +886,7 @@
 
 **Acceptance criteria:**
 - [ ] Chạy đúng cách và mức suy nghĩ đã ghi trong `docs/decisions.md` sau G1-16. Chưa có quyết định thì chưa làm việc này
-- [ ] Mọi bài đều qua `kiemLoiChuc` và luật thơ, kể cả bài vừa ghép câu, và bài AI viết phải đủ 4 câu. Tối đa 2 vòng sửa, 3 lượt gọi, tổng không quá 40 giây
+- [ ] Mọi bài đều qua `kiemLoiChuc` và luật thơ, kể cả bài vừa ghép câu, và bài AI viết phải đủ 4 câu. Tối đa 2 vòng sửa, 3 lượt gọi, tổng không quá 40 giây. Sau 15 giây chưa nhận được chữ nào thì sang dự phòng (D-37), lượt đó vẫn tính vào 3 lượt
 - [ ] Tứ tuyệt hỏng thì trả `goiY: "luc-bat"`. Lục bát hỏng thì trả văn xuôi với `the` là `van-xuoi`
 - [ ] **Bài sai luật không bao giờ được gửi với `the` là `luc-bat` hoặc `tu-tuyet`**
 

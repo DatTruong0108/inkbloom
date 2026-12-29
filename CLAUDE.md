@@ -28,6 +28,7 @@ Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer
 - `src/lib/kiem-tra.ts`: từ kiêng, xưng hô, câu quen, đếm từ, mức nhạy cảm
 - `src/lib/prompt.ts`: prompt lời chúc, prompt sửa thơ, bốc công thức
 - `src/lib/kho.ts` + `src/data/*.json`: câu viết sẵn. Production chỉ dùng câu có `duyet: true`
+- `src/app/server/goi-ai.ts`: gọi Gemini, tự sang model dự phòng. File duy nhất trong app được dùng `@google/genai`
 - `src/lib/thiep.ts` + `src/app/thiep/[ma]/anh/route.tsx`: thiệp nén trong link, vẽ PNG 1080×1920
 
 ## Luật không được phá

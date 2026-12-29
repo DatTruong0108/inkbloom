@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-36. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-38. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -84,3 +84,10 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 **Bị hoãn:** cả G1-14, và phần nhà có tang trong G1-12, 13, 17, 18, 19, 21, 22, 23, 26, 27, 28, 30, 35, 38, 40, chốt chặn B, C, E. Chốt chặn E cần 6 nền bất kỳ, không bắt buộc 2 nền trầm.
 
 **Không bị ẩn:** G1-39 (dò chuyện bạo lực hoặc tuyệt vọng), ba mức nhạy cảm của Cẩm nang, và từ “tang” trong danh sách từ kiêng. G1-18 thêm một tiêu chí: chuyện có nhắc người mới qua đời thì lặng lẽ ép giọng ấm áp và loại câu đùa.
+
+## 2026-12-29: lớp gọi Gemini (G1-15)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-36 | **Mức suy nghĩ đặt riêng cho từng model.** `gemini-3.1-flash-lite` không có trong bảng nên không gửi mức suy nghĩ. Bổ sung D-33, và thay cho ý “cả hai model đều nhận” ở mục 17 của `tasks/plan.md` | Chủ dự án yêu cầu. Tài liệu Gemini không liệt kê model này bản chữ | Một mức chung cho cả hai model |
+| D-37 | **Lúc nào thì sang model dự phòng.** Văn xuôi: 6 giây chưa có bản đạt. Thơ: 15 giây chưa nhận được chữ nào, số tạm, chỉnh sau khi đo ở G1-16. Model chính bị hủy rồi mới gọi dự phòng. Không gọi dự phòng khi người dùng rời trang, hết hạn tổng, hoặc key bị từ chối. Bổ sung D-06 | Hai model dùng chung key, nên key hỏng thì cả hai cùng hỏng. Thơ suy nghĩ lâu nên cần hạn dài hơn | Gọi hai model song song: tốn gấp đôi lượt |
