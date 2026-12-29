@@ -11,7 +11,8 @@ export default function Trang() {
   return (
     <main className="mx-auto grid max-w-md gap-4 px-5 py-6">
       <h1 className="font-tua text-3xl font-extrabold">Thử lưu thiệp</h1>
-      <p>Mở trang này trong Zalo. Bấm lần lượt từng nút, xem trong app Ảnh có thiệp chưa, rồi bấm “Chép kết quả” gửi lại.</p>
+      <p>Mở trang này trong Zalo. Thử từng cách, xem trong app Ảnh (Android là Thư viện) có thiệp mới chưa, rồi bấm nút xác nhận ngay dưới cách đó.</p>
+      <p>Ở cách 1, hãy chọn “Lưu hình ảnh” trong bảng chia sẻ. Thử xong thì bấm “Chép kết quả” ở cuối trang và gửi lại.</p>
       <ThuLuu duongDan={duongDan} />
     </main>
   );

@@ -310,7 +310,7 @@
 - [ ] CI xanh trên `main`, nhánh `main` đã khóa
 - [x] Bạn thử thiệp mẫu trong Zalo trên iPhone: nhấn giữ lưu ảnh, mở link `?tai=1` → ghi cách nào được
   - iPhone 17 Pro Max, iOS 27.2.1 (2026-12-29): trong Zalo nhấn giữ **không được**, tải thẳng **không được**. Mở bằng Safari rồi lưu **được**.
-- [ ] Bạn mở `/thu-luu` trong Zalo trên iPhone, bấm đủ 6 cách, gửi lại phần “Chép kết quả” và ghi cách nào ra ảnh trong app Ảnh
+- [ ] Bạn mở `/thu-luu` trong Zalo trên iPhone, thử đủ 6 cách, bấm xác nhận dưới từng cách, rồi gửi lại phần “Chép kết quả”
 - [ ] Bạn thử tương tự trên Android (chưa có máy, thử sau, không chặn giai đoạn B)
 - [x] Bạn chạy `npm run kiem-tra-key`: cả hai model chạy được. Ghi hạn mức mỗi ngày và mỗi phút xem trong AI Studio
   - Xem ngày 2026-12-29, gói miễn phí: Gemini 3.5 Flash Lite và 3.1 Flash Lite, **mỗi model** 15 lượt/phút, 250.000 token/phút, 500 lượt/ngày. Các model Flash khác chỉ 20 lượt/ngày, không dùng làm dự phòng được.
@@ -927,6 +927,7 @@
 - [ ] File ảnh được tải trước để iPhone không chặn bảng chia sẻ. Người dùng đóng bảng chia sẻ thì không coi là lỗi
 - [ ] Cách nào không dùng được thì ẩn hoặc mời cách kế tiếp. Lúc nào cũng còn ít nhất một cách
 - [ ] Trong Zalo trên iPhone: không đưa ra tải thẳng và nhấn giữ. Bảng chia sẻ không chạy thì mời ngay “Mở bằng Safari”, có hình chỉ chỗ bấm và nút copy link
+- [ ] Link mở trình duyệt ngoài giữ nguyên phần `?m=`, cả trên iPhone lẫn Android. Đóng bảng chia sẻ (`AbortError`) không tính là lỗi
 - [ ] Đã xóa trang thử tạm: `src/app/thu-luu/` và `e2e/thu-luu.spec.ts`
 
 **Verification:**
