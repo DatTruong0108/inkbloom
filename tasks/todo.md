@@ -201,7 +201,7 @@
 - **Đã kiểm trên GitHub:** PR #1 xanh cả 7 mục, khoảng 1 phút. PR #2 cố ý sai kiểu: Typecheck đỏ, Build bị bỏ qua, “CI passed” đỏ. Đã đóng PR #2 và xóa nhánh thử.
 - **Đã khóa nhánh `main`** với mục bắt buộc `CI passed`. PR #1 đã merge.
 - **`npm ci --ignore-scripts`:** gói cài đặt không được tự chạy script trong CI. Build và test không cần script nào.
-- **Phiên bản gitleaks** ghi tay trong workflow, Dependabot không tự nâng.
+- **Phiên bản gitleaks và các action** ghi tay trong workflow. Đã bỏ `.github/dependabot.yml` ngày 2026-12-29 (D-29), nên không còn tự nâng.
 - **File ngoài danh sách:** `CONSTRAINTS.md` (hai dòng chuyển sang “Đang chặn”), `docs/decisions.md` (D-24, D-25).
 - **Cho G1-06, 07:** thêm job mới vào `needs` của `ci-dat`, không cần sửa ruleset.
 
@@ -217,7 +217,7 @@
 - [x] Trong CI chạy song song theo trình duyệt, hỏng thì lưu trace và ảnh chụp
 
 **Verification:**
-- [ ] `npm run e2e` xanh trên máy và trong CI (đã xanh trên máy, CI chờ lần push kế tiếp)
+- [x] `npm run e2e` xanh trên máy và trong CI
 - [x] Manual check (đột biến): thêm một khối rộng 500px → test cuộn ngang đỏ ở 360px; hoàn tác
 
 **Dependencies:** G1-05
@@ -247,12 +247,12 @@
 **Acceptance criteria:**
 - [x] CI đỏ khi: Performance, Accessibility hoặc Best Practices dưới 95; LCP trên 2,0 giây; CLS trên 0,05; TBT trên 150 ms; JavaScript trên 175 KB
 - [x] Lighthouse chạy 3 lần cấu hình mobile, lấy trung vị, lưu báo cáo
-- [ ] Phần chặn merge xong trong khoảng 8 phút
+- [x] Phần chặn merge xong trong khoảng 8 phút
 
 **Verification:**
 - [x] `npm run do:js` và `npm run do:lighthouse` in số đo và kết luận
 - [x] Manual check (đột biến): đặt ngưỡng JavaScript 100 KB → lệnh báo lỗi; hoàn tác
-- [ ] Ghi số đo trên máy của GitHub. Ngưỡng nào không đạt thì báo bạn, không tự hạ
+- [x] Ghi số đo trên máy của GitHub. Ngưỡng nào không đạt thì báo bạn, không tự hạ
 
 **Dependencies:** G1-06
 
@@ -265,7 +265,7 @@
 
 - **Số đo trên máy này, trang tạm:** JavaScript 140,1 KB. Lighthouse 100/100/100, LCP 758 ms, CLS 0,004, TBT 40 ms. Lighthouse cũng thấy đúng 6 file script, khớp với `do:js`.
 - **Đã kiểm:** hạ ngưỡng JavaScript xuống 100 KB thì lệnh báo hỏng. Đặt ngưỡng LCP giữa lần tốt nhất và trung vị thì cổng đỏ, chứng tỏ chấm đúng trung vị; mặc định của LHCI với cùng ngưỡng đó lại xanh.
-- **Chưa kiểm được, chờ lần push cuối giai đoạn A:** số đo trên máy của GitHub và thời gian cả lượt CI.
+- **Trên máy của GitHub (PR #6):** trung vị Performance 100, LCP 763 ms, CLS 0, TBT 89 ms, JavaScript 140,1 KB. Một trong ba lần đo ra Performance 92 và TBT 347 ms, nên lấy trung vị là cần thiết. Cả lượt CI mất 2 phút 33 giây.
 - **`do:lighthouse` chạy `scripts/do-lighthouse.mjs`**, vì LHCI không in số nào khi đạt.
 - **`check:full` giờ mất khoảng 40 giây**, phần lớn là 3 lần đo Lighthouse.
 - **File ngoài danh sách:** `scripts/do-lighthouse.mjs`, `scripts/kiem.mjs`, các file bỏ qua báo cáo, `CONSTRAINTS.md`, `README.md`, `CLAUDE.md`.
@@ -1195,6 +1195,7 @@
 - [ ] Nối repo với Vercel, đặt mã mời mới, khóa nhánh `main` — giai đoạn A
 - [ ] Duyệt 20 câu bắt buộc: “Dùng cho ai cũng được” (12) và “Nhà có tang” (8) — trước chốt chặn B, 5/1
 - [x] (2026-12-29: chấp nhận, D-23) Quyết về điều khoản Gemini
+- [ ] Bật Dependabot alerts và Dependabot security updates trong **Settings** của repo — trước khi ra mắt
 - [ ] Duyệt lời nhắn cho chuyện bạo lực hoặc tuyệt vọng — Claude sẽ nhắc khi bắt đầu G1-39
 - [ ] Duyệt phần còn lại: Crush, Ông bà, Ba má, Họ hàng, thơ, cẩm nang — càng nhiều càng tốt trước 27/1
 - [ ] Vẽ nền cắt giấy, ưu tiên 6 tấm đầu có 2 nền trầm — trước 20/1
