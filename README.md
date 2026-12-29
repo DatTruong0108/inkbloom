@@ -19,9 +19,10 @@ Muốn dùng AI thì chép `env.example` thành `.env.local`, tự điền key G
 | --- | --- |
 | `npm run check:fast` | Kiểm kiểu, lỗi code, format, phần sàn của `CONSTRAINTS.md` |
 | `npm run check:task` | Thêm unit test, chạy sau mỗi việc |
-| `npm run check:full` | Thêm build, chạy cuối giai đoạn |
+| `npm run check:full` | Thêm độ phủ và build, chạy cuối giai đoạn |
 | `npm run format` | Sửa format |
 | `npm test` | Chỉ chạy unit test |
+| `npm run test:phu` | Unit test kèm độ phủ `src/lib`, dưới 90% là hỏng |
 | `npm run build` | Dựng bản production |
 | `npm run kho` | Đếm câu viết sẵn đã duyệt |
 | `npm run kho -- duyet.json` | Nạp câu vừa duyệt, chép từ trang duyệt |

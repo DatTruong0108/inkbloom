@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-03. Việc kế tiếp là G1-04.
+**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. Việc kế tiếp là G1-05.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -135,13 +135,13 @@
 **Skill**: `test-driven-development`
 
 **Acceptance criteria:**
-- [ ] `npm run test:phu` in độ phủ, dưới 90% dòng, nhánh hoặc hàm thì báo lỗi
-- [ ] 13 test cũ giữ nguyên nội dung
-- [ ] Có test cho `layCauSan` khi `NODE_ENV` là production: không bao giờ trả câu chưa duyệt
+- [x] `npm run test:phu` in độ phủ, dưới 90% dòng, nhánh hoặc hàm thì báo lỗi
+- [x] 13 test cũ giữ nguyên nội dung
+- [x] Có test cho `layCauSan` khi `NODE_ENV` là production: không bao giờ trả câu chưa duyệt
 
 **Verification:**
-- [ ] Tests pass: `npm run test:phu`
-- [ ] Manual check (đột biến): bỏ lọc `duyet` trong `loc()` → test đỏ; hoàn tác
+- [x] Tests pass: `npm run test:phu`
+- [x] Manual check (đột biến): bỏ lọc `duyet` trong `loc()` → test đỏ; hoàn tác
 
 **Dependencies:** G1-03
 
@@ -149,6 +149,15 @@
 - `vitest.config.mts`, `src/lib/lib.test.ts`, `package.json`
 
 **Estimated scope:** Small
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Kết quả:** nhánh từ 80,1% lên 98,7%, hàm từ 86,2% lên 100%, dòng từ 95,9% lên 99,3%. Có 47 test, 13 test cũ giữ nguyên. Test không lộ lỗi nào trong `src/lib` nên không sửa code ở đó.
+- **Đã kiểm:** bỏ lọc `duyet` làm 3 test đỏ. Thử 16 đột biến khác nhau, bắt được 15; đột biến còn lại (bỏ dòng xét vần `ưa`) không đổi kết quả của hàm. Chạy thiếu test thì cả bốn ngưỡng 90% đều báo lỗi.
+- **Test câu chưa duyệt** dùng câu giả thêm vào kho, nên vẫn có nghĩa khi bạn đã duyệt hết câu thật.
+- **Cổng:** độ phủ nằm trong `check:full`, không nằm trong `check:task`. `CONSTRAINTS.md` đã chuyển dòng này sang “Đang chặn”.
+- **File ngoài danh sách:** `scripts/kiem.mjs`, `CONSTRAINTS.md`, `README.md`, `CLAUDE.md`, `eslint.config.mjs` (bỏ qua báo cáo trong `coverage/`, nếu không lần kiểm sau sẽ đỏ oan).
+- **Cho G1-05:** phần sàn so với `origin/main`, nên CI phải tải đủ lịch sử git (`fetch-depth: 0`). Bạn đã ghi cần hướng dẫn từng bước khóa nhánh `main`.
 
 ## Task G1-05: CI nền
 
@@ -173,7 +182,7 @@
 
 **Estimated scope:** Small
 
-**Bạn cần làm:** bật bảo vệ nhánh `main`, bắt buộc CI xanh mới merge.
+**Bạn cần làm (hãy hướng dẫn tôi các bước):** bật bảo vệ nhánh `main`, bắt buộc CI xanh mới merge.
 
 ## Task G1-06: Playwright và axe
 

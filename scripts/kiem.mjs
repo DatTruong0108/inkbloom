@@ -1,6 +1,6 @@
 // npm run check:fast            typecheck, lint, format, phần sàn của CONSTRAINTS.md
 // npm run check:task            thêm unit test. Thêm tên để chỉ chạy file test đó: npm run check:task -- goi-ai
-// npm run check:full            thêm build
+// npm run check:full            thêm độ phủ src/lib và build
 import { spawn } from "node:child_process";
 import { globSync, realpathSync } from "node:fs";
 
@@ -41,6 +41,7 @@ if (muc !== "fast") {
   // Tên không khớp file nào thì chạy hết, để không bao giờ báo đạt mà chưa kiểm gì.
   const file = ten.length ? globSync("src/**/*.test.{ts,tsx}").filter((f) => ten.some((t) => f.replaceAll("\\", "/").includes(t))) : [];
   if (ten.length && !file.length) console.log(`Không có file test tên “${ten.join(" ")}”, chạy mọi unit test.`);
-  dungNeuHong([await chay(file.length ? `test ${file.join(" ")}` : "test", "node_modules/vitest/vitest.mjs", "run", ...file)]);
+  const phu = muc === "full" && !file.length ? ["--coverage"] : [];
+  dungNeuHong([await chay(["test", ...phu, ...file].join(" "), "node_modules/vitest/vitest.mjs", "run", ...phu, ...file)]);
 }
 if (muc === "full") dungNeuHong([await chay("build", "node_modules/next/dist/bin/next", "build")]);

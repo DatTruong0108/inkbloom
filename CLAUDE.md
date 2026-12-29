@@ -6,7 +6,7 @@ Web app Tết 2027 cho dưới 50 bạn bè và người thân, phi thương m�
 
 ## Lệnh
 - `npm run dev`, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`
-- `npm run check:fast`: typecheck, lint, format, phần sàn. `check:task`: thêm unit test. `check:full`: thêm build
+- `npm run check:fast`: typecheck, lint, format, phần sàn. `check:task`: thêm unit test. `check:full`: thêm độ phủ `src/lib` và build
 - `npm run format`: sửa format. Không format `src/data` và file `.md`
 - `npm run kiem-tra-key`: xem key Gemini dùng được model nào
 - `npm run kho`: đếm câu đã duyệt. `npm run kho -- duyet.json`: nạp câu chủ dự án vừa duyệt

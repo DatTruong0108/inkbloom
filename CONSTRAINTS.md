@@ -23,6 +23,7 @@ Kiểm bằng `node scripts/kiem-san.mjs`, đã nằm trong `npm run check:fast`
 | Format | Tối đa 0 file lệch | `npx prettier --check .` | `check:fast` | Diff chỉ còn thay đổi thật |
 | Sàn | Tối đa 0 vi phạm | `node scripts/kiem-san.mjs` | `check:fast` | Chặn cách đi tắt cho xanh |
 | Unit test | Tối đa 0 test hỏng | `npm test` | `check:task` | Giữ luật thơ, từ kiêng, xưng hô, link thiệp |
+| Độ phủ `src/lib` | Từ 90% dòng, nhánh, hàm và câu lệnh | `npm run test:phu` | `check:full` | Luật thơ và từ kiêng nằm ở đây, sai là hiện chữ sai cho người dùng |
 | Build production | Build xong, không lỗi | `npm run build` | `check:full` | Vercel dùng đúng lệnh này |
 
 `check:fast` chạy sau mỗi lần sửa. `check:task` chạy khi xong một việc. `check:full` chạy cuối giai đoạn và trong CI. Kiểm hỏng thì dừng, không chỉ cảnh báo.
@@ -33,7 +34,6 @@ Các dòng này **chưa được kiểm tự động**. Làm xong việc ghi ở
 
 | Mục | Ngưỡng | Công cụ dự kiến | Cổng | Vì sao |
 | --- | --- | --- | --- | --- |
-| Độ phủ `src/lib` | Từ 90% | Vitest, V8 | G1-04 | Luật thơ và từ kiêng nằm ở đây, sai là hiện chữ sai cho người dùng |
 | Quét key trong lịch sử git | Tối đa 0 key | gitleaks, luôn che giá trị | G1-05 | Repo công khai |
 | Lỗ hổng trong gói | Tối đa 0 lỗi mức cao trở lên | `npm audit` | G1-05 | Mức thấp hơn phần lớn là nhiễu |
 | Tiếp cận theo axe | Tối đa 0 lỗi | axe, chạy trong Playwright | G1-06 | Người lớn tuổi cũng dùng app |
