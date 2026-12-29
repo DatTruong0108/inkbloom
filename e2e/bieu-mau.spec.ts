@@ -1,15 +1,19 @@
 import type { Page } from "@playwright/test";
 import { expect, kiemKhongCuonNgang, kiemTiepCan, test } from "./ho-tro";
 
-const vung = (page: Page, ten: string) => page.getByRole("radio", { name: ten });
+const nut = (page: Page, ten: string) => page.getByRole("radio", { name: ten });
 const nguoi = (page: Page) => page.getByLabel("Người nhận", { exact: true });
 const toi = (page: Page) => page.getByLabel("Tôi xưng");
 const goi = (page: Page) => page.getByLabel("Gọi người nhận là");
+const chuyen = (page: Page) => page.getByLabel("Kể một chuyện về người này");
+const ten = (page: Page) => page.getByLabel("Tên người nhận");
+const nutViet = (page: Page) => page.getByRole("button", { name: "Viết lời chúc" });
+const demChu = (page: Page) => page.locator("#dem-tu");
 const xemTruoc = (page: Page) => page.getByTestId("xem-truoc");
 const luu = (page: Page, chuoi: string) =>
   page.addInitScript((c) => sessionStorage.getItem("da-gieo") || (localStorage.setItem("lua-chon", c), sessionStorage.setItem("da-gieo", "1")), chuoi);
 const kiemMacDinh = async (page: Page) => {
-  await expect(vung(page, "Nam")).toBeChecked();
+  await expect(nut(page, "Nam")).toBeChecked();
   await expect(nguoi(page)).toHaveValue("sep");
   await expect(toi(page)).toHaveValue("em");
   await expect(goi(page)).toHaveValue("anh");
@@ -21,9 +25,20 @@ for (const mau of ["light", "dark"] as const)
     await page.goto("/");
     await kiemMacDinh(page);
     await goi(page).fill("W".repeat(30));
+    await chuyen(page).fill("một hai ba bốn năm sáu bảy tám chín mười");
     await kiemKhongCuonNgang(page);
     await kiemTiepCan(page);
-    for (const o of [vung(page, "Bắc"), nguoi(page), toi(page), goi(page)]) {
+    for (const o of [
+      nut(page, "Bắc"),
+      nguoi(page),
+      toi(page),
+      goi(page),
+      ten(page),
+      chuyen(page),
+      nut(page, "Kiểu xưa"),
+      nut(page, "Tứ tuyệt"),
+      nutViet(page),
+    ]) {
       expect((await o.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect(await o.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(16);
     }
@@ -39,7 +54,7 @@ test("đổi vùng hoặc người nhận thì xưng hô đổi theo, kể cả 
     ["Trung", "con", "o"],
     ["Nam", "con", "cô"],
   ]) {
-    await vung(page, ten).check();
+    await nut(page, ten).check();
     await expect(toi(page)).toHaveValue(xung);
     await expect(goi(page)).toHaveValue(cach);
   }
@@ -61,11 +76,11 @@ test("ô xưng hô nhận tối đa 30 ký tự, bỏ trống thì điền lại
 
 test("tải lại hoặc chuyển tab vẫn còn lựa chọn", async ({ page }) => {
   await page.goto("/");
-  await vung(page, "Trung").check();
+  await nut(page, "Trung").check();
   await nguoi(page).selectOption({ label: "Chị của ba" });
   await goi(page).fill("o Ba");
   const kiem = async () => {
-    await expect(vung(page, "Trung")).toBeChecked();
+    await expect(nut(page, "Trung")).toBeChecked();
     await expect(nguoi(page)).toHaveValue("chi-cua-bo");
     await expect(toi(page)).toHaveValue("con");
     await expect(goi(page)).toHaveValue("o Ba");
@@ -141,4 +156,106 @@ test("trình duyệt chặn bộ nhớ thì biểu mẫu vẫn dùng được", 
   await kiemMacDinh(page);
   await nguoi(page).selectOption({ label: "Ba má" });
   await expect(xemTruoc(page)).toHaveText("“Con chúc ba má năm mới bình an!”");
+});
+
+test("9 từ thì nút chưa bấm được, 10 từ thì sáng", async ({ page }) => {
+  await page.goto("/");
+  await expect(demChu(page)).toHaveText("0/10 từ, cần thêm 10");
+  await chuyen(page).fill("Một hai ba bốn, năm sáu bảy tám chín.");
+  await expect(demChu(page)).toHaveText("9/10 từ, cần thêm 1");
+  await expect(nutViet(page)).toBeDisabled();
+  await chuyen(page).press("End");
+  await chuyen(page).pressSequentially(" mười");
+  await expect(demChu(page)).toHaveText("10 từ, đủ rồi");
+  await expect(page.getByRole("status")).toContainText("Đủ từ rồi");
+  await expect(nutViet(page)).toBeEnabled();
+});
+
+test("chuyện dài 601 ký tự thì chỉ giữ 600, dán hay gõ cũng vậy", async ({ page }) => {
+  await page.goto("/");
+  await kiemMacDinh(page);
+  await chuyen(page).fill("a".repeat(601));
+  await expect(chuyen(page)).toHaveValue("a".repeat(600));
+  await expect(demChu(page)).toContainText("Hết chỗ rồi");
+  await chuyen(page).press("End");
+  await chuyen(page).pressSequentially("b");
+  await expect(chuyen(page)).toHaveValue("a".repeat(600));
+  await expect(page.getByRole("button", { name: "Nhớ nhất lần…" })).toBeDisabled();
+});
+
+test("câu mồi theo xưng hô, bấm thì nối vào cuối và đưa con trỏ về cuối", async ({ page }) => {
+  await page.goto("/");
+  await nguoi(page).selectOption({ label: "Chị của ba" });
+  await nut(page, "Bắc").check();
+  await expect(page.getByRole("button", { name: "Năm qua bác đã giúp cháu…" })).toBeVisible();
+  await nut(page, "Nam").check();
+  await goi(page).fill("cô Ba");
+  await expect(page.getByRole("group", { name: "Câu mồi" }).getByRole("button")).toHaveText([
+    "Năm qua cô Ba đã giúp con…",
+    "Nhớ nhất lần…",
+    "Cô Ba có tật là…",
+    "Sang năm con mong cô Ba…",
+  ]);
+  await chuyen(page).fill("Cô nấu ăn ngon");
+  await chuyen(page).press("Home");
+  await page.getByRole("button", { name: "Nhớ nhất lần…" }).click();
+  await expect(chuyen(page)).toBeFocused();
+  await page.keyboard.type("về quê");
+  await expect(chuyen(page)).toHaveValue("Cô nấu ăn ngon. Nhớ nhất lần về quê");
+});
+
+test("gõ xen vào giữa chuyện thì con trỏ không nhảy", async ({ page }) => {
+  await page.goto("/");
+  await kiemMacDinh(page);
+  await chuyen(page).fill("Cô  ngon");
+  await chuyen(page).evaluate((o: HTMLTextAreaElement) => o.setSelectionRange(3, 3));
+  await chuyen(page).pressSequentially("nấu ăn");
+  await expect(chuyen(page)).toHaveValue("Cô nấu ăn ngon");
+});
+
+test("chuyện và tên chỉ nhớ trong phiên, giọng và thể nhớ lâu dài", async ({ page, context }) => {
+  await page.goto("/");
+  await ten(page).fill("Lan");
+  await chuyen(page).fill("Cô nấu ăn ngon");
+  await nut(page, "Dí dỏm").check();
+  await nut(page, "Lục bát").check();
+  await page.reload();
+  await expect(ten(page)).toHaveValue("Lan");
+  await expect(chuyen(page)).toHaveValue("Cô nấu ăn ngon");
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(/Lan|nấu ăn/);
+  const phienMoi = await context.newPage();
+  await phienMoi.goto("/");
+  await expect(nut(phienMoi, "Dí dỏm")).toBeChecked();
+  await expect(nut(phienMoi, "Lục bát")).toBeChecked();
+  await expect(ten(phienMoi)).toHaveValue("");
+  await expect(chuyen(phienMoi)).toHaveValue("");
+});
+
+test("đổi người nhận thì xóa tên, giữ chuyện, giọng và thể", async ({ page }) => {
+  await page.goto("/");
+  await ten(page).fill("Lan");
+  await chuyen(page).fill("Cô nấu ăn ngon");
+  await nut(page, "Kiểu xưa").check();
+  await nut(page, "Bắc").check();
+  await expect(ten(page)).toHaveValue("Lan");
+  await nguoi(page).selectOption({ label: "Ba má" });
+  await expect(ten(page)).toHaveValue("");
+  await expect(chuyen(page)).toHaveValue("Cô nấu ăn ngon");
+  await expect(nut(page, "Kiểu xưa")).toBeChecked();
+});
+
+test("gõ trước khi JavaScript tải xong thì không mất chữ", async ({ page }) => {
+  let choTai = () => {};
+  const cho = new Promise<void>((xong) => (choTai = xong));
+  await page.route("**/_next/**/*.js", async (route) => {
+    await cho;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  await chuyen(page).fill("Một hai ba bốn năm sáu bảy tám chín mười");
+  await ten(page).fill("Lan");
+  choTai();
+  await expect(demChu(page)).toHaveText("10 từ, đủ rồi");
+  await expect(chuyen(page)).toHaveValue("Một hai ba bốn năm sáu bảy tám chín mười");
+  await expect(ten(page)).toHaveValue("Lan");
 });

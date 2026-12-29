@@ -1,14 +1,17 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import { LUA_CHON_MAC_DINH } from "@/lib/lua-chon";
+import { TOI_THIEU_TU, demTu } from "@/lib/kiem-tra";
+import { LUA_CHON_MAC_DINH, type LuaChon, PHIEN_MAC_DINH } from "@/lib/lua-chon";
+import ChonGiong from "./ChonGiong";
 import ChonNguoi from "./ChonNguoi";
-import { KHOA_LUA_CHON, useLuaChon } from "./use-lua-chon";
+import KeChuyen from "./KeChuyen";
+import { KHOA_LUA_CHON, KHOA_PHIEN, useLuaChon, usePhien } from "./use-lua-chon";
 
 // HTML dựng sẵn chỉ có giá trị mặc định. Máy đã nhớ lựa chọn khác thì giấu các ô tới khi nạp xong, để không nhấp nháy.
 // Sau 3 giây thì hiện lại, phòng khi JavaScript của trang tải hỏng.
 const GIAU_TRUOC = `try {
-  if (localStorage.getItem("${KHOA_LUA_CHON}")) {
+  if (localStorage.getItem("${KHOA_LUA_CHON}") || sessionStorage.getItem("${KHOA_PHIEN}")) {
     const h = document.documentElement;
     h.dataset.choNap = "";
     setTimeout(() => delete h.dataset.choNap, 3000);
@@ -18,8 +21,17 @@ const GIAU_TRUOC = `try {
 }`;
 
 export default function BieuMau() {
-  const [daNho, doi] = useLuaChon();
-  const daNap = daNho !== null;
+  const [chonNho, datChon] = useLuaChon();
+  const [phienNho, datPhien] = usePhien();
+  const chon = chonNho ?? LUA_CHON_MAC_DINH;
+  const phien = phienNho ?? PHIEN_MAC_DINH;
+  const daNap = chonNho !== null && phienNho !== null;
+
+  const doiChon = (moi: LuaChon) => {
+    datChon(moi);
+    // Tên thuộc về người cũ, để lại thì dễ lọt vào lời chúc cho người khác.
+    if (moi.nguoi !== chon.nguoi) datPhien({ ...phien, ten: "" });
+  };
 
   useLayoutEffect(() => {
     if (daNap) delete document.documentElement.dataset.choNap;
@@ -34,7 +46,17 @@ export default function BieuMau() {
         dangerouslySetInnerHTML={{ __html: GIAU_TRUOC }}
       />
       <form aria-label="Viết lời chúc" onSubmit={(e) => e.preventDefault()} className="mx-auto grid max-w-2xl gap-6 px-5 py-6 in-data-cho-nap:invisible">
-        <ChonNguoi chon={daNho ?? LUA_CHON_MAC_DINH} doi={doi} />
+        <ChonNguoi chon={chon} doi={doiChon} />
+        <KeChuyen phien={phien} doi={datPhien} xungHo={chon} />
+        <ChonGiong chon={chon} doi={doiChon} />
+        <button
+          type="submit"
+          disabled={demTu(phien.chuyen) < TOI_THIEU_TU}
+          aria-describedby="dem-tu"
+          className="min-h-12 rounded-lg bg-dieu px-5 text-lg font-bold text-tren-dieu outline-offset-2 focus-visible:outline-3 focus-visible:outline-do disabled:bg-ke disabled:text-mo"
+        >
+          Viết lời chúc
+        </button>
       </form>
     </>
   );

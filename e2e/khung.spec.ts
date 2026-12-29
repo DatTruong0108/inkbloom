@@ -85,6 +85,8 @@ test.describe("tắt JavaScript", () => {
     await expect(page.getByLabel("Người nhận", { exact: true })).toBeVisible();
     await expect(page.getByLabel("Tôi xưng")).toHaveValue("em");
     await expect(page.getByLabel("Gọi người nhận là")).toHaveValue("anh");
+    await expect(page.getByLabel("Kể một chuyện về người này")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Viết lời chúc" })).toBeVisible();
   });
   test("vẫn thấy tiêu đề, tab và chuyển được tab", async ({ page }) => {
     await page.goto("/");

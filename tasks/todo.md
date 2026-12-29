@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Đang làm giai đoạn B trên nhánh `feat/giai-doan-b`, xong G1-09, G1-10. Chốt chặn A còn phần thử `/thu-luu` trên máy thật, cần trước G1-29.
+**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Đang làm giai đoạn B trên nhánh `feat/giai-doan-b`, xong G1-09 đến G1-11. Chốt chặn A còn phần thử `/thu-luu` trên máy thật, cần trước G1-29.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -397,21 +397,30 @@
 **Skill**: `frontend-ui-engineering`, `accessibility-engineering`
 
 **Acceptance criteria:**
-- [ ] Đếm bằng `demTu`. Dưới 10 từ nút “Viết lời chúc” chưa bấm được và nói còn thiếu mấy từ. Tối đa 600 ký tự
-- [ ] Bốn câu mồi đúng xưng hô, bấm là thêm vào ô và đưa con trỏ về cuối
-- [ ] Dưới ô có dòng “Đừng ghi tên thật, số điện thoại hay chuyện quá riêng”. Ô nhập chữ 16px
+- [x] Đếm bằng `demTu`. Dưới 10 từ nút “Viết lời chúc” chưa bấm được và nói còn thiếu mấy từ. Tối đa 600 ký tự
+- [x] Bốn câu mồi đúng xưng hô, bấm là thêm vào ô và đưa con trỏ về cuối
+- [x] Dưới ô có dòng “Đừng ghi tên thật, số điện thoại hay chuyện quá riêng”. Ô nhập chữ 16px
 
 **Verification:**
-- [ ] Tests pass: `npm run e2e -- bieu-mau`, có ca 9 từ, 10 từ, 601 ký tự
+- [x] Tests pass: `npm run e2e -- bieu-mau`, có ca 9 từ, 10 từ, 601 ký tự
 - [ ] Manual check: gõ tiếng Việt có dấu bằng bàn phím điện thoại không bị nhảy chữ
 
 **Dependencies:** G1-10
 
 **Files likely touched:**
-- `src/app/features/loi-chuc/KeChuyen.tsx`, `ChonGiong.tsx`, `BieuMau.tsx`, `use-lua-chon.ts`
+- `src/app/features/loi-chuc/KeChuyen.tsx`, `ChonGiong.tsx`, `BieuMau.tsx`, `use-lua-chon.ts`, `NhomNut.tsx`, `src/lib/lua-chon.ts`
 - `e2e/bieu-mau.spec.ts`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Chưa kiểm:** gõ tiếng Việt bằng bàn phím điện thoại, cần máy thật. Test tự động mới kiểm được con trỏ không nhảy khi gõ xen giữa.
+- **Giọng và thể nhớ lâu dài, chuyện và tên chỉ nhớ trong phiên** (`sessionStorage`, khóa `chuyen-dang-ke`). Đổi người nhận thì xóa tên, giữ chuyện (chủ dự án duyệt).
+- **Chữ gõ trước khi JavaScript tải xong được nhận lại** bằng `nhanChuDaGo`. Trước đó chữ này không được tính.
+- **Mặc định:** ấm áp, văn xuôi. Từ trong câu mồi cũng được đếm vào 10 từ.
+- **Nút “Viết lời chúc” chưa làm gì** cho tới G1-12. **Ô tên** chưa có tác dụng cho tới G1-19, vì câu viết sẵn không dùng `{ten}`.
+- **JavaScript trang chủ:** 142,6 KB.
 
 ## Task G1-12: Nhận 3 câu viết sẵn
 
