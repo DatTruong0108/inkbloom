@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { type Phien, docLuaChon, docPhien } from "@/lib/lua-chon";
+import { type LuaChon, type Phien, docLuaChon, docPhien } from "@/lib/lua-chon";
 
 /** Giá trị nhớ trên máy. Bộ nhớ bị chặn thì vẫn dùng được tới khi đóng trang. */
 function taoBoNho<T>(khoa: string, lay: () => Storage, kiem: (chuoi: string | null) => T) {
@@ -43,9 +43,27 @@ const suaPhien = (moi: Partial<Phien>) => phien.dat({ ...phien.doc(), ...moi });
 export const useLuaChon = () => [useSyncExternalStore(luaChon.nghe, luaChon.doc, () => null), luaChon.dat] as const;
 export const usePhien = () => [useSyncExternalStore(phien.nghe, phien.doc, () => null), suaPhien] as const;
 
-/** Mạng chậm: chữ người dùng gõ vào HTML dựng sẵn trước khi React chạy thì nhận lại, không để mất. */
-export function nhanChuDaGo(ten: string, chuyen: string) {
-  if (!ten && !chuyen) return;
-  const cu = phien.doc();
-  phien.dat(docPhien(JSON.stringify({ ten: ten || cu.ten, chuyen: chuyen || cu.chuyen })));
+/**
+ * Mạng chậm: những gì người dùng chọn hoặc gõ vào HTML dựng sẵn trước khi React chạy thì nhận lại, không để mất.
+ * `dungSan` là lựa chọn mà HTML đã vẽ, để biết ô nào đã bị đổi.
+ */
+export function nhanBieuMau(o: FormData, dungSan: LuaChon) {
+  const lay = (ten: string) => String(o.get(ten) ?? "");
+  const [ten, chuyen] = [lay("ten"), lay("chuyen")];
+  const doi: Partial<Record<keyof LuaChon, string>> = Object.fromEntries(
+    (Object.keys(dungSan) as (keyof LuaChon)[]).filter((k) => o.has(k) && lay(k) !== dungSan[k]).map((k) => [k, lay(k)]),
+  );
+  if (!ten && !chuyen && !Object.keys(doi).length) return;
+
+  // Trình duyệt có thể tự trả lại ô chọn mà bỏ ô tên và hai ô xưng hô. Vậy ba ô này có chữ là người dùng vừa gõ,
+  // và họ đang viết cho người hiện trên màn hình, không phải người máy đang nhớ.
+  const cu = luaChon.doc();
+  const vuaGo = Boolean(ten || doi.toi || doi.goi) && !doi.nguoi;
+  const moi = { ...cu, ...(vuaGo && { nguoi: dungSan.nguoi, vung: dungSan.vung }), ...doi };
+  const doiNguoi = moi.nguoi !== cu.nguoi;
+  // Khác người hoặc vùng thật thì xưng hô điền lại theo bảng, trừ ô đã sửa tay. docLuaChon kiểm lại mọi giá trị.
+  const theoBang = doiNguoi || moi.vung !== cu.vung;
+  luaChon.dat(docLuaChon(JSON.stringify(theoBang ? { ...moi, toi: doi.toi, goi: doi.goi } : moi)));
+  const phienCu = phien.doc();
+  phien.dat(docPhien(JSON.stringify({ ten: ten || (doiNguoi ? "" : phienCu.ten), chuyen: chuyen || phienCu.chuyen })));
 }

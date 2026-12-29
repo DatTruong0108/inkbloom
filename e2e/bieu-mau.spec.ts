@@ -93,6 +93,30 @@ test("tải lại hoặc chuyển tab vẫn còn lựa chọn", async ({ page })
   await kiem();
 });
 
+test("sửa tay trùng với mặc định của người khác, chuyển tab rồi quay lại vẫn giữ", async ({ page }) => {
+  await page.goto("/");
+  await nguoi(page).selectOption({ label: "Ba má" });
+  await toi(page).fill("em"); // “em” là cách xưng mặc định với sếp, tức là giá trị HTML dựng sẵn
+  await page.getByRole("link", { name: "Cẩm nang" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Cẩm nang");
+  await page.getByRole("link", { name: "Lời chúc" }).click();
+  await expect(nguoi(page)).toHaveValue("bo-me");
+  await page.waitForTimeout(200);
+  await expect(toi(page)).toHaveValue("em");
+});
+
+test("sang trang khác rồi bấm Back thì vẫn giữ xưng hô đã sửa tay", async ({ page }) => {
+  await page.goto("/");
+  await nguoi(page).selectOption({ label: "Ba má" });
+  await goi(page).fill("má Hai");
+  await expect(xemTruoc(page)).toContainText("má Hai");
+  await page.goto("/thu-luu");
+  await page.goBack();
+  await expect(nguoi(page)).toHaveValue("bo-me");
+  await page.waitForTimeout(300);
+  await expect(goi(page)).toHaveValue("má Hai");
+});
+
 test("tải lại không nhấp nháy giá trị mặc định", async ({ page }) => {
   await luu(page, JSON.stringify({ vung: "nam", nguoi: "chi-cua-bo", toi: "con", goi: "cô Ba" }));
   // Ghi lại mọi giá trị người dùng nhìn thấy ở từng khung hình.
@@ -244,17 +268,46 @@ test("đổi người nhận thì xóa tên, giữ chuyện, giọng và thể",
   await expect(nut(page, "Kiểu xưa")).toBeChecked();
 });
 
-test("gõ trước khi JavaScript tải xong thì không mất chữ", async ({ page }) => {
-  let choTai = () => {};
-  const cho = new Promise<void>((xong) => (choTai = xong));
+/** Giữ JavaScript của trang lại, để thao tác trên HTML dựng sẵn. Gọi hàm trả về thì JavaScript mới tải. */
+async function giuJavaScript(page: Page) {
+  let tha = () => {};
+  const cho = new Promise<void>((xong) => (tha = xong));
   await page.route("**/_next/**/*.js", async (route) => {
     await cho;
     await route.continue();
   });
   await page.goto("/", { waitUntil: "commit" });
+  return tha;
+}
+
+test("chọn trước khi JavaScript tải xong thì không mất lựa chọn, xưng hô theo đúng người", async ({ page }) => {
+  const tha = await giuJavaScript(page);
+  await nguoi(page).selectOption({ label: "Chị của ba" });
+  await nut(page, "Bắc").check();
+  await nut(page, "Dí dỏm").check();
+  await nut(page, "Tứ tuyệt").check();
+  tha();
+  await expect(xemTruoc(page)).toHaveText("“Cháu chúc bác năm mới bình an!”");
+  await expect(nguoi(page)).toHaveValue("chi-cua-bo");
+  for (const ten of ["Bắc", "Dí dỏm", "Tứ tuyệt"]) await expect(nut(page, ten)).toBeChecked();
+  await page.reload();
+  await expect(goi(page)).toHaveValue("bác");
+});
+
+test("sửa xưng hô trước khi JavaScript tải xong thì giữ chữ đã sửa", async ({ page }) => {
+  const tha = await giuJavaScript(page);
+  await nguoi(page).selectOption({ label: "Chị của ba" });
+  await goi(page).fill("cô Ba");
+  tha();
+  await expect(xemTruoc(page)).toHaveText("“Con chúc cô Ba năm mới bình an!”");
+  await expect(goi(page)).toHaveValue("cô Ba");
+});
+
+test("gõ trước khi JavaScript tải xong thì không mất chữ", async ({ page }) => {
+  const tha = await giuJavaScript(page);
   await chuyen(page).fill("Một hai ba bốn năm sáu bảy tám chín mười");
   await ten(page).fill("Lan");
-  choTai();
+  tha();
   await expect(demChu(page)).toHaveText("10 từ, đủ rồi");
   await expect(chuyen(page)).toHaveValue("Một hai ba bốn năm sáu bảy tám chín mười");
   await expect(ten(page)).toHaveValue("Lan");

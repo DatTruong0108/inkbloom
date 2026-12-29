@@ -1,20 +1,16 @@
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { TOI_THIEU_TU, demTu } from "@/lib/kiem-tra";
 import { CAU_MOI, CHUYEN_TOI_DA, type Phien, TEN_TOI_DA, noiCauMoi } from "@/lib/lua-chon";
 import { type XungHo, dien } from "@/lib/xung-ho";
 import { KIEU_O } from "./ChonNguoi";
-import { nhanChuDaGo } from "./use-lua-chon";
 
 export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (moi: Partial<Phien>) => void; xungHo: XungHo }) {
   const o = useRef<HTMLTextAreaElement>(null);
-  const oTen = useRef<HTMLInputElement>(null);
   const { ten, chuyen } = phien;
   const soTu = demTu(chuyen);
   const du = soTu >= TOI_THIEU_TU;
   const conLai = CHUYEN_TOI_DA - chuyen.length;
-
-  useLayoutEffect(() => nhanChuDaGo(oTen.current!.value, o.current!.value), []);
 
   const them = (moi: string) => {
     // Vẽ lại ngay để đưa được con trỏ về cuối trong lúc bấm, vì iPhone chỉ mở bàn phím khi đó.
@@ -32,7 +28,6 @@ export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (m
         </span>
         <input
           name="ten"
-          ref={oTen}
           value={ten}
           maxLength={TEN_TOI_DA}
           autoComplete="off"

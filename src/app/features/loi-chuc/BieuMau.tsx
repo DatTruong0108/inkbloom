@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { TOI_THIEU_TU, demTu } from "@/lib/kiem-tra";
 import { LUA_CHON_MAC_DINH, type LuaChon, type Phien, PHIEN_MAC_DINH, veNhomMo, xungHoSan } from "@/lib/lua-chon";
 import { NGUOI_NHAN } from "@/lib/xung-ho";
@@ -9,7 +9,7 @@ import ChonNguoi from "./ChonNguoi";
 import KeChuyen from "./KeChuyen";
 import KetQua from "./KetQua";
 import { useCauSan } from "./use-cau-san";
-import { KHOA_LUA_CHON, KHOA_PHIEN, useLuaChon, usePhien } from "./use-lua-chon";
+import { KHOA_LUA_CHON, KHOA_PHIEN, nhanBieuMau, useLuaChon, usePhien } from "./use-lua-chon";
 
 // HTML dựng sẵn chỉ có giá trị mặc định. Máy đã nhớ lựa chọn khác thì giấu các ô tới khi nạp xong, để không nhấp nháy.
 // Sau 3 giây thì hiện lại, phòng khi JavaScript của trang tải hỏng.
@@ -50,6 +50,15 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
     datPhien(moi);
   };
 
+  // Chỉ nhận một lần, lúc React nhận HTML dựng sẵn. Lúc đó chon đúng là lựa chọn HTML đã vẽ.
+  // Quay lại từ tab khác thì effect chạy lại, khi đó dungSan đã cũ nên không được nhận nữa.
+  const form = useRef<HTMLFormElement>(null);
+  const dungSan = useRef<LuaChon | null>(chon);
+  useLayoutEffect(() => {
+    if (dungSan.current) nhanBieuMau(new FormData(form.current!), dungSan.current);
+    dungSan.current = null;
+  }, []);
+
   useLayoutEffect(() => {
     if (daNap) delete document.documentElement.dataset.choNap;
   }, [daNap]);
@@ -63,6 +72,7 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
         dangerouslySetInnerHTML={{ __html: GIAU_TRUOC }}
       />
       <form
+        ref={form}
         aria-label="Viết lời chúc"
         onSubmit={(e) => {
           e.preventDefault();
