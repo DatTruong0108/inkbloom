@@ -303,6 +303,15 @@ test("sửa xưng hô trước khi JavaScript tải xong thì giữ chữ đã s
   await expect(goi(page)).toHaveValue("cô Ba");
 });
 
+test("xóa trắng xưng hô trước khi JavaScript tải xong thì ô được điền lại", async ({ page }) => {
+  const tha = await giuJavaScript(page);
+  await goi(page).fill("");
+  await chuyen(page).focus();
+  tha();
+  await expect(goi(page)).toHaveValue("anh");
+  await expect(xemTruoc(page)).toHaveText("“Em chúc anh năm mới bình an!”");
+});
+
 test("gõ trước khi JavaScript tải xong thì không mất chữ", async ({ page }) => {
   const tha = await giuJavaScript(page);
   await chuyen(page).fill("Một hai ba bốn năm sáu bảy tám chín mười");

@@ -4,9 +4,10 @@ import { TOI_THIEU_TU, demTu } from "@/lib/kiem-tra";
 import { CAU_MOI, CHUYEN_TOI_DA, type Phien, TEN_TOI_DA, noiCauMoi } from "@/lib/lua-chon";
 import { type XungHo, dien } from "@/lib/xung-ho";
 import { KIEU_O } from "./ChonNguoi";
+import OChu, { type OGo } from "./OChu";
 
 export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (moi: Partial<Phien>) => void; xungHo: XungHo }) {
-  const o = useRef<HTMLTextAreaElement>(null);
+  const o = useRef<OGo>(null);
   const { ten, chuyen } = phien;
   const soTu = demTu(chuyen);
   const du = soTu >= TOI_THIEU_TU;
@@ -26,15 +27,7 @@ export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (m
         <span>
           Tên người nhận <span className="font-normal">(không bắt buộc)</span>
         </span>
-        <input
-          name="ten"
-          value={ten}
-          maxLength={TEN_TOI_DA}
-          autoComplete="off"
-          aria-describedby="nhac-ten"
-          onChange={(e) => doi({ ten: e.target.value.slice(0, TEN_TOI_DA) })}
-          className={KIEU_O}
-        />
+        <OChu name="ten" giaTri={ten} toiDa={TEN_TOI_DA} autoComplete="off" aria-describedby="nhac-ten" doi={(chu) => doi({ ten: chu })} className={KIEU_O} />
         <span id="nhac-ten" className="text-sm font-normal text-mo">
           Tên chỉ nằm trên máy bạn, không gửi cho AI.
         </span>
@@ -44,15 +37,15 @@ export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (m
         <label htmlFor="chuyen" className="font-bold">
           Kể một chuyện về người này
         </label>
-        <textarea
+        <OChu
           id="chuyen"
           name="chuyen"
           ref={o}
           rows={5}
-          value={chuyen}
-          maxLength={CHUYEN_TOI_DA}
+          giaTri={chuyen}
+          toiDa={CHUYEN_TOI_DA}
           aria-describedby="nhac-chuyen dem-tu"
-          onChange={(e) => doi({ chuyen: e.target.value.slice(0, CHUYEN_TOI_DA) })}
+          doi={(chu) => doi({ chuyen: chu })}
           className={`${KIEU_O} resize-y py-2.5`}
         />
         <p id="nhac-chuyen" className="text-sm text-mo">
