@@ -2,7 +2,7 @@
 
 import { useLayoutEffect } from "react";
 import { TOI_THIEU_TU, demTu } from "@/lib/kiem-tra";
-import { LUA_CHON_MAC_DINH, type LuaChon, PHIEN_MAC_DINH, xungHoSan } from "@/lib/lua-chon";
+import { LUA_CHON_MAC_DINH, type LuaChon, type Phien, PHIEN_MAC_DINH, veNhomMo, xungHoSan } from "@/lib/lua-chon";
 import { NGUOI_NHAN } from "@/lib/xung-ho";
 import ChonGiong from "./ChonGiong";
 import ChonNguoi from "./ChonNguoi";
@@ -23,11 +23,15 @@ const GIAU_TRUOC = `try {
   // Bộ nhớ bị chặn thì không có gì để nhớ, nên cũng không cần giấu.
 }`;
 
-export default function BieuMau() {
+export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
   const [chonNho, datChon] = useLuaChon();
   const [phienNho, datPhien] = usePhien();
-  const chon = chonNho ?? LUA_CHON_MAC_DINH;
-  const phien = phienNho ?? PHIEN_MAC_DINH;
+  const chonCu = chonNho ?? LUA_CHON_MAC_DINH;
+  // Chỉ tính lúc hiện, không ghi đè lên máy, để nhóm mở lại thì lựa chọn cũ trở về.
+  const chon = veNhomMo(chonCu, nhomMo);
+  const phienCu = phienNho ?? PHIEN_MAC_DINH;
+  const daThayNguoi = chon.nguoi !== chonCu.nguoi;
+  const phien = daThayNguoi ? { ...phienCu, ten: "" } : phienCu;
   const daNap = chonNho !== null && phienNho !== null;
 
   const { vung, nguoi, the, giong } = chon;
@@ -39,7 +43,11 @@ export default function BieuMau() {
   const doiChon = (moi: LuaChon) => {
     datChon(moi);
     // Tên thuộc về người cũ, để lại thì dễ lọt vào lời chúc cho người khác.
-    if (moi.nguoi !== chon.nguoi) datPhien({ ...phien, ten: "" });
+    if (moi.nguoi !== chonCu.nguoi) datPhien({ ten: "" });
+  };
+  const doiPhien = (moi: Partial<Phien>) => {
+    if (daThayNguoi) doiChon(chon); // bắt đầu viết cho người mới thì mới ghi người đó xuống máy
+    datPhien(moi);
   };
 
   useLayoutEffect(() => {
@@ -62,8 +70,8 @@ export default function BieuMau() {
         }}
         className="mx-auto grid max-w-2xl gap-6 px-5 py-6 in-data-cho-nap:invisible"
       >
-        <ChonNguoi chon={chon} doi={doiChon} />
-        <KeChuyen phien={phien} doi={datPhien} xungHo={chon} />
+        <ChonNguoi chon={chon} doi={doiChon} nhomMo={nhomMo} />
+        <KeChuyen phien={phien} doi={doiPhien} xungHo={chon} />
         <ChonGiong chon={chon} doi={doiChon} />
         <button
           type="submit"

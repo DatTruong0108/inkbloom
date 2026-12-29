@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { docLuaChon, docPhien } from "@/lib/lua-chon";
+import { type Phien, docLuaChon, docPhien } from "@/lib/lua-chon";
 
 /** Giá trị nhớ trên máy. Bộ nhớ bị chặn thì vẫn dùng được tới khi đóng trang. */
 function taoBoNho<T>(khoa: string, lay: () => Storage, kiem: (chuoi: string | null) => T) {
@@ -36,9 +36,12 @@ export const KHOA_PHIEN = "chuyen-dang-ke";
 const luaChon = taoBoNho(KHOA_LUA_CHON, () => localStorage, docLuaChon);
 const phien = taoBoNho(KHOA_PHIEN, () => sessionStorage, docPhien);
 
+/** Chỉ nhận phần thay đổi và ghép vào giá trị mới nhất. Ghép ở component thì có thể đè lên chữ vừa nhận lại. */
+const suaPhien = (moi: Partial<Phien>) => phien.dat({ ...phien.doc(), ...moi });
+
 /** Cả hai trả null khi trang chưa đọc được bộ nhớ của máy, lúc đó dùng giá trị mặc định. */
 export const useLuaChon = () => [useSyncExternalStore(luaChon.nghe, luaChon.doc, () => null), luaChon.dat] as const;
-export const usePhien = () => [useSyncExternalStore(phien.nghe, phien.doc, () => null), phien.dat] as const;
+export const usePhien = () => [useSyncExternalStore(phien.nghe, phien.doc, () => null), suaPhien] as const;
 
 /** Mạng chậm: chữ người dùng gõ vào HTML dựng sẵn trước khi React chạy thì nhận lại, không để mất. */
 export function nhanChuDaGo(ten: string, chuyen: string) {

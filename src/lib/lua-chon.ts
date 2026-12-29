@@ -22,6 +22,12 @@ export function xungHoSan(nguoi: string, vung: Vung): NguoiVaXungHo {
   return { ...macDinh(n, vung), nguoi: n.id };
 }
 
+/** Người đang nhớ thuộc nhóm chưa mở thì về người đầu tiên dùng được, giữ vùng, giọng và thể. */
+export function veNhomMo(chon: LuaChon, nhomMo: string[]): LuaChon {
+  const mo = NGUOI_NHAN.filter((n) => nhomMo.includes(n.nhom));
+  return !mo.length || mo.some((n) => n.id === chon.nguoi) ? chon : { ...chon, ...xungHoSan(mo[0].id, chon.vung) };
+}
+
 const docDoiTuong = (chuoi: string | null): Record<string, unknown> => {
   try {
     const d: unknown = JSON.parse(chuoi ?? "null");

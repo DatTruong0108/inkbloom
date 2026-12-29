@@ -13,7 +13,7 @@ const O_XUNG_HO = [
 export const KIEU_O =
   "min-h-12 w-full rounded-lg border-2 border-muc bg-nen px-3 text-base font-normal text-muc outline-offset-2 focus-visible:outline-3 focus-visible:outline-do";
 
-export default function ChonNguoi({ chon, doi }: { chon: LuaChon; doi: (moi: LuaChon) => void }) {
+export default function ChonNguoi({ chon, doi, nhomMo }: { chon: LuaChon; doi: (moi: LuaChon) => void; nhomMo: string[] }) {
   const { vung, nguoi } = chon;
   const san = xungHoSan(nguoi, vung);
   return (
@@ -29,8 +29,8 @@ export default function ChonNguoi({ chon, doi }: { chon: LuaChon; doi: (moi: Lua
           {NHOM.map((nhom) => (
             <optgroup key={nhom.ten} label={nhom.ten}>
               {nhom.nguoi.map((n) => (
-                <option key={n.id} value={n.id}>
-                  {n.ten}
+                <option key={n.id} value={n.id} disabled={!nhomMo.includes(n.nhom)}>
+                  {nhomMo.includes(n.nhom) ? n.ten : `${n.ten} (sắp có)`}
                 </option>
               ))}
             </optgroup>

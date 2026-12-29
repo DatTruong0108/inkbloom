@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Đang làm giai đoạn B trên nhánh `feat/giai-doan-b`, xong G1-09 đến G1-12. Chốt chặn A còn phần thử `/thu-luu` trên máy thật, cần trước G1-29.
+**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Đang làm giai đoạn B trên nhánh `feat/giai-doan-b`, xong G1-09 đến G1-13. Chốt chặn A còn phần thử `/thu-luu` trên máy thật, cần trước G1-29.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -465,20 +465,29 @@
 **Skill**: `test-driven-development`
 
 **Acceptance criteria:**
-- [ ] `npm run build` in cảnh báo rõ từng nhóm và thể dưới 3 câu đã duyệt, vẫn build tiếp. `--chat` thì dừng với mã lỗi khi còn nhóm văn xuôi nào chưa đủ
-- [ ] Nhóm chưa đủ câu hiện “Sắp có” và không chọn được. Lựa chọn cũ trên máy trỏ vào nhóm đó thì về nhóm đầu tiên dùng được
-- [ ] Duyệt đủ nhóm “Dùng cho ai cũng được” thì các nhóm mượn được đều mở. Nhà có tang không bao giờ mượn
+- [x] `npm run build` in cảnh báo rõ từng nhóm và thể dưới 3 câu đã duyệt, vẫn build tiếp. `--chat` thì dừng với mã lỗi khi còn nhóm văn xuôi nào chưa đủ
+- [x] Nhóm chưa đủ câu hiện “Sắp có” và không chọn được. Lựa chọn cũ trên máy trỏ vào nhóm đó thì về nhóm đầu tiên dùng được
+- [x] Duyệt đủ nhóm “Dùng cho ai cũng được” thì các nhóm mượn được đều mở. Nhà có tang không bao giờ mượn
 
 **Verification:**
-- [ ] Tests pass: `npm run check:task -- kho`, có kho giả đủ và thiếu
-- [ ] Manual check: `npm run kho -- --chan` khớp bảng của `npm run kho`
+- [x] Tests pass: `npm run check:task -- kho`, có kho giả đủ và thiếu
+- [x] Manual check: `npm run kho -- --chan` khớp bảng của `npm run kho`
 
 **Dependencies:** G1-01, G1-12
 
 **Files likely touched:**
-- `scripts/kho.mjs`, `package.json`, `src/lib/kho.ts`, `src/app/features/loi-chuc/ChonNguoi.tsx`, `src/lib/lib.test.ts`
+- `scripts/kho.mjs`, `package.json`, `src/lib/kho.ts`, `src/app/features/loi-chuc/ChonNguoi.tsx`, `BieuMauThu.tsx`, `src/lib/dem-cau.ts`, `dem-cau.test.ts`, `src/data/kho-cau.json`, `e2e/sap-co.spec.ts`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Đã nạp câu chủ dự án duyệt trên trang duyệt:** 11 câu “Dùng cho ai cũng được”, 5 câu “Nhà có tang”. Bốn câu bị bỏ (ch12, tg03, tg05, tg07) đã xóa khỏi kho. Mọi nhóm văn xuôi đủ câu, `--chan --chat` qua. Chưa bài thơ nào được duyệt.
+- **Luật mượn câu và ngưỡng nằm ở `src/lib/dem-cau.ts`**, app và `scripts/kho.mjs` dùng chung. Node chạy thẳng file này nên không dùng `@/` trong đó. Đã chạy thử trên Node 22.
+- **Nhóm mở được tính lúc build.** Nạp câu xong phải deploy lại.
+- **Lựa chọn cũ trỏ vào nhóm khóa** thì chỉ đổi lúc hiện, không ghi đè lên máy.
+- **Bảng thử khi chạy dev** (`BieuMauThu.tsx`): chỉ dùng câu đã duyệt, khóa nhóm, giả lập mạng chậm, lỗi, không có câu. Không có trong bản production, có test kiểm.
+- **`e2e/sap-co.spec.ts` sửa danh sách nhóm trong HTML tải về**, nên không phụ thuộc hôm nay đã duyệt nhóm nào.
 
 ## Task G1-14: Nhà có tang
 

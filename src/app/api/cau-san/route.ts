@@ -15,6 +15,8 @@ const YeuCau = z.strictObject({
     .string()
     .regex(/^\w{1,12}(,\w{1,12}){0,99}$/)
     .optional(),
+  // Lúc phát triển, bảng thử dùng mục này để xem đúng những gì production có.
+  ...(process.env.NODE_ENV === "development" && { chi: z.literal("duyet").optional() }),
 });
 const headers = { "Cache-Control": "no-store" };
 
@@ -22,5 +24,6 @@ export function GET(req: Request) {
   const yc = YeuCau.safeParse(Object.fromEntries(new URL(req.url).searchParams));
   if (!yc.success) return Response.json({ error: { code: "DU_LIEU_SAI", message: "Yêu cầu không hợp lệ" } }, { status: 400, headers });
   const { nhom, the, giong, bo } = yc.data;
-  return Response.json({ mau: layMauSan(nhom, { the, giong }, bo?.split(",")) }, { headers });
+  const chiDuyet = "chi" in yc.data;
+  return Response.json({ mau: layMauSan(nhom, { the, giong }, bo?.split(","), chiDuyet) }, { headers });
 }

@@ -6,7 +6,7 @@ import { type XungHo, dien } from "@/lib/xung-ho";
 import { KIEU_O } from "./ChonNguoi";
 import { nhanChuDaGo } from "./use-lua-chon";
 
-export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (moi: Phien) => void; xungHo: XungHo }) {
+export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (moi: Partial<Phien>) => void; xungHo: XungHo }) {
   const o = useRef<HTMLTextAreaElement>(null);
   const oTen = useRef<HTMLInputElement>(null);
   const { ten, chuyen } = phien;
@@ -18,7 +18,7 @@ export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (m
 
   const them = (moi: string) => {
     // Vẽ lại ngay để đưa được con trỏ về cuối trong lúc bấm, vì iPhone chỉ mở bàn phím khi đó.
-    flushSync(() => doi({ ...phien, chuyen: moi }));
+    flushSync(() => doi({ chuyen: moi }));
     o.current!.focus();
     o.current!.setSelectionRange(moi.length, moi.length);
     o.current!.scrollTop = o.current!.scrollHeight;
@@ -37,7 +37,7 @@ export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (m
           maxLength={TEN_TOI_DA}
           autoComplete="off"
           aria-describedby="nhac-ten"
-          onChange={(e) => doi({ ...phien, ten: e.target.value.slice(0, TEN_TOI_DA) })}
+          onChange={(e) => doi({ ten: e.target.value.slice(0, TEN_TOI_DA) })}
           className={KIEU_O}
         />
         <span id="nhac-ten" className="text-sm font-normal text-mo">
@@ -57,7 +57,7 @@ export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (m
           value={chuyen}
           maxLength={CHUYEN_TOI_DA}
           aria-describedby="nhac-chuyen dem-tu"
-          onChange={(e) => doi({ ...phien, chuyen: e.target.value.slice(0, CHUYEN_TOI_DA) })}
+          onChange={(e) => doi({ chuyen: e.target.value.slice(0, CHUYEN_TOI_DA) })}
           className={`${KIEU_O} resize-y py-2.5`}
         />
         <p id="nhac-chuyen" className="text-sm text-mo">
