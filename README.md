@@ -17,7 +17,7 @@ Muốn dùng AI thì chép `env.example` thành `.env.local`, tự điền key G
 
 | Lệnh | Để làm gì |
 | --- | --- |
-| `npm run check:fast` | Kiểm kiểu, lỗi code, format |
+| `npm run check:fast` | Kiểm kiểu, lỗi code, format, phần sàn của `CONSTRAINTS.md` |
 | `npm run check:task` | Thêm unit test, chạy sau mỗi việc |
 | `npm run check:full` | Thêm build, chạy cuối giai đoạn |
 | `npm run format` | Sửa format |
@@ -33,5 +33,6 @@ Nếu `npm test` báo `Cannot read properties of undefined (reading 'config')` t
 - `docs/KE-HOACH.md`: spec đã chốt
 - `docs/YEU-CAU-PLAN.md`: yêu cầu kỹ thuật
 - `docs/decisions.md`: các quyết định và lý do
+- `CONSTRAINTS.md`: ngưỡng chất lượng và lệnh kiểm
 - `docs/tham-khao/ke-hoach-goc.html`: bản kế hoạch gốc, mẫu giao diện
 - `tasks/plan.md`, `tasks/todo.md`: kế hoạch và danh sách việc

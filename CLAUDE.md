@@ -6,12 +6,14 @@ Web app Tết 2027 cho dưới 50 bạn bè và người thân, phi thương m�
 
 ## Lệnh
 - `npm run dev`, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`
-- `npm run check:fast`: typecheck, lint, format. `check:task`: thêm unit test. `check:full`: thêm build
+- `npm run check:fast`: typecheck, lint, format, phần sàn. `check:task`: thêm unit test. `check:full`: thêm build
 - `npm run format`: sửa format. Không format `src/data` và file `.md`
 - `npm run kiem-tra-key`: xem key Gemini dùng được model nào
 - `npm run kho`: đếm câu đã duyệt. `npm run kho -- duyet.json`: nạp câu chủ dự án vừa duyệt
 
 ## Kiểm và soát
+Đọc `CONSTRAINTS.md` trước khi viết code. Không nới ngưỡng trong đó để cho qua kiểm.
+
 Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer` trước mỗi lần báo xong hoặc commit.
 - Mỗi việc: chạy `check:task` và e2e liên quan. Trước G1-06 chưa có e2e thì chạy thêm `npm run build`.
 - Cuối mỗi giai đoạn và trong CI: chạy `check:full`.
