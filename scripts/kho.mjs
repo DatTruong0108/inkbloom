@@ -4,6 +4,10 @@
 // npm run kho -- --chan --chat   như trên, nhưng báo lỗi khi còn nhóm văn xuôi chưa đủ
 import { readFileSync, writeFileSync } from "node:fs";
 import { NGUONG_MO, TEN_NHOM, demDung } from "../src/lib/dem-cau.ts";
+import { NHA_CO_TANG } from "../src/lib/tinh-nang.ts";
+
+/** Nhóm của tính năng đang tạm ẩn (D-35): vẫn đếm, nhưng không tính là thiếu câu. */
+const tamAn = (nhom) => nhom === "tg" && !NHA_CO_TANG;
 
 const doc = (p) => JSON.parse(readFileSync(p, "utf8"));
 // Ghi đúng kiểu có khoảng trắng của file hiện tại, để diff chỉ còn câu thật sự đổi.
@@ -29,10 +33,12 @@ if (coLa.length || (thamSo.includes("--chat") && !thamSo.includes("--chan"))) {
 }
 if (thamSo.includes("--chan")) {
   const THE = { "van-xuoi": "văn xuôi", "luc-bat": "lục bát", "tu-tuyet": "tứ tuyệt" };
-  const bang = Object.entries(TEN_NHOM).map(([nhom, ten]) => ({
-    ten,
-    dem: Object.keys(THE).map((the) => (nhom === "tg" && the !== "van-xuoi" ? null : demDung(kho, nhom, the))),
-  }));
+  const bang = Object.entries(TEN_NHOM)
+    .filter(([nhom]) => !tamAn(nhom))
+    .map(([nhom, ten]) => ({
+      ten,
+      dem: Object.keys(THE).map((the) => (nhom === "tg" && the !== "van-xuoi" ? null : demDung(kho, nhom, the))),
+    }));
   console.log(`Câu đã duyệt dùng được, tính cả câu mượn. Cần ít nhất ${NGUONG_MO}.`);
   console.table(Object.fromEntries(bang.map(({ ten, dem }) => [ten, Object.fromEntries(Object.values(THE).map((t, i) => [t, dem[i] ?? "không dùng"]))])));
   Object.values(THE).forEach((t, i) => {
@@ -66,6 +72,7 @@ if (file) {
   console.log(`Đã nạp ${da.size - la.length} câu.${la.length ? ` Bỏ qua mã lạ: ${la.join(", ")}` : ""} Chạy npm test để soi lại.`);
 }
 const dem = {};
-for (const c of kho) (dem[`${c.the === "van-xuoi" ? c.nhom : c.the}`] ??= [0, 0]).forEach((_, i, a) => (a[i] += i ? 1 : +c.duyet));
+for (const c of kho)
+  (dem[`${c.the === "van-xuoi" ? c.nhom + (tamAn(c.nhom) ? " (tạm ẩn)" : "") : c.the}`] ??= [0, 0]).forEach((_, i, a) => (a[i] += i ? 1 : +c.duyet));
 for (const c of cam) (dem[`cẩm nang mức ${c.muc}`] ??= [0, 0]).forEach((_, i, a) => (a[i] += i ? 1 : +c.duyet));
 console.table(Object.fromEntries(Object.entries(dem).map(([k, [d, t]]) => [k, { "đã duyệt": d, tổng: t }])));

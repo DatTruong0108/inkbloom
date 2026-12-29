@@ -3,8 +3,10 @@
 // CHỈ CÓ KHI CHẠY DEV: bảng chỉnh tình huống để thử biểu mẫu. page.tsx không nạp file này ở production.
 import { useState } from "react";
 import { TEN_NHOM } from "@/lib/dem-cau";
+import { NHA_CO_TANG } from "@/lib/tinh-nang";
 import BieuMau from "./BieuMau";
 
+const CAC_NHOM = Object.entries(TEN_NHOM).filter(([k]) => NHA_CO_TANG || k !== "tg");
 const MANG = { thuong: "Bình thường", cham: "Chậm 4 giây", hong: "Lỗi", trong: "Không có câu" };
 type Mang = keyof typeof MANG;
 
@@ -25,7 +27,7 @@ export default function BieuMauThu({ nhomDuyet }: { nhomDuyet: string[] }) {
   const [mang, setMang] = useState<Mang>("thuong");
   const [chiDuyet, setChiDuyet] = useState(false);
   const [khoa, setKhoa] = useState<string[]>([]);
-  const nhomMo = (chiDuyet ? nhomDuyet : Object.keys(TEN_NHOM)).filter((n) => !khoa.includes(n));
+  const nhomMo = (chiDuyet ? nhomDuyet : CAC_NHOM.map(([k]) => k)).filter((n) => !khoa.includes(n));
 
   const doi = (moi: Partial<typeof caiDat>) => {
     Object.assign(caiDat, moi);
@@ -56,18 +58,12 @@ export default function BieuMauThu({ nhomDuyet }: { nhomDuyet: string[] }) {
           <fieldset>
             <legend>Khóa nhóm thành “sắp có”</legend>
             <div className="flex flex-wrap gap-x-4">
-              {Object.entries(TEN_NHOM)
-                .filter(([k]) => k !== "ch")
-                .map(([k, ten]) => (
-                  <label key={k} className="flex min-h-11 items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={khoa.includes(k)}
-                      onChange={(e) => setKhoa(e.target.checked ? [...khoa, k] : khoa.filter((x) => x !== k))}
-                    />
-                    {ten}
-                  </label>
-                ))}
+              {CAC_NHOM.filter(([k]) => k !== "ch").map(([k, ten]) => (
+                <label key={k} className="flex min-h-11 items-center gap-2">
+                  <input type="checkbox" checked={khoa.includes(k)} onChange={(e) => setKhoa(e.target.checked ? [...khoa, k] : khoa.filter((x) => x !== k))} />
+                  {ten}
+                </label>
+              ))}
             </div>
           </fieldset>
         </div>

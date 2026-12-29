@@ -4,10 +4,11 @@ import { z } from "zod";
 import { TEN_GIONG, TEN_THE, type The } from "@/lib/lua-chon";
 import { layMauSan } from "@/lib/mau-san";
 import type { Giong } from "@/lib/prompt";
+import { NHA_CO_TANG } from "@/lib/tinh-nang";
 import { NGUOI_NHAN } from "@/lib/xung-ho";
 
 const YeuCau = z.strictObject({
-  nhom: z.enum(["tg", ...new Set(NGUOI_NHAN.map((n) => n.nhom))]),
+  nhom: z.enum([...new Set(NGUOI_NHAN.map((n) => n.nhom)), ...(NHA_CO_TANG ? ["tg"] : [])]),
   the: z.enum(Object.keys(TEN_THE) as [The, ...The[]]),
   giong: z.enum(Object.keys(TEN_GIONG) as [Giong, ...Giong[]]),
   // Mã các câu đã thấy, cách nhau bằng dấu phẩy.

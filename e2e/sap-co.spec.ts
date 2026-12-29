@@ -3,7 +3,7 @@ import { NGUOI_NHAN } from "../src/lib/xung-ho";
 import { expect, kiemKhongCuonNgang, kiemTiepCan, test } from "./ho-tro";
 
 const nguoi = (page: Page) => page.getByLabel("Người nhận", { exact: true });
-const TAT_CA = [...new Set(NGUOI_NHAN.map((n) => n.nhom)), "ch", "tg"];
+const TAT_CA = [...new Set(NGUOI_NHAN.map((n) => n.nhom)), "ch"];
 
 /** Sửa danh sách nhóm đã mở ngay trong HTML tải về, để test không phụ thuộc hôm nay chủ dự án đã duyệt nhóm nào. */
 async function khoaNhom(page: Page, khoa: string[]) {

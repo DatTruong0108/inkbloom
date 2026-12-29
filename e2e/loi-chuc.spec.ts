@@ -215,7 +215,7 @@ for (const [ten, giaTri] of [
 
 test("bản production không trả câu chưa duyệt", async ({ page }) => {
   const chuaDuyet = new Set(khoJson.filter((c) => !c.duyet).map((c) => c.id));
-  for (const nhom of new Set(khoJson.map((c) => c.nhom)))
+  for (const nhom of new Set(khoJson.map((c) => c.nhom).filter((n) => n !== "tg")))
     for (const loai of ["van-xuoi", "luc-bat", "tu-tuyet"]) {
       const r = await page.request.get(`/api/cau-san?nhom=${nhom}&the=${loai}&giong=am-ap`);
       expect(r.headers()["cache-control"]).toContain("no-store");

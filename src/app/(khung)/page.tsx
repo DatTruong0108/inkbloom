@@ -1,6 +1,5 @@
 import dynamic from "next/dynamic";
-import { nhomDuCau } from "@/lib/dem-cau";
-import { KHO } from "@/lib/kho";
+import { nhomDangMo } from "@/lib/kho";
 import DauTrang from "../components/DauTrang";
 import BieuMau from "../features/loi-chuc/BieuMau";
 
@@ -8,7 +7,7 @@ import BieuMau from "../features/loi-chuc/BieuMau";
 const BieuMauThu = process.env.NODE_ENV === "development" ? dynamic(() => import("../features/loi-chuc/BieuMauThu")) : null;
 
 export default function TrangLoiChuc() {
-  const nhomDuyet = nhomDuCau(KHO);
+  const nhomDuyet = nhomDangMo();
   return (
     <>
       <DauTrang tua={["Những ngày Xuân đi,", "Xuân lại lại"]}>

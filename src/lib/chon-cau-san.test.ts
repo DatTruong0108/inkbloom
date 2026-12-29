@@ -140,7 +140,7 @@ describe("GET /api/cau-san", () => {
   test("production không bao giờ trả câu chưa duyệt", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const duyet = new Set(KHO.filter((c) => c.duyet).map((c) => c.id));
-    for (const nhom of new Set(KHO.map((c) => c.nhom)))
+    for (const nhom of new Set(KHO.map((c) => c.nhom).filter((n) => n !== "tg")))
       for (const the of CAC_THE) {
         const { mau } = (await goi(`nhom=${nhom}&the=${the}&giong=xua`).json()) as { mau: MauCau[] };
         expect(mau.filter((c) => !duyet.has(c.id))).toEqual([]);

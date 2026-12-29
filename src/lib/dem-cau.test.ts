@@ -57,11 +57,12 @@ describe("lựa chọn cũ trỏ vào nhóm chưa mở", () => {
 
 describe("npm run kho -- --chan", () => {
   // Chạy script thật trong thư mục tạm với kho giả.
-  const chay = (kho: object[], ...thamSo: string[]) => {
+  const chay = (kho: object[], thamSo: string[], tang = false) => {
     const tam = mkdtempSync(join(tmpdir(), "kho-"));
     try {
       for (const f of ["scripts/kho.mjs", "src/lib/dem-cau.ts", "src/data/cam-nang.json"]) cpSync(f, join(tam, f), { recursive: true });
       writeFileSync(join(tam, "src/data/kho-cau.json"), JSON.stringify(kho));
+      writeFileSync(join(tam, "src/lib/tinh-nang.ts"), `export const NHA_CO_TANG = ${tang};`);
       const r = spawnSync(process.execPath, ["--no-warnings", "scripts/kho.mjs", ...thamSo], { cwd: tam, encoding: "utf8" });
       return { ma: r.status, chu: r.stdout + r.stderr };
     } finally {
@@ -69,21 +70,30 @@ describe("npm run kho -- --chan", () => {
     }
   };
   test("thiếu câu: cảnh báo rồi cho qua, thêm --chat thì báo lỗi", () => {
-    const kho = cau("ch", 3);
-    const nhe = chay(kho, "--chan");
+    const nhe = chay(cau("sep", 3), ["--chan"]);
     expect(nhe.ma).toBe(0);
-    expect(nhe.chu).toContain("chưa đủ văn xuôi cho Nhà có tang.");
-    expect(chay(kho, "--chan", "--chat").ma).toBe(1);
+    expect(nhe.chu).toMatch(/chưa đủ văn xuôi cho .*Ba má/);
+    expect(chay(cau("sep", 3), ["--chan", "--chat"]).ma).toBe(1);
   });
-  test("đủ văn xuôi thì --chat cho qua, dù còn thiếu thơ", () => {
-    const r = chay([...cau("ch", 3), ...cau("tg", 3)], "--chan", "--chat");
+  test("đủ văn xuôi thì --chat cho qua, dù còn thiếu thơ. Nhóm tạm ẩn không tính", () => {
+    const r = chay(cau("ch", 3), ["--chan", "--chat"]);
     expect(r.ma).toBe(0);
     expect(r.chu).not.toContain("chưa đủ văn xuôi");
+    expect(r.chu).not.toContain("tang");
     expect(r.chu).toContain("chưa đủ lục bát");
+    expect(chay([...cau("ch", 3), ...cau("tg", 1)], []).chu).toContain("tg (tạm ẩn)");
+  });
+  test("bật lại nhà có tang thì nhóm này phải đủ câu", () => {
+    const thieu = chay(cau("ch", 3), ["--chan", "--chat"], true);
+    expect(thieu.ma).toBe(1);
+    expect(thieu.chu).toContain("chưa đủ văn xuôi cho Nhà có tang.");
+    const du = [...cau("ch", 3), ...cau("tg", 3)];
+    expect(chay(du, ["--chan", "--chat"], true).ma).toBe(0);
+    expect(chay(du, [], true).chu).not.toContain("(tạm ẩn)");
   });
   test("gõ sai cờ thì báo lỗi, không coi là đạt", () => {
-    expect(chay(cau("ch", 3), "--chna").ma).toBe(1);
-    expect(chay(cau("ch", 3), "--chat").ma).toBe(1);
+    expect(chay(cau("ch", 3), ["--chna"]).ma).toBe(1);
+    expect(chay(cau("ch", 3), ["--chat"]).ma).toBe(1);
   });
   test("build tự chạy cảnh báo, số trong bảng khớp quy tắc của app", () => {
     expect((JSON.parse(readFileSync("package.json", "utf8")) as { scripts: { build: string } }).scripts.build).toBe(
@@ -93,7 +103,7 @@ describe("npm run kho -- --chan", () => {
       encoding: "utf8",
       env: { ...process.env, FORCE_COLOR: "0" },
     });
-    for (const [nhom, ten] of Object.entries(TEN_NHOM)) {
+    for (const [nhom, ten] of Object.entries(TEN_NHOM).filter(([n]) => n !== "tg")) {
       const dong = bang.split("\n").find((d) => d.startsWith(`│ ${ten} `))!;
       expect(Number(dong.split("│")[2])).toBe(demDung(KHO, nhom, "van-xuoi"));
     }
