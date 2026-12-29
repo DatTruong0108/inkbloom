@@ -2,13 +2,13 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Đang làm giai đoạn B trên nhánh `feat/giai-doan-b`, xong G1-09 đến G1-13. Chốt chặn A còn phần thử `/thu-luu` trên máy thật, cần trước G1-29.
+**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Đang làm giai đoạn B trên nhánh `feat/giai-doan-b`, xong G1-09 đến G1-13, G1-14 tạm hoãn (D-35), đang ở chốt chặn B. Chốt chặn A còn phần thử `/thu-luu` trên máy thật, cần trước G1-29.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
 **Mã việc giữ nguyên theo `plan.md`.** Chưa qua chốt chặn của một giai đoạn thì chưa sang giai đoạn sau. Ngoại lệ duy nhất là các việc được kéo sớm ở mục 7.4 của plan: làm trên nhánh riêng, qua chốt chặn mới merge.
 
-**Thứ tự trong file này là thứ tự thực hiện đề nghị** (41 việc). Dễ quên: G1-21 làm trước G1-19; ba việc mới 39, 40, 41 nằm xen giữa các việc cũ; duyệt câu và vẽ nền là việc của bạn, chạy nền từ hôm nay.
+**Thứ tự trong file này là thứ tự thực hiện đề nghị** (41 việc, G1-14 đang tạm hoãn). Dễ quên: G1-21 làm trước G1-19; ba việc mới 39, 40, 41 nằm xen giữa các việc cũ; duyệt câu và vẽ nền là việc của bạn, chạy nền từ hôm nay.
 
 **Một việc chỉ coi là xong khi** `npm run check:task` và e2e liên quan đều qua (trước G1-03: test, typecheck, lint, build). `check:full` chạy ở cuối giai đoạn và trong CI.
 
@@ -20,6 +20,7 @@
 
 **Quy ước cập nhật file này:**
 
+- Mục gắn nhãn **[TẠM HOÃN]** thuộc tính năng nhà có tang (D-35): giữ để làm sau, không tính khi xét việc hay chốt chặn đã xong.
 - Làm xong và đã chạy phần Verification thì tick `[x]`.
 - Có điều đáng nhớ thì thêm “Ghi chú thực hiện (ngày)” dưới `Estimated scope`.
 - Mục cần bạn thao tác tay mà chưa làm thì để `[ ]` và ghi lý do, **không tick hộ**.
@@ -417,7 +418,7 @@
 **Ghi chú thực hiện (2026-12-29):**
 
 - **Giọng và thể nhớ lâu dài, chuyện và tên chỉ nhớ trong phiên** (`sessionStorage`, khóa `chuyen-dang-ke`). Đổi người nhận thì xóa tên, giữ chuyện (chủ dự án duyệt).
-- **Chữ gõ trước khi JavaScript tải xong được nhận lại** bằng `nhanChuDaGo`. Trước đó chữ này không được tính.
+- **Những gì gõ hoặc chọn trước khi JavaScript tải xong được nhận lại** bằng `nhanBieuMau`, gồm cả vùng, người nhận, xưng hô, giọng và thể (phần chọn sửa ở chốt chặn B).
 - **Mặc định:** ấm áp, văn xuôi. Từ trong câu mồi cũng được đếm vào 10 từ.
 - **Nút “Viết lời chúc” chưa làm gì** cho tới G1-12. **Ô tên** chưa có tác dụng cho tới G1-19, vì câu viết sẵn không dùng `{ten}`.
 - **JavaScript trang chủ:** 142,6 KB.
@@ -432,7 +433,8 @@
 - [x] Bấm nút ra 3 thẻ khác nhau, đúng xưng hô và từ vùng miền, có nút Sao chép. Bấm lại ra câu khác nếu còn
 - [x] Gọi sếp là “chị” thì không bao giờ ra bài “Chúc anh chân bước…”. Vùng Bắc không ra bài có “ba má”
 - [x] API trả mẫu chưa thay, đặt `Cache-Control: no-store`, không nhận xưng hô. Sửa xưng hô sau khi đã lấy sẵn thì thẻ vẫn đúng
-- [x] Đổi người nhận, giọng, thể thì lấy lại. Phản hồi cũ về muộn bị bỏ. Phần công tắc tang kiểm ở G1-14
+- [x] Đổi người nhận, giọng, thể thì lấy lại. Phản hồi cũ về muộn bị bỏ
+- [ ] [TẠM HOÃN] Phần công tắc tang kiểm ở G1-14
 - [x] Câu được lấy sẵn khi chọn xong người nhận, tắt mạng rồi bấm vẫn ra 3 thẻ. Thơ thiếu thì bù văn xuôi và ghi rõ
 
 **Verification:**
@@ -468,7 +470,8 @@
 **Acceptance criteria:**
 - [x] `npm run build` in cảnh báo rõ từng nhóm và thể dưới 3 câu đã duyệt, vẫn build tiếp. `--chat` thì dừng với mã lỗi khi còn nhóm văn xuôi nào chưa đủ
 - [x] Nhóm chưa đủ câu hiện “Sắp có” và không chọn được. Lựa chọn cũ trên máy trỏ vào nhóm đó thì về nhóm đầu tiên dùng được
-- [x] Duyệt đủ nhóm “Dùng cho ai cũng được” thì các nhóm mượn được đều mở. Nhà có tang không bao giờ mượn
+- [x] Duyệt đủ nhóm “Dùng cho ai cũng được” thì các nhóm mượn được đều mở
+- [x] [TẠM HOÃN] Nhà có tang không bao giờ mượn
 
 **Verification:**
 - [x] Tests pass: `npm run check:task -- kho`, có kho giả đủ và thiếu
@@ -490,7 +493,9 @@
 - **Bảng thử khi chạy dev** (`BieuMauThu.tsx`): chỉ dùng câu đã duyệt, khóa nhóm, giả lập mạng chậm, lỗi, không có câu. Không có trong bản production, có test kiểm.
 - **`e2e/sap-co.spec.ts` sửa danh sách nhóm trong HTML tải về**, nên không phụ thuộc hôm nay đã duyệt nhóm nào.
 
-## Task G1-14: Nhà có tang
+## Task G1-14: Nhà có tang — TẠM HOÃN
+
+> **TẠM HOÃN từ 2026-12-29 (D-35).** Chưa viết code. Tính năng bị ẩn bằng cờ `NHA_CO_TANG` trong `src/lib/tinh-nang.ts`. Nội dung dưới đây giữ nguyên để làm sau, không việc nào chờ việc này.
 
 **Description:** Công tắc riêng, đổi cả lời lẫn không khí trang. Khi nhóm tang chưa đủ 3 câu thì công tắc hiện “Sắp có”.
 
@@ -516,12 +521,14 @@
 ### Chốt chặn B — Bản chạy được đầu tiên
 
 - [ ] Bạn mở link trong Zalo, viết cho sếp, đồng nghiệp, bạn thân, sao chép và dán thử
-- [ ] Bạn đổi vùng, sửa xưng hô, tải lại trang, xem chế độ tối
-- [ ] Bạn đã duyệt 20 câu “Dùng cho ai cũng được” và “Nhà có tang”, đã nạp bằng `npm run kho`. `npm run kho -- --chan` báo mọi nhóm văn xuôi đủ câu
-- [ ] Bạn bật công tắc nhà có tang, đọc cả 3 lời hỏi thăm
-- [ ] Nhóm nào còn thiếu thì hiện “Sắp có”, không có màn hình trống
-- [ ] Không test nào bị `skip`, `npm run check:full` xanh, JavaScript dưới 175 KB
-- [ ] Đã review cả nhánh, không còn lỗi chặn
+- [x] Bạn đổi vùng, sửa xưng hô, tải lại trang, xem chế độ tối
+- [x] Bạn đã duyệt các câu “Dùng cho ai cũng được”, đã nạp bằng `npm run kho`. `npm run kho -- --chan` báo mọi nhóm văn xuôi đủ câu
+- [x] [TẠM HOÃN] Bạn đã duyệt các câu “Nhà có tang”, đã nạp bằng `npm run kho`
+- [ ] [TẠM HOÃN] Bạn bật công tắc nhà có tang, đọc cả 3 lời hỏi thăm
+- [x] Nhóm nào còn thiếu thì hiện “Sắp có”, không có màn hình trống
+- [x] Không test nào bị `skip`, `npm run check:full` xanh, JavaScript dưới 175 KB
+- [x] Đã review cả nhánh, không còn lỗi chặn
+  - Soát hai lượt (2026-12-29). Lỗi chặn duy nhất và các điểm nên sửa đã sửa hết. Lần sửa cuối trong `nhanBieuMau` chỉ kiểm bằng unit test và e2e, chưa soát lại.
 
 ---
 
@@ -652,7 +659,7 @@
 - [ ] JSON bị cắt ở bất kỳ ký tự nào, kể cả giữa dấu thoát hoặc chữ có dấu, vẫn lấy đúng các bản đã trọn
 - [ ] Bản có lỗi `kiemLoiChuc`, trùng ý, hoặc là bản thứ hai có câu quen thì bị bỏ
 - [ ] Dừng ở 3 bản
-- [ ] Nhà có tang có thêm hàm kiểm riêng: loại câu chúc mừng, câu quen, lời đùa, tiếng cười, pháo hoa, lì xì, tài lộc. Cả 8 câu nhóm tang trong kho phải qua được, kể cả “Không cần vui vội đâu”
+- [ ] [TẠM HOÃN] Nhà có tang có thêm hàm kiểm riêng: loại câu chúc mừng, câu quen, lời đùa, tiếng cười, pháo hoa, lì xì, tài lộc. Cả 8 câu nhóm tang trong kho phải qua được, kể cả “Không cần vui vội đâu”
 
 **Verification:**
 - [ ] Tests pass: `npm run test:phu`, có test cắt JSON ở mọi vị trí
@@ -702,12 +709,13 @@
 - [ ] Bản đạt được gửi ngay, không chờ bản sau. Thiếu thì bù câu viết sẵn cho đủ 3, `nguon` ghi đúng `ai` hoặc `san`
 - [ ] zod chặn: chuyện dưới 10 từ hoặc trên 600 ký tự, xưng hô trên 30 ký tự, nhóm lạ, trường lạ (kể cả tên người nhận)
 - [ ] Chuyện nặng (G1-39) trả sự kiện `loi-nhan`, số lượt gọi AI là 0
-- [ ] Nhà có tang: luôn là văn xuôi dù yêu cầu ghi thể thơ, mọi bản qua hàm kiểm nhà có tang, thiếu thì chỉ bù bằng câu nhóm tang
+- [ ] Chuyện người dùng kể có nhắc người mới qua đời thì server lặng lẽ ép giọng ấm áp và loại câu đùa. Giao diện không hiện gì khác, không nhắc chữ “tang”. Có test
+- [ ] [TẠM HOÃN] Nhà có tang: luôn là văn xuôi dù yêu cầu ghi thể thơ, mọi bản qua hàm kiểm nhà có tang, thiếu thì chỉ bù bằng câu nhóm tang
 - [ ] Mã mời so ở server, sai trả 403. `MA_MOI` trống, toàn khoảng trắng hoặc chưa đặt thì từ chối mọi yêu cầu gọi AI, kể cả khi mã gửi lên cũng trống. Mã yêu cầu trùng không gọi AI lần hai. Quá 15 giây thì kết thúc bằng câu viết sẵn
 
 **Verification:**
 - [ ] Tests pass: `npm run check:task -- loi-chuc` — JSON hỏng, từ kiêng, sai xưng hô, 429, quá giờ, thiếu key, sai mã mời, `MA_MOI` trống, gọi trùng, chuyện nặng
-- [ ] Tests pass: nhà có tang, AI giả lập trả toàn câu vui → ra đủ 3 câu nhóm tang, không câu vui nào lọt
+- [ ] [TẠM HOÃN] Tests pass: nhà có tang, AI giả lập trả toàn câu vui → ra đủ 3 câu nhóm tang, không câu vui nào lọt
 - [ ] Manual check (đột biến): bỏ qua `kiemLoiChuc` trong route → test đỏ; hoàn tác
 
 **Dependencies:** G1-15, G1-17, G1-39
@@ -726,7 +734,8 @@
 **Acceptance criteria:**
 - [ ] Chờ dưới 200 ms thì không hiện. Đã hiện thì giữ ít nhất 500 ms, nhưng kết quả vẫn ra ngay, cảnh thu lại ở nền
 - [ ] Dừng chuyển động khi khuất màn hình hoặc chuyển ứng dụng. Trạng thái chỉ được đọc khi đổi, không lặp
-- [ ] Trang `/xem-thu` có mọi hiệu ứng và các nút: nhà có tang, giảm chuyển động, sáng tối. Bản production trả 404 và không có file của trang này
+- [ ] Trang `/xem-thu` có mọi hiệu ứng và các nút: giảm chuyển động, sáng tối. Bản production trả 404 và không có file của trang này
+- [ ] [TẠM HOÃN] Trang `/xem-thu` có thêm nút nhà có tang
 
 **Verification:**
 - [ ] Playwright có project `xem-thu` chạy bằng `next dev` ở cổng riêng, chỉ nhận test trong `e2e/xem-thu/`. Các project cũ vẫn chạy trên bản build production và bỏ qua thư mục này. Có cả trong CI
@@ -751,14 +760,16 @@
 - [ ] Thẻ hiện dần theo từng bản. Bấm hai lần chỉ có một request. Rời trang hoặc chuyển tab thì hủy
 - [ ] Lần đầu dùng AI hỏi đủ 18 tuổi. Không xác nhận hoặc không có mã mời thì dùng câu viết sẵn, không báo lỗi
 - [ ] Mở link mời, chuyển tab, tải lại: địa chỉ trang chủ vẫn còn `?m=`. Mở địa chỉ đó ở trình duyệt chưa có dữ liệu thì AI vẫn dùng được
-- [ ] Nhà có tang: thẻ và chữ chờ là lời hỏi thăm, không hiệu ứng vui. Chuyện nặng: hiện lời nhắn, không có thẻ nào, giữ nguyên chuyện để sửa lại
+- [ ] [TẠM HOÃN] Nhà có tang: thẻ và chữ chờ là lời hỏi thăm, không hiệu ứng vui
+- [ ] Chuyện nặng: hiện lời nhắn, không có thẻ nào, giữ nguyên chuyện để sửa lại
 - [ ] Quá 10 giây hiện nút “Lấy câu viết sẵn”. Mất mạng giữa chừng thì giữ bản đã có và bù cho đủ 3
 
 **Verification:**
-- [ ] Tests pass: `npm run e2e -- ai`. Test đọc toàn bộ request và khẳng định **không có tên người nhận**. Có ca nhà có tang và ca chuyện nặng
+- [ ] Tests pass: `npm run e2e -- ai`. Test đọc toàn bộ request và khẳng định **không có tên người nhận**. Có ca chuyện nặng
+- [ ] [TẠM HOÃN] Tests pass: `npm run e2e -- ai` có ca nhà có tang
 - [ ] Manual check: với key thật, bản đầu tiên trong khoảng 4 giây, ghi số đo
 
-**Dependencies:** G1-12, G1-14, G1-18, G1-21
+**Dependencies:** G1-12, G1-18, G1-21
 
 **Files likely touched:**
 - `src/app/features/loi-chuc/use-loi-chuc.ts`, `XacNhanTuoi.tsx`, `KetQua.tsx`, `BieuMau.tsx`
@@ -798,7 +809,8 @@
 **Acceptance criteria:**
 - [ ] Có áo dài khăn đóng, nghiên mực, tay xoay thỏi mực, giấy đỏ, cánh mai rơi nhẹ. Có sẵn động tác thứ hai: chấm bút và viết lại
 - [ ] Cả SVG, CSS và code của cảnh tối đa 12 KB nén. Chỉ dùng `transform` và `opacity`
-- [ ] Giảm chuyển động: đứng yên, vẫn có chữ. Nhà có tang: không hoa rơi, nét mực chậm, nền trầm
+- [ ] Giảm chuyển động: đứng yên, vẫn có chữ
+- [ ] [TẠM HOÃN] Nhà có tang: không hoa rơi, nét mực chậm, nền trầm
 
 **Verification:**
 - [ ] `npm run do:canh` in dung lượng và báo lỗi khi vượt 12 KB
@@ -822,7 +834,8 @@
 **Acceptance criteria:**
 - [ ] Mỗi bản có một nét mực kéo qua rồi nở thành hoa. Chữ đọc được ngay, không chờ hết nét
 - [ ] Chuyển tab chậm thì hiện khung giấy đỏ, không có vòng xoay nào trong app
-- [ ] Nhà có tang: nét mực không nở hoa. Không gây nhảy trang
+- [ ] Không gây nhảy trang
+- [ ] [TẠM HOÃN] Nhà có tang: nét mực không nở hoa
 
 **Verification:**
 - [ ] Tests pass: `npm run e2e -- --project=xem-thu` cho hiệu ứng, `npm run e2e -- loi-chuc` cho thẻ kết quả trên bản production
@@ -841,7 +854,7 @@
 - [ ] Bạn viết 10 lần bằng key thật. Ghi thời gian ra bản đầu tiên và số bản bị loại
 - [ ] Bạn duyệt cảnh ông đồ và nét mực trên điện thoại
 - [ ] Bạn khóa màn hình giữa lúc chờ rồi mở lại, tắt mạng rồi bấm viết: vẫn có kết quả
-- [ ] Bạn viết cho nhà có tang bằng key thật: không có câu vui nào
+- [ ] [TẠM HOÃN] Bạn viết cho nhà có tang bằng key thật: không có câu vui nào
 - [ ] Bạn mở link mời trong Zalo rồi chọn “Mở bằng trình duyệt”: AI vẫn dùng được
 - [ ] Lời nhắn cho chuyện nặng đã được bạn duyệt
 - [ ] Key không có trong mã gửi xuống trình duyệt: tìm tên biến và giá trị giả trong `.next/static`
@@ -911,12 +924,13 @@
 
 ## Task G1-26: Nền và chữ trên thiệp
 
-**Description:** Mở rộng route vẽ ảnh có sẵn, giữ nguyên cách mã hóa link. Chưa có nền cắt giấy thì dùng nền đỏ hiện tại và một nền trầm vẽ bằng code.
+**Description:** Mở rộng route vẽ ảnh có sẵn, giữ nguyên cách mã hóa link. Chưa có nền cắt giấy thì dùng nền đỏ hiện tại. [TẠM HOÃN] Thêm một nền trầm vẽ bằng code.
 
 **Skill**: `source-driven-development`, `performance-optimization`
 
 **Acceptance criteria:**
-- [ ] `nen.json` có mã, mô tả, vùng, hợp nhà có tang hay không. Thêm nền chỉ cần thêm file và một dòng. Mã lạ thì về nền mặc định
+- [ ] `nen.json` có mã, mô tả, vùng. Thêm nền chỉ cần thêm file và một dòng. Mã lạ thì về nền mặc định
+- [ ] [TẠM HOÃN] `nen.json` ghi nền hợp nhà có tang hay không
 - [ ] Nền chỉ nhận `.jpg`, `.jpeg`, `.png`. Next vẽ WebP ra ảnh trắng mà vẫn trả 200
 - [ ] Tiêu đề Phudu, lời văn xuôi Be Vietnam Pro. Dấu tiếng Việt đủ, emoji bị bỏ. Be Vietnam Pro là file TTF lấy từ kho Google Fonts, kèm `OFL.txt`
 - [ ] Nội dung dài nhất mà `thiep.ts` cho phép vẫn nằm trong khung. Mỗi nền tối đa 200 KB
@@ -927,7 +941,8 @@
 - [ ] Tests pass: đọc điểm ảnh ở vài chỗ không có chữ, so với màu của nền mẫu, cho cả JPG và PNG
 - [ ] Tests pass: `nen.json` có đuôi khác hoặc trỏ tới file không tồn tại → test đỏ
 - [ ] Đo dung lượng PNG với nền thật đầu tiên. Quá 1,5 MB thì báo bạn kèm đề xuất
-- [ ] Manual check: xem ảnh thật của thiệp ngắn, dài, thơ, nền trầm
+- [ ] Manual check: xem ảnh thật của thiệp ngắn, dài, thơ
+- [ ] [TẠM HOÃN] Manual check: xem ảnh thật của thiệp nền trầm
 
 **Dependencies:** G1-03
 
@@ -945,7 +960,8 @@
 **Skill**: `frontend-ui-engineering`, `accessibility-engineering`
 
 **Acceptance criteria:**
-- [ ] Phong bao rung, chạm thì mở ra và thiệp trượt lên. Giảm chuyển động thì hiện thiệp luôn. Thiệp tang không có phong bao đỏ
+- [ ] Phong bao rung, chạm thì mở ra và thiệp trượt lên. Giảm chuyển động thì hiện thiệp luôn
+- [ ] [TẠM HOÃN] Thiệp tang không có phong bao đỏ
 - [ ] Trang vẫn `noindex`, mở được khi không có mã mời. Nút về trang chủ không mang theo mã
 - [ ] Link hỏng hiện trang báo nhẹ nhàng, có nút về trang chủ. Lời chúc có dạng chữ cho trình đọc màn hình
 
@@ -972,10 +988,12 @@
 - [ ] `/thiep/[ma]/xem-truoc` trả PNG đúng 1200×630, có tiêu đề và nền của thiệp, không đưa cả lời chúc ra khung chat. Cache dài hạn như ảnh thiệp
 - [ ] Thẻ Open Graph có địa chỉ đầy đủ `https`, kèm chiều rộng, chiều cao và mô tả. Không chứa mã mời
 - [ ] Không ghi cứng domain trong code. Địa chỉ gốc cho thẻ Open Graph lấy từ biến `VERCEL_PROJECT_PRODUCTION_URL` do Vercel tự đặt, chạy trên máy thì dùng `localhost`. Biến này không có sẵn `https://`, phải tự thêm
-- [ ] Link hỏng dùng ảnh mặc định của app. Nhà có tang dùng nền trầm và không ghi “Chúc mừng”
+- [ ] Link hỏng dùng ảnh mặc định của app
+- [ ] [TẠM HOÃN] Nhà có tang dùng nền trầm và không ghi “Chúc mừng”
 
 **Verification:**
-- [ ] Tests pass: `npm run check:task -- xem-truoc` — kích thước, header, link hỏng, nhà có tang
+- [ ] Tests pass: `npm run check:task -- xem-truoc` — kích thước, header, link hỏng
+- [ ] [TẠM HOÃN] Tests pass: `npm run check:task -- xem-truoc` có ca nhà có tang
 - [ ] Tests pass: có `VERCEL_PROJECT_PRODUCTION_URL` thì địa chỉ ảnh trong thẻ Open Graph là `https` đầy đủ, đúng domain đó. Không có biến thì ra `localhost`
 - [ ] Bạn dán link vào công cụ kiểm link của Zalo (https://developers.zalo.me/tools/debug-sharing), rồi gửi thử trong Zalo và Messenger
 
@@ -993,8 +1011,10 @@
 **Skill**: `frontend-ui-engineering`
 
 **Acceptance criteria:**
-- [ ] Nút “Làm thiệp” ở mỗi thẻ. Sửa được tiêu đề và chữ ký, chọn nền đúng vùng. Nhà có tang chỉ thấy nền trầm
-- [ ] Xem trước là ảnh thật. Lúc chờ vẽ có bao lì xì rung, nhà có tang thì thay bằng nét mực
+- [ ] Nút “Làm thiệp” ở mỗi thẻ. Sửa được tiêu đề và chữ ký, chọn nền đúng vùng
+- [ ] [TẠM HOÃN] Nhà có tang chỉ thấy nền trầm
+- [ ] Xem trước là ảnh thật. Lúc chờ vẽ có bao lì xì rung
+- [ ] [TẠM HOÃN] Lúc chờ vẽ, nhà có tang thay bao lì xì bằng nét mực
 - [ ] Nội dung quá dài báo ngay tại ô, không tạo link hỏng
 - [ ] Link thiệp không bao giờ có `m=`, kể cả khi trang chủ đang mở bằng link mời
 - [ ] Link thiệp lấy domain từ trang đang mở, không ghi cứng
@@ -1003,7 +1023,7 @@
 - [ ] Tests pass: `npm run e2e -- thiep`, đi trọn từ viết lời chúc tới mở link. Có ca mở app bằng `?m=` rồi kiểm link copy, link chia sẻ, link ảnh và thẻ Open Graph đều không có mã
 - [ ] Bạn duyệt bao lì xì và phong bao ở `/xem-thu`
 
-**Dependencies:** G1-12, G1-14, G1-27
+**Dependencies:** G1-12, G1-27
 
 **Files likely touched:**
 - `src/app/features/thiep/TaoThiep.tsx`, `ChonNen.tsx`, `src/app/features/cho/BaoLiXi.tsx`
@@ -1045,7 +1065,8 @@
 **Skill**: `api-and-interface-design`, `test-driven-development`
 
 **Acceptance criteria:**
-- [ ] Mã không có trong danh sách, sai vùng hoặc không hợp nhà có tang thì bị bỏ. Người dùng đổi lại được
+- [ ] Mã không có trong danh sách, hoặc sai vùng thì bị bỏ. Người dùng đổi lại được
+- [ ] [TẠM HOÃN] Mã không hợp nhà có tang thì bị bỏ
 - [ ] Link thiệp tạo trước việc này vẫn mở đúng. `giaiMa` chặn mã sticker lạ
 - [ ] Nền tới chậm hoặc không có thì không làm chậm lời chúc
 
@@ -1093,7 +1114,8 @@
 - [ ] Bạn gửi link cho một người không có mã mời, người đó xem và lưu được thiệp
 - [ ] Link dài nhất gửi qua Zalo và Messenger không bị cắt
 - [ ] Công cụ kiểm link của Zalo thấy ảnh ngang 1200×630, khung chat hiện đúng ảnh
-- [ ] Trong `public/nen/` có ít nhất 6 nền, gồm 2 nền trầm. Chưa đủ thì ghi số hiện có
+- [ ] Trong `public/nen/` có ít nhất 6 nền bất kỳ. Chưa đủ thì ghi số hiện có
+- [ ] [TẠM HOÃN] Trong 6 nền có 2 nền trầm
 - [ ] Không test nào bị `skip`, `npm run check:full` xanh, đã review cả nhánh
 
 ---
@@ -1189,13 +1211,14 @@
 **Acceptance criteria:**
 - [ ] 360, 390, 768 và 1280px, sáng và tối: không cuộn ngang, nút ít nhất 44px, chữ phóng 200% vẫn dùng được
 - [ ] Làm trọn Lời chúc, Thiệp, Cẩm nang chỉ bằng bàn phím. Hộp thoại giữ và trả lại vị trí con trỏ
-- [ ] Axe không còn lỗi ở mọi trang và trạng thái, kể cả đang chờ và nhà có tang
+- [ ] Axe không còn lỗi ở mọi trang và trạng thái, kể cả đang chờ
+- [ ] [TẠM HOÃN] Axe không còn lỗi ở trạng thái nhà có tang
 
 **Verification:**
 - [ ] Tests pass: `npm run e2e`
 - [ ] Bạn thử VoiceOver hoặc TalkBack: nghe được trạng thái chờ, không bị đọc lặp
 
-**Dependencies:** G1-14, G1-20, G1-23, G1-25, G1-29, G1-30, G1-31, G1-34, G1-40
+**Dependencies:** G1-20, G1-23, G1-25, G1-29, G1-30, G1-31, G1-34, G1-40
 
 **Files likely touched:**
 - `e2e/tiep-can.spec.ts`, các file có lỗi
@@ -1255,7 +1278,8 @@
 **Skill**: `shipping-and-launch`, `documentation-and-adrs`
 
 **Acceptance criteria:**
-- [ ] `npm run kho -- --chan --chat` qua: mọi nhóm văn xuôi có ít nhất 3 câu dùng được, kể cả nhà có tang. Nhóm nào bạn chủ ý để “Sắp có” thì ghi vào `docs/decisions.md`
+- [ ] `npm run kho -- --chan --chat` qua: mọi nhóm văn xuôi có ít nhất 3 câu dùng được. Nhóm nào bạn chủ ý để “Sắp có” thì ghi vào `docs/decisions.md`
+- [ ] [TẠM HOÃN] Nhà có tang cũng có ít nhất 3 câu dùng được
 - [ ] `README.md` có cách chạy, tên các biến môi trường trên Vercel, cách đổi mã mời, cách nạp câu và thêm nền
 - [ ] Kiểm lại bốn số 113, 117, 111, 115 với nguồn chính thức, ghi nguồn và ngày kiểm vào `docs/decisions.md`
 - [ ] Đã thử quay về bản deploy trước trên Vercel. `docs/decisions.md` khớp code, không còn code gỡ lỗi
@@ -1290,10 +1314,12 @@
 - [ ] Tạo `.env.local` từ `env.example` và tự điền key — trước chốt chặn A. Không dán key vào Claude Code
 - [ ] Không gắn thẻ thanh toán vào dự án Google Cloud
 - [ ] Nối repo với Vercel, đặt mã mời mới, khóa nhánh `main` — giai đoạn A
-- [ ] Duyệt 20 câu bắt buộc: “Dùng cho ai cũng được” (12) và “Nhà có tang” (8) — trước chốt chặn B, 5/1
+- [x] Duyệt câu bắt buộc: “Dùng cho ai cũng được” (12) — trước chốt chặn B, 5/1
+- [x] [TẠM HOÃN] Duyệt câu “Nhà có tang” (8)
 - [x] (2026-12-29: chấp nhận, D-23) Quyết về điều khoản Gemini
 - [ ] Bật Dependabot alerts và Dependabot security updates trong **Settings** của repo — trước khi ra mắt
 - [ ] Duyệt lời nhắn cho chuyện bạo lực hoặc tuyệt vọng — Claude sẽ nhắc khi bắt đầu G1-39
 - [ ] Duyệt phần còn lại: Crush, Ông bà, Ba má, Họ hàng, thơ, cẩm nang — càng nhiều càng tốt trước 27/1
-- [ ] Vẽ nền cắt giấy, ưu tiên 6 tấm đầu có 2 nền trầm — trước 20/1
+- [ ] Vẽ nền cắt giấy, ưu tiên 6 tấm đầu — trước 20/1
+- [ ] [TẠM HOÃN] Trong 6 tấm đầu có 2 nền trầm
 - [ ] Nhắn mọi người viết sẵn thiệp trước đêm giao thừa — khi gửi link

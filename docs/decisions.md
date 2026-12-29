@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-35. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-36. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -72,3 +72,15 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 | D-32 | **Sửa thơ bằng ghép câu, thay cho cách sửa gộp ở D-19.** Lượt đầu xin 6 bài. Mỗi vòng 1 lượt gọi, gửi tối đa 3 bài ít lỗi nhất, xin 6 phương án cho mỗi câu sai. Code thử các cách ghép và chấm lại cả bài bằng luật thơ lẫn `kiemLoiChuc`. Giữ từ D-19: cả lần bấm tối đa 3 lượt, tính cả lượt gọi model dự phòng | Viết lại cả bài thì sửa câu này dễ hỏng câu kia. Có nhiều phương án cho từng câu thì code tự tìm được cách ghép đúng luật mà không tốn thêm lượt gọi | Sửa gộp, AI viết lại cả bài: mỗi bài mỗi vòng chỉ có một cơ hội đạt. Thêm vòng sửa: tốn hạn mức và quá 40 giây |
 | D-33 | **Mỗi lượt gọi AI tự chọn mức suy nghĩ và JSON Schema.** Văn xuôi giữ mức mặc định, thơ đặt riêng. Tên tham số theo kiểu dữ liệu của `@google/genai`. Code giữ bảng model nào nhận mức nào, không nhận hoặc không rõ thì bỏ tham số | Văn xuôi cần nhanh, thơ cần đúng luật. Tài liệu trên web viết cho Interactions API, không phải `generateContent` mà dự án dùng | Một mức chung cho mọi lượt: văn xuôi chậm đi. Gọi thử rồi bỏ tham số khi gặp lỗi: mất một trong 3 lượt |
 | D-34 | **Đo ba cách viết lượt đầu rồi chủ dự án chọn:** (a) prompt hiện tại, (b) prompt hiện tại và suy nghĩ cao hơn, (c) khung vần và suy nghĩ cao hơn. Mỗi cách 10 lần mỗi thể, tối đa 180 lượt gọi. G1-24 dùng cách được chọn | Chưa biết suy nghĩ thêm hay khung vần giúp được bao nhiêu, và thơ đúng luật chưa chắc đã hay nên phải đọc | Chọn luôn khung vần: có thể gượng ý mà không biết. Chỉ nhìn tỷ lệ đạt: bỏ qua độ hay |
+
+## 2026-12-29: tạm ẩn tính năng nhà có tang
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-35 | **Tạm ẩn toàn bộ tính năng “Nhà có tang”, ẩn chứ không xóa.** Cờ `NHA_CO_TANG` trong `src/lib/tinh-nang.ts` đang tắt. Người dùng cuối không được biết tính năng tồn tại: không có công tắc, API coi nhóm `tg` như nhóm lạ. Thay cho mọi yêu cầu trước đó về nhà có tang | Chủ dự án yêu cầu | Xóa hẳn: mất câu đã duyệt và phần đã thiết kế. Biến môi trường: chủ dự án không dùng cách này |
+
+**Cách mở lại:** đổi cờ thành `true`, làm G1-14, rồi làm các mục gắn nhãn [TẠM HOÃN] và trả phụ thuộc vào G1-14 cho G1-19, G1-28, G1-35. Riêng cờ chỉ mở API và nhóm câu, vì công tắc và màu trang chưa được viết. Lúc đó bỏ `e2e/tinh-nang-an.spec.ts` và sửa ca “cờ trong code đang tắt”.
+
+**Bị hoãn:** cả G1-14, và phần nhà có tang trong G1-12, 13, 17, 18, 19, 21, 22, 23, 26, 27, 28, 30, 35, 38, 40, chốt chặn B, C, E. Chốt chặn E cần 6 nền bất kỳ, không bắt buộc 2 nền trầm.
+
+**Không bị ẩn:** G1-39 (dò chuyện bạo lực hoặc tuyệt vọng), ba mức nhạy cảm của Cẩm nang, và từ “tang” trong danh sách từ kiêng. G1-18 thêm một tiêu chí: chuyện có nhắc người mới qua đời thì lặng lẽ ép giọng ấm áp và loại câu đùa.

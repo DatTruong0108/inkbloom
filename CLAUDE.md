@@ -37,6 +37,7 @@ Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer
 - Không ghi log câu chuyện người dùng kể. Không thêm database, đăng nhập, Redis hay analytics.
 - Key chỉ nằm trong `.env.local` và chỉ đọc ở server. Không in key, không dùng tiền tố `NEXT_PUBLIC_`.
 - Đừng tự sửa câu trong `src/data`. Chủ dự án duyệt từng câu.
+- Tính năng nhà có tang đang tạm ẩn bằng cờ trong `src/lib/tinh-nang.ts`. Không để lộ cho người dùng, không làm thêm, xem D-35.
 
 ## Giao diện
 - Điện thoại trước, thử ở 360, 390, 768 và 1280px. Không cuộn ngang. Nút cao ít nhất 44px, ô nhập chữ 16px để iPhone không tự phóng to.
