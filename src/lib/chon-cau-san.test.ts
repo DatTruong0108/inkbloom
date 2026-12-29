@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { GET } from "@/app/api/cau-san/route";
 import { type MauCau, chonBa, ghiChuThieu, khopXungHo, xepMau } from "./chon-cau-san";
-import { KHO } from "./kho";
+import { KHO, nhomDangMo } from "./kho";
 import { demCauQuen, kiemLoiChuc } from "./kiem-tra";
 import { TEN_GIONG, TEN_THE, type The } from "./lua-chon";
 import { layMauSan } from "./mau-san";
@@ -60,8 +60,12 @@ describe("chọn 3 câu", () => {
     expect(ghiChuThieu([mau("a")], vx)).toBeNull();
     expect(ghiChuThieu([mau("a"), mau("b", "", "van-xuoi", "xua")], vx)).toContain("Chưa đủ câu đúng giọng");
   });
-  test("mọi người nhận, vùng, thể và giọng: đủ 3 câu sạch, đúng xưng hô", () => {
-    for (const n of NGUOI_NHAN)
+  test.each(["production", "test"])("mọi người nhận đang mở, vùng, thể và giọng: đủ 3 câu sạch, đúng xưng hô (%s)", (moiTruong) => {
+    vi.stubEnv("NODE_ENV", moiTruong);
+    // Production chỉ có câu đã duyệt. Lúc phát triển thì mọi nhóm đều mở.
+    const dangMo = NGUOI_NHAN.filter((n) => moiTruong !== "production" || nhomDangMo().includes(n.nhom));
+    expect(dangMo.length).toBeGreaterThan(0);
+    for (const n of dangMo)
       for (const vung of VUNG)
         for (const the of CAC_THE)
           for (const giong of CAC_GIONG) {

@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { NGUOI_NHAN } from "../src/lib/xung-ho";
 import { expect, kiemKhongCuonNgang, kiemTiepCan, test } from "./ho-tro";
@@ -80,5 +82,9 @@ test("đang tạm về người khác mà gõ tên thì giữ tên mới", async
 test("bản production không có bảng thử của dev", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Bảng thử")).toHaveCount(0);
+  // File của bảng thử lọt vào bản build mà chưa được nạp thì vẫn là lộ.
+  const file = readdirSync(".next/static", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".js"));
+  expect(file.length).toBeGreaterThan(0);
+  expect(file.filter((f) => /Bảng thử|chi=duyet/.test(readFileSync(join(".next/static", f), "utf8")))).toEqual([]);
   expect((await page.request.get("/api/cau-san?nhom=sep&the=van-xuoi&giong=am-ap&chi=duyet")).status()).toBe(400);
 });
