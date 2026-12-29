@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-31. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-32. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -58,3 +58,9 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 | Mã | Quyết định | Lý do | Đã loại |
 | --- | --- | --- | --- |
 | D-30 | **Hai tab nằm trong nhóm `src/app/(khung)/` có layout riêng.** Địa chỉ trang không đổi | Trang thiệp không có thanh tab, còn thanh tab vẫn đứng yên khi hiện khung chờ | Đặt trong layout gốc rồi ẩn theo địa chỉ: `cacheComponents` đòi thêm `Suspense` ở trang thiệp |
+
+## 2026-12-29: câu viết sẵn (G1-12)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-31 | **Lời cho bạn thân phải thân thiết, hài hước, không sến.** Câu viết sẵn thiếu giọng đang chọn thì bù câu dí dỏm trước, không mượn câu “kính trọng” hay “kiểu xưa” của nhóm dùng chung. Prompt AI ở G1-18 theo cùng ý này | Chủ dự án yêu cầu. Bạn bè xưng tao mày mà nhận câu trang trọng thì gượng | Mượn câu dùng chung như các nhóm khác |

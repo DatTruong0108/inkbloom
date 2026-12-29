@@ -2,10 +2,13 @@
 
 import { useLayoutEffect } from "react";
 import { TOI_THIEU_TU, demTu } from "@/lib/kiem-tra";
-import { LUA_CHON_MAC_DINH, type LuaChon, PHIEN_MAC_DINH } from "@/lib/lua-chon";
+import { LUA_CHON_MAC_DINH, type LuaChon, PHIEN_MAC_DINH, xungHoSan } from "@/lib/lua-chon";
+import { NGUOI_NHAN } from "@/lib/xung-ho";
 import ChonGiong from "./ChonGiong";
 import ChonNguoi from "./ChonNguoi";
 import KeChuyen from "./KeChuyen";
+import KetQua from "./KetQua";
+import { useCauSan } from "./use-cau-san";
 import { KHOA_LUA_CHON, KHOA_PHIEN, useLuaChon, usePhien } from "./use-lua-chon";
 
 // HTML dựng sẵn chỉ có giá trị mặc định. Máy đã nhớ lựa chọn khác thì giấu các ô tới khi nạp xong, để không nhấp nháy.
@@ -27,6 +30,12 @@ export default function BieuMau() {
   const phien = phienNho ?? PHIEN_MAC_DINH;
   const daNap = chonNho !== null && phienNho !== null;
 
+  const { vung, nguoi, the, giong } = chon;
+  const san = xungHoSan(nguoi, vung);
+  // Đang gõ dở mà ô còn trống thì tạm dùng cách gọi trong bảng.
+  const xungHo = { vung, toi: chon.toi.trim() || san.toi, goi: chon.goi.trim() || san.goi };
+  const { bam, ...ketQua } = useCauSan({ nguoi, nhom: NGUOI_NHAN.find((n) => n.id === nguoi)!.nhom, the, giong, sanSang: daNap });
+
   const doiChon = (moi: LuaChon) => {
     datChon(moi);
     // Tên thuộc về người cũ, để lại thì dễ lọt vào lời chúc cho người khác.
@@ -45,7 +54,14 @@ export default function BieuMau() {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: GIAU_TRUOC }}
       />
-      <form aria-label="Viết lời chúc" onSubmit={(e) => e.preventDefault()} className="mx-auto grid max-w-2xl gap-6 px-5 py-6 in-data-cho-nap:invisible">
+      <form
+        aria-label="Viết lời chúc"
+        onSubmit={(e) => {
+          e.preventDefault();
+          bam(xungHo);
+        }}
+        className="mx-auto grid max-w-2xl gap-6 px-5 py-6 in-data-cho-nap:invisible"
+      >
         <ChonNguoi chon={chon} doi={doiChon} />
         <KeChuyen phien={phien} doi={datPhien} xungHo={chon} />
         <ChonGiong chon={chon} doi={doiChon} />
@@ -58,6 +74,7 @@ export default function BieuMau() {
           Viết lời chúc
         </button>
       </form>
+      <KetQua {...ketQua} kieu={{ the, giong }} xungHo={xungHo} />
     </>
   );
 }

@@ -167,7 +167,7 @@ test("9 từ thì nút chưa bấm được, 10 từ thì sáng", async ({ page 
   await chuyen(page).press("End");
   await chuyen(page).pressSequentially(" mười");
   await expect(demChu(page)).toHaveText("10 từ, đủ rồi");
-  await expect(page.getByRole("status")).toContainText("Đủ từ rồi");
+  await expect(page.getByRole("form").getByRole("status")).toContainText("Đủ từ rồi");
   await expect(nutViet(page)).toBeEnabled();
 });
 

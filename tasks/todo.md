@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Đang làm giai đoạn B trên nhánh `feat/giai-doan-b`, xong G1-09 đến G1-11. Chốt chặn A còn phần thử `/thu-luu` trên máy thật, cần trước G1-29.
+**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Đang làm giai đoạn B trên nhánh `feat/giai-doan-b`, xong G1-09 đến G1-12. Chốt chặn A còn phần thử `/thu-luu` trên máy thật, cần trước G1-29.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -403,7 +403,7 @@
 
 **Verification:**
 - [x] Tests pass: `npm run e2e -- bieu-mau`, có ca 9 từ, 10 từ, 601 ký tự
-- [ ] Manual check: gõ tiếng Việt có dấu bằng bàn phím điện thoại không bị nhảy chữ
+- [x] Manual check: gõ tiếng Việt có dấu bằng bàn phím điện thoại không bị nhảy chữ
 
 **Dependencies:** G1-10
 
@@ -415,7 +415,6 @@
 
 **Ghi chú thực hiện (2026-12-29):**
 
-- **Chưa kiểm:** gõ tiếng Việt bằng bàn phím điện thoại, cần máy thật. Test tự động mới kiểm được con trỏ không nhảy khi gõ xen giữa.
 - **Giọng và thể nhớ lâu dài, chuyện và tên chỉ nhớ trong phiên** (`sessionStorage`, khóa `chuyen-dang-ke`). Đổi người nhận thì xóa tên, giữ chuyện (chủ dự án duyệt).
 - **Chữ gõ trước khi JavaScript tải xong được nhận lại** bằng `nhanChuDaGo`. Trước đó chữ này không được tính.
 - **Mặc định:** ấm áp, văn xuôi. Từ trong câu mồi cũng được đếm vào 10 từ.
@@ -429,24 +428,35 @@
 **Skill**: `api-and-interface-design`, `test-driven-development`
 
 **Acceptance criteria:**
-- [ ] Bấm nút ra 3 thẻ khác nhau, đúng xưng hô và từ vùng miền, có nút Sao chép. Bấm lại ra câu khác nếu còn
-- [ ] Gọi sếp là “chị” thì không bao giờ ra bài “Chúc anh chân bước…”. Vùng Bắc không ra bài có “ba má”
-- [ ] API trả mẫu chưa thay, đặt `Cache-Control: no-store`, không nhận xưng hô. Sửa xưng hô sau khi đã lấy sẵn thì thẻ vẫn đúng
-- [ ] Đổi người nhận, giọng, thể hoặc công tắc tang thì lấy lại. Phản hồi cũ về muộn bị bỏ
-- [ ] Câu được lấy sẵn khi chọn xong người nhận, tắt mạng rồi bấm vẫn ra 3 thẻ. Thơ thiếu thì bù văn xuôi và ghi rõ
+- [x] Bấm nút ra 3 thẻ khác nhau, đúng xưng hô và từ vùng miền, có nút Sao chép. Bấm lại ra câu khác nếu còn
+- [x] Gọi sếp là “chị” thì không bao giờ ra bài “Chúc anh chân bước…”. Vùng Bắc không ra bài có “ba má”
+- [x] API trả mẫu chưa thay, đặt `Cache-Control: no-store`, không nhận xưng hô. Sửa xưng hô sau khi đã lấy sẵn thì thẻ vẫn đúng
+- [x] Đổi người nhận, giọng, thể thì lấy lại. Phản hồi cũ về muộn bị bỏ. Phần công tắc tang kiểm ở G1-14
+- [x] Câu được lấy sẵn khi chọn xong người nhận, tắt mạng rồi bấm vẫn ra 3 thẻ. Thơ thiếu thì bù văn xuôi và ghi rõ
 
 **Verification:**
-- [ ] Tests pass: `npm run check:task -- cau-san`, quét mọi nhóm, vùng và thể
-- [ ] Tests pass: `npm run e2e -- loi-chuc`, có ca tắt mạng, ca sửa “anh” thành “chị” sau khi lấy sẵn, và ca trình duyệt chặn bộ nhớ tạm
-- [ ] Manual check: phản hồi của production không có câu `duyet: false`
+- [x] Tests pass: `npm run check:task -- cau-san`, quét mọi nhóm, vùng và thể
+- [x] Tests pass: `npm run e2e -- loi-chuc`, có ca tắt mạng, ca sửa “anh” thành “chị” sau khi lấy sẵn, và ca trình duyệt chặn bộ nhớ tạm
+- [x] Manual check: phản hồi của production không có câu `duyet: false`
 
 **Dependencies:** G1-11
 
 **Files likely touched:**
-- `src/lib/chon-cau-san.ts`, `src/app/api/cau-san/route.ts`, `src/app/features/loi-chuc/KetQua.tsx`
-- `src/lib/lib.test.ts`, `e2e/loi-chuc.spec.ts`
+- `src/lib/chon-cau-san.ts`, `src/app/api/cau-san/route.ts`, `src/app/features/loi-chuc/KetQua.tsx`, `TheLoiChuc.tsx`, `use-cau-san.ts`, `src/lib/mau-san.ts`
+- `src/lib/chon-cau-san.test.ts`, `e2e/loi-chuc.spec.ts`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **`chon-cau-san.ts` chạy ở trình duyệt nên không import `kho.ts`**, để kho câu không lọt vào JavaScript. Phần server nằm ở `mau-san.ts`.
+- **Lấy hết câu của nhóm rồi mới xếp theo giọng**, thay cho 20 câu ngẫu nhiên: cắt trước thì câu đúng giọng có thể bị loại oan.
+- **Thơ chỉ dùng khi mọi tiếng xưng hô trong bài khớp hẳn hai ô đang điền.** Bài có “em” luôn bị bỏ vì không biết chỉ ai.
+- **Bạn thân** (D-31): thiếu giọng thì bù câu dí dỏm, không mượn câu trang trọng.
+- **Sửa xưng hô hoặc vùng thì thẻ đang hiện đổi theo.** Đổi người nhận, giọng hoặc thể thì ẩn thẻ, bấm lại mới ra.
+- **Production mới có câu cho sếp, đồng nghiệp, bạn thân.** Người khác báo “Chưa có câu viết sẵn”, G1-13 đổi thành “Sắp có”. Chưa bài thơ nào được duyệt nên chọn thơ luôn ra văn xuôi.
+- **`code-reviewer` đã soát riêng:** không có lỗi phải sửa, 5 điểm nên sửa đã sửa hết.
+- **Khi duyệt thơ:** lb02 và lb12 có chữ “vô” cứng trong câu, vẫn ra ở vùng Bắc.
 
 ## Task G1-13: Chốt chặn câu chưa duyệt
 
@@ -480,6 +490,7 @@
 - [ ] Bật lên: nền trầm, không đỏ rực, không hoa rơi. Ẩn thể thơ và giọng, đổi chữ nút thành “Viết lời hỏi thăm”
 - [ ] Chỉ ra câu nhóm tang, không mượn câu vui
 - [ ] Tắt đi thì trả lại giọng và thể đã chọn trước đó
+- [ ] Bật hoặc tắt thì ẩn thẻ cũ và lấy lại câu (chuyển từ G1-12). `useCauSan` đã tách dữ liệu theo nhóm, chỉ cần truyền nhóm `tg`
 
 **Verification:**
 - [ ] Tests pass: `npm run e2e -- nha-co-tang`, có ca bật và ca “Sắp có”
@@ -635,6 +646,7 @@
 **Skill**: `api-and-interface-design`, `security-and-hardening`
 
 **Acceptance criteria:**
+- [ ] Prompt cho bạn thân giữ giọng thân thiết, hài hước, không sến, dù chọn giọng nào (D-31)
 - [ ] Bản đạt được gửi ngay, không chờ bản sau. Thiếu thì bù câu viết sẵn cho đủ 3, `nguon` ghi đúng `ai` hoặc `san`
 - [ ] zod chặn: chuyện dưới 10 từ hoặc trên 600 ký tự, xưng hô trên 30 ký tự, nhóm lạ, trường lạ (kể cả tên người nhận)
 - [ ] Chuyện nặng (G1-39) trả sự kiện `loi-nhan`, số lượt gọi AI là 0
