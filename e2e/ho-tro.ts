@@ -1,0 +1,36 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test as goc } from "@playwright/test";
+
+export { expect };
+
+/** Dùng thay cho test của Playwright. Mọi test đều chặn mạng ngoài, và hỏng nếu trang gọi ra ngoài hoặc có lỗi JavaScript. */
+export const test = goc.extend<{ canhGac: void }>({
+  canhGac: [
+    async ({ context, page, baseURL }, dung) => {
+      const loi: string[] = [];
+      await context.route(
+        (url) => /^(https?|wss?):$/.test(url.protocol) && url.origin !== baseURL,
+        (route) => {
+          loi.push(`gọi ra ngoài: ${new URL(route.request().url()).origin}`);
+          return route.abort();
+        },
+      );
+      page.on("pageerror", (e) => loi.push(`lỗi JavaScript: ${e.message}`));
+      await dung();
+      expect(loi).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+/** Chạy mọi luật của axe, gồm cả nhóm khuyến nghị. Chỉ in luật và phần tử để dễ đọc. */
+export async function kiemTiepCan(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+}
+
+/** Đo cả html và body, vì mỗi trình duyệt cuộn một chỗ. So với khung nhìn thật chứ không so với clientWidth. */
+export async function kiemKhongCuonNgang(page: Page) {
+  const rong = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
+  expect(rong).toBeLessThanOrEqual(page.viewportSize()!.width);
+}

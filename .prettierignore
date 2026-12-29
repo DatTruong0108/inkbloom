@@ -11,4 +11,6 @@ next-env.d.ts
 # Kết quả build và ảnh
 .next
 coverage
+playwright-report
+test-results
 public

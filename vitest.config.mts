@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
+    include: ["src/**/*.test.{ts,tsx}"], // e2e do Playwright chạy
     coverage: {
       include: ["src/lib/**/*.{ts,tsx}"],
       exclude: ["src/lib/**/*.test.{ts,tsx}"],
