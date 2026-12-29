@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. Xong G1-01 đến G1-07. Việc kế tiếp là G1-08.
+**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. Xong phần code của giai đoạn A (G1-01 đến G1-08). Chờ merge để kiểm trên link thật, và chờ chốt chặn A.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -279,12 +279,12 @@
 
 **Acceptance criteria:**
 - [ ] `vercel.json` đặt vùng `sin1`, hàm chạy đúng vùng đó
-- [ ] Trang có `noindex`, header chặn nhúng khung, đoán kiểu file, và không gửi `?m=` sang trang khác (`Referrer-Policy`). Không dùng `robots.txt` để chặn
-- [ ] Link chính mở được không cần đăng nhập, thiệp mẫu vẽ đúng dấu tiếng Việt
+- [x] Trang có `noindex`, header chặn nhúng khung, đoán kiểu file, và không gửi `?m=` sang trang khác (`Referrer-Policy`). Không dùng `robots.txt` để chặn
+- [x] Link chính mở được không cần đăng nhập, thiệp mẫu vẽ đúng dấu tiếng Việt
 
 **Verification:**
 - [ ] Manual check: `curl -I <link>` thấy header, `x-vercel-id` có `sin1` ở route thiệp
-- [ ] Build succeeds: `npm run build` và bản build trên Vercel
+- [x] Build succeeds: `npm run build` và bản build trên Vercel
 
 **Dependencies:** G1-05
 
@@ -293,7 +293,17 @@
 
 **Estimated scope:** Medium
 
-**Bạn cần làm:** nối repo với Vercel, tự điền 4 biến môi trường trên Vercel, đặt một mã mời mới.
+**Bạn cần làm:** nối repo với Vercel (đã xong 2026-12-29), tự điền 4 biến môi trường trên Vercel, đặt một mã mời mới.
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Link chính:** https://inkbloom-ruddy.vercel.app. Mở được không cần đăng nhập, thiệp mẫu đúng dấu tiếng Việt, `?tai=1` có lệnh tải về.
+- **Trước khi sửa:** hàm chạy ở `iad1` (Mỹ), chưa có `noindex` và header bảo vệ.
+- **Đã kiểm trên máy:** 18 test header, `noindex`, mã mời xanh trên cả hai trình duyệt. Đổi `Referrer-Policy` thành `unsafe-url` thì test mã mời đỏ.
+- **Chưa kiểm được:** vùng `sin1` và header trên link thật, vì phải merge vào `main` thì Vercel mới deploy lại.
+- **`noindex` có cả thẻ và header**, vì ảnh thiệp là PNG, không chứa thẻ được.
+- **Trên Vercel hiện Node 22.x kèm dấu cảnh báo:** đúng ý, `engines` trong `package.json` ghi đè mặc định 26.x.
+- **Link xem thử của pull request cần đăng nhập Vercel** (Standard Protection). Thử trên điện thoại thì dùng link chính.
 
 ### Chốt chặn A — Nền tảng
 

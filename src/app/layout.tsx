@@ -9,6 +9,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Những ngày Xuân đi, Xuân lại lại",
   description: "Viết lời chúc Tết và cẩm nang đối đáp họ hàng",
+  // App chỉ gửi cho người quen. Không dùng robots.txt, vì Zalo cần đọc trang để hiện ảnh xem trước.
+  robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: "#D0070D" };
 
