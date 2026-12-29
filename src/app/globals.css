@@ -8,6 +8,11 @@
   --do: light-dark(#c00d20, #ff6a5a);
   --mai: light-dark(#ffc629, #3d0810);
   --ke: light-dark(#ecd9d5, #5a2229);
+  /* Thanh tab: giấy điều, tab đang mở là miếng vàng mai. */
+  --dieu: light-dark(#b50c1e, #8c0b19);
+  --tren-dieu: #fff5e6;
+  --vang: #ffc629;
+  --tren-vang: #2b090c;
 }
 
 @theme inline {
@@ -17,14 +22,23 @@
   --color-do: var(--do);
   --color-mai: var(--mai);
   --color-ke: var(--ke);
-  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
-  --font-tua: Phudu, "Be Vietnam Pro", sans-serif;
+  --color-dieu: var(--dieu);
+  --color-tren-dieu: var(--tren-dieu);
+  --color-vang: var(--vang);
+  --color-tren-vang: var(--tren-vang);
+  --font-sans: var(--chu-vn), var(--chu-latin), system-ui, sans-serif;
+  --font-tua: var(--tua-vn), var(--tua-latin), var(--chu-vn), var(--chu-latin), sans-serif;
+}
+
+/* Chừa chỗ cho thanh tab dính, để ô đang chọn bằng bàn phím không bị che. */
+html {
+  scroll-padding-block: 6rem;
 }
 
 body {
   background: var(--nen);
   color: var(--muc);
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: var(--chu-vn), var(--chu-latin), system-ui, sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {

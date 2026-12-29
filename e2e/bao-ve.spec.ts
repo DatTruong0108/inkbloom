@@ -1,4 +1,4 @@
-import { expect, test } from "./ho-tro";
+import { expect, LINK_THIEP_MAU, test } from "./ho-tro";
 
 const HEADER = {
   "content-security-policy": "frame-ancestors 'none'",
@@ -10,8 +10,7 @@ const HEADER = {
 
 test("trang và ảnh thiệp đều có header bảo vệ, không lộ công nghệ", async ({ page }) => {
   const trang = await page.goto("/");
-  const link = await page.getByRole("link", { name: "Xem thiệp chạy thử" }).getAttribute("href");
-  const anh = await page.request.get(link!);
+  const anh = await page.request.get(LINK_THIEP_MAU);
   for (const h of [trang!.headers(), anh.headers()]) {
     expect(h).toMatchObject(HEADER);
     expect(h["x-powered-by"]).toBeUndefined();

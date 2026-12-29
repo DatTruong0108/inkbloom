@@ -1,7 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test as goc } from "@playwright/test";
+import { maHoa } from "../src/lib/thiep";
 
 export { expect };
+
+export const LINK_THIEP_MAU = `/thiep/${maHoa({ v: 1, nen: "do", tieuDe: "Xuân lại lại", dong: ["Xuân đi xuân lại lại về", "Mong cho ai cũng có quê để về"], ky: "Thiệp chạy thử" })}/anh`;
 
 /** Dùng thay cho test của Playwright. Mọi test đều chặn mạng ngoài, và hỏng nếu trang gọi ra ngoài hoặc có lỗi JavaScript. */
 export const test = goc.extend<{ canhGac: void }>({

@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Chờ merge để kiểm trên link thật, và chờ chốt chặn A.
+**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Đang làm giai đoạn B trên nhánh `feat/giai-doan-b`, xong G1-09. Chốt chặn A còn phần thử `/thu-luu` trên máy thật, cần trước G1-29.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -14,7 +14,7 @@
 
 **Soát code:** `code-reviewer` xem riêng từng việc 12, 15, 18, 19, 24, 29, 30, 33, 37. Các việc khác soát chung ở cuối giai đoạn.
 
-**Skill:** ghi ngay dưới mô tả của từng việc. Việc nào cũng dùng thêm `incremental-implementation` và `git-workflow-and-versioning`, nên không ghi lại. Việc không có dòng Skill thì không cần skill riêng. `constraint-driven-development` và `accessibility-engineering` chỉ có sau khi cập nhật plugin.
+**Skill:** ghi ngay dưới mô tả của từng việc. Việc nào cũng dùng thêm `incremental-implementation` và `git-workflow-and-versioning`, nên không ghi lại. Việc không có lồng Skill thì không cần skill riêng. `constraint-driven-development` và `accessibility-engineering` chỉ có sau khi cập nhật plugin. *Lưu ý*: đọc skill trước khi dùng, nếu không cần dùng đến thì không dùng mà chỉ dùng skill phù hợp.
 
 **Cách gọi ngày Tết:** viết “đêm giao thừa” (5/2/2027). Năm nay tháng Chạp chỉ có 29 ngày, nên không gọi theo số ngày 30, cả trong tài liệu lẫn trong app.
 
@@ -278,12 +278,12 @@
 **Skill**: `shipping-and-launch`, `security-and-hardening`
 
 **Acceptance criteria:**
-- [ ] `vercel.json` đặt vùng `sin1`, hàm chạy đúng vùng đó
+- [x] `vercel.json` đặt vùng `sin1`, hàm chạy đúng vùng đó
 - [x] Trang có `noindex`, header chặn nhúng khung, đoán kiểu file, và không gửi `?m=` sang trang khác (`Referrer-Policy`). Không dùng `robots.txt` để chặn
 - [x] Link chính mở được không cần đăng nhập, thiệp mẫu vẽ đúng dấu tiếng Việt
 
 **Verification:**
-- [ ] Manual check: `curl -I <link>` thấy header, `x-vercel-id` có `sin1` ở route thiệp
+- [x] Manual check: `curl -I <link>` thấy header, `x-vercel-id` có `sin1` ở route thiệp
 - [x] Build succeeds: `npm run build` và bản build trên Vercel
 
 **Dependencies:** G1-05
@@ -300,14 +300,14 @@
 - **Link chính:** https://inkbloom-ruddy.vercel.app. Mở được không cần đăng nhập, thiệp mẫu đúng dấu tiếng Việt, `?tai=1` có lệnh tải về.
 - **Trước khi sửa:** hàm chạy ở `iad1` (Mỹ), chưa có `noindex` và header bảo vệ.
 - **Đã kiểm trên máy:** 18 test header, `noindex`, mã mời xanh trên cả hai trình duyệt. Đổi `Referrer-Policy` thành `unsafe-url` thì test mã mời đỏ.
-- **Chưa kiểm được:** vùng `sin1` và header trên link thật, vì phải merge vào `main` thì Vercel mới deploy lại.
+- **Đã kiểm trên link thật sau khi merge (2026-12-29):** trang chủ và ảnh thiệp có đủ header, `x-vercel-id` của route thiệp có `sin1`.
 - **`noindex` có cả thẻ và header**, vì ảnh thiệp là PNG, không chứa thẻ được.
 - **Trên Vercel hiện Node 22.x kèm dấu cảnh báo:** đúng ý, `engines` trong `package.json` ghi đè mặc định 26.x.
 - **Link xem thử của pull request cần đăng nhập Vercel** (Standard Protection). Thử trên điện thoại thì dùng link chính.
 
 ### Chốt chặn A — Nền tảng
 
-- [ ] CI xanh trên `main`, nhánh `main` đã khóa
+- [x] CI xanh trên `main`, nhánh `main` đã khóa
 - [x] Bạn thử thiệp mẫu trong Zalo trên iPhone: nhấn giữ lưu ảnh, mở link `?tai=1` → ghi cách nào được
   - iPhone 17 Pro Max, iOS 27.2.1 (2026-12-29): trong Zalo nhấn giữ **không được**, tải thẳng **không được**. Mở bằng Safari rồi lưu **được**.
 - [ ] Bạn mở `/thu-luu` trong Zalo trên iPhone, thử đủ 6 cách, bấm xác nhận dưới từng cách, rồi gửi lại phần “Chép kết quả”
@@ -315,7 +315,7 @@
 - [x] Bạn chạy `npm run kiem-tra-key`: cả hai model chạy được. Ghi hạn mức mỗi ngày và mỗi phút xem trong AI Studio
   - Xem ngày 2026-12-29, gói miễn phí: Gemini 3.5 Flash Lite và 3.1 Flash Lite, **mỗi model** 15 lượt/phút, 250.000 token/phút, 500 lượt/ngày. Các model Flash khác chỉ 20 lượt/ngày, không dùng làm dự phòng được.
 - [x] Không test nào bị `skip`, `npm run check:full` xanh
-- [ ] Đã review cả nhánh, không còn lỗi chặn
+- [x] Đã review cả nhánh, không còn lỗi chặn
 
 ---
 
@@ -327,27 +327,36 @@
 
 **Description:** Thay trang tạm bằng khung thật có hai tab. Chuyển font sang `next/font/local`, đọc tài liệu font đi kèm Next trước khi làm.
 
-**Skill**: `frontend-ui-engineering`, `source-driven-development`
+**Skill**: `frontend-ui-engineering`, `ui-ux-pro-max`
 
 **Acceptance criteria:**
-- [ ] Tab nằm dưới cùng trên điện thoại, trên đầu trang ở máy tính, cao ít nhất 44px, chừa vùng an toàn của iPhone
-- [ ] Tắt JavaScript vẫn thấy tiêu đề, tab và biểu mẫu
-- [ ] Chỉ tải Be Vietnam Pro 400, 700 và Phudu 800. CLS tối đa 0,05
-- [ ] Bộ `vietnamese` và `latin` là hai họ font, khai `unicode-range` bằng `declarations`. Bộ `vietnamese` đặt `adjustFontFallback: false`
+- [x] Tab nằm dưới cùng trên điện thoại, trên đầu trang ở máy tính, cao ít nhất 44px, chừa vùng an toàn của iPhone
+- [x] Tắt JavaScript vẫn thấy tiêu đề và tab (phần biểu mẫu chuyển sang G1-10, chủ dự án duyệt 2026-12-29)
+- [x] Chỉ tải Be Vietnam Pro 400, 700 và Phudu 800. CLS tối đa 0,05
+- [x] Bộ `vietnamese` và `latin` là hai họ font, khai `unicode-range` bằng `declarations`. Bộ `vietnamese` đặt `adjustFontFallback: false`
 
 **Verification:**
-- [ ] Tests pass: `npm run e2e -- khung`, có ca tắt JavaScript
-- [ ] Tests pass: chữ không dấu (“Xuan”) và có dấu (“Xuân lại lại, đỏ”) cùng ra Be Vietnam Pro, kiểm bằng font trình duyệt thật sự dùng để vẽ, không chỉ đọc `font-family`
-- [ ] Manual check (đột biến): bỏ `adjustFontFallback: false` → test font đỏ; hoàn tác
-- [ ] Manual check: thẻ Network chỉ có các file font đã chọn, dấu tiếng Việt không lẫn font
+- [x] Tests pass: `npm run e2e -- khung`, có ca tắt JavaScript
+- [x] Tests pass: chữ không dấu (“Xuan”) và có dấu (“Xuân lại lại, đỏ”) cùng ra Be Vietnam Pro, kiểm bằng font trình duyệt thật sự dùng để vẽ, không chỉ đọc `font-family`
+- [x] Manual check (đột biến): bỏ `adjustFontFallback: false` → test font đỏ; hoàn tác
+- [x] Manual check: thẻ Network chỉ có các file font đã chọn, dấu tiếng Việt không lẫn font
 
 **Dependencies:** G1-03
 
 **Files likely touched:**
-- `src/app/layout.tsx`, `src/app/font.ts`, `src/app/components/ThanhTab.tsx`, `src/app/cam-nang/page.tsx`, `src/app/globals.css`
+- `src/app/layout.tsx`, `src/app/font.ts`, `src/app/components/ThanhTab.tsx`, `src/app/(khung)/`, `src/app/globals.css`
 - Test: `e2e/khung.spec.ts`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Hai tab nằm trong nhóm `src/app/(khung)/`** (D-30). Trang thiệp và `/thu-luu` nằm ngoài nên không có thanh tab.
+- **Tựa trang ngắt dòng cố định, cỡ 30px trên điện thoại.** Trước đó máy không có Arial thì tựa xuống dòng khác đi khi font về, trang nhảy 45px. Thêm trang mới thì dùng `DauTrang`.
+- **Đột biến:** bỏ `adjustFontFallback: false` thì cả 6 test font đỏ. Font được kiểm bằng test đọc các request, thay cho xem tay thẻ Network.
+- **WebKit không cho biết font thật và không đo `layout-shift`**, nên ở đó so bề rộng chữ và vị trí đoạn đầu trang.
+- **Link “Xem thiệp chạy thử” đã bỏ** cùng trang tạm. Test dùng `LINK_THIEP_MAU` trong `e2e/ho-tro.ts`.
+- **JavaScript:** 138,4 KB ở cả hai trang.
 
 ## Task G1-10: Chọn vùng, người nhận, xưng hô
 
@@ -359,6 +368,7 @@
 - [ ] Mặc định miền Nam. Đổi vùng hoặc người nhận thì “Tôi xưng” và “Gọi là” đổi theo, sửa tay được, tối đa 30 ký tự
 - [ ] Tải lại trang vẫn còn lựa chọn, không nhấp nháy giá trị cũ. Dữ liệu hỏng thì về mặc định
 - [ ] Có dòng xem trước, ví dụ “Con chúc cô Ba năm mới bình an!”
+- [ ] Tắt JavaScript vẫn thấy biểu mẫu, thêm ca vào `e2e/khung.spec.ts` (chuyển từ G1-09)
 
 **Verification:**
 - [ ] Tests pass: `npm run e2e -- bieu-mau`, có ca `localStorage` bị chặn và bị hỏng
@@ -367,7 +377,7 @@
 **Dependencies:** G1-09
 
 **Files likely touched:**
-- `src/app/page.tsx`, `src/app/features/loi-chuc/BieuMau.tsx`, `ChonNguoi.tsx`, `use-lua-chon.ts`
+- `src/app/(khung)/page.tsx`, `src/app/features/loi-chuc/BieuMau.tsx`, `ChonNguoi.tsx`, `use-lua-chon.ts`
 - `e2e/bieu-mau.spec.ts`
 
 **Estimated scope:** Medium
@@ -741,7 +751,7 @@
 
 **Files likely touched:**
 - `src/app/features/cho/NetMuc.tsx`, `KhungGiay.tsx`, `net-muc.css`
-- `src/app/features/loi-chuc/KetQua.tsx`, `src/app/cam-nang/loading.tsx`
+- `src/app/features/loi-chuc/KetQua.tsx`, `src/app/(khung)/cam-nang/loading.tsx`
 
 **Estimated scope:** Medium
 
@@ -1022,7 +1032,7 @@
 **Dependencies:** G1-10
 
 **Files likely touched:**
-- `src/app/cam-nang/page.tsx`, `src/app/features/cam-nang/DanhSachHoi.tsx`, `CauDap.tsx`, `ChonNguoiHoi.tsx`
+- `src/app/(khung)/cam-nang/page.tsx`, `src/app/features/cam-nang/DanhSachHoi.tsx`, `CauDap.tsx`, `ChonNguoiHoi.tsx`
 - `e2e/cam-nang.spec.ts`
 
 **Estimated scope:** Medium
