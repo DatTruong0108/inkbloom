@@ -1,14 +1,20 @@
 @AGENTS.md
 
-# Xuân lại lại (spring-again)
+# Xuân lại lại (inkbloom)
 
-Web app Tết 2027 cho dưới 50 bạn bè và người thân, phi thương mại, chỉ dùng gói miễn phí. Hai tab: Lời chúc (chính) và Cẩm nang đối đáp họ hàng. Chi tiết ở `docs/KE-HOACH.md`, thứ tự làm ở `docs/CAC-BUOC.md`.
+Web app Tết 2027 cho dưới 50 bạn bè và người thân, phi thương mại, chỉ dùng gói miễn phí. Hai tab: Lời chúc (chính) và Cẩm nang đối đáp họ hàng. Spec ở `docs/KE-HOACH.md`, yêu cầu kỹ thuật ở `docs/YEU-CAU-PLAN.md`, thứ tự làm ở `tasks/plan.md` và `tasks/todo.md`, quyết định ở `docs/decisions.md`.
 
 ## Lệnh
 - `npm run dev`, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`
 - `npm run kiem-tra-key`: xem key Gemini dùng được model nào
+- `npm run kho`: đếm câu đã duyệt. `npm run kho -- duyet.json`: nạp câu chủ dự án vừa duyệt
 
-Trước khi báo xong một bước: chạy test, typecheck, lint và build, tất cả phải sạch.
+## Kiểm và soát
+Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer` trước mỗi lần báo xong hoặc commit.
+- Mỗi việc: chạy `check:task` và e2e liên quan. Khi chưa có các lệnh này (trước G1-03 và G1-06) thì chạy test, typecheck, lint, build.
+- Cuối mỗi giai đoạn và trong CI: chạy `check:full`.
+- `code-reviewer` soát riêng các việc G1-12, 15, 18, 19, 24, 29, 30, 33, 37. Các việc khác soát chung ở cuối giai đoạn.
+- Quét key trong phần sắp commit thì lần nào cũng làm.
 
 ## Có sẵn, dùng lại, đừng viết lại
 - `src/lib/tho.ts`: kiểm luật lục bát, tứ tuyệt
@@ -34,4 +40,5 @@ Trước khi báo xong một bước: chạy test, typecheck, lint và build, t�
 ## Code
 - TypeScript strict, không `any`. Tên hàm và biến theo kiểu tiếng Việt không dấu như code có sẵn.
 - Luật mới thì thêm test vào `src/lib/lib.test.ts`.
-- Làm đúng bước được giao, không làm trước bước sau. Mỗi bước xong đề nghị một commit.
+- Làm đúng việc được giao trong `tasks/todo.md`, không làm trước việc sau. Mỗi việc xong thì tick, ghi chú và đề nghị một commit. Mỗi giai đoạn một nhánh.
+- Quyết định mới hoặc đổi ý thì thêm mục vào `docs/decisions.md`, không sửa mục cũ.

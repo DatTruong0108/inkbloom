@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01, việc kế tiếp là G1-02.
+**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01, G1-02. Việc kế tiếp là G1-03.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -69,14 +69,14 @@
 **Skill**: `documentation-and-adrs`
 
 **Acceptance criteria:**
-- [ ] `CLAUDE.md` có lệnh `kho`, trỏ tới `tasks/plan.md` và `tasks/todo.md`, không còn nhắc `CAC-BUOC.md`
-- [ ] `env.example` để trống `MA_MOI=`. `.env.local` vẫn bị git chặn
-- [ ] `docs/decisions.md` có đủ D-01 đến D-23
-- [ ] `CLAUDE.md` ghi quy định kiểm và soát mới (mục 5 của plan), để phiên sau không chạy `check:full` và `code-reviewer` cho mọi việc
+- [x] `CLAUDE.md` có lệnh `kho`, trỏ tới `tasks/plan.md` và `tasks/todo.md`, không còn nhắc `CAC-BUOC.md`
+- [x] `env.example` để trống `MA_MOI=`. `.env.local` vẫn bị git chặn
+- [x] `docs/decisions.md` có đủ D-01 đến D-23
+- [x] `CLAUDE.md` ghi quy định kiểm và soát mới (mục 5 của plan), để phiên sau không chạy `check:full` và `code-reviewer` cho mọi việc
 
 **Verification:**
-- [ ] Manual check: `git check-ignore .env.local` có kết quả
-- [ ] Manual check: `git grep -n nhadat` chỉ còn ở tài liệu tham khảo và `tasks/`
+- [x] Manual check: `git check-ignore .env.local` có kết quả
+- [x] Manual check: `git grep -n nhadat` chỉ còn ở tài liệu tham khảo và `tasks/`
 
 **Dependencies:** G1-01
 
@@ -86,11 +86,17 @@
 
 **Estimated scope:** Medium
 
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Đã kiểm:** `.env.local` bị git chặn, `env.example` thì không. `nhadat` chỉ còn ở tài liệu tham khảo và `tasks/`. Mọi đường dẫn nêu trong `README.md` và `CLAUDE.md` đều có thật. 13 test, typecheck, lint, build sạch.
+- **File ngoài danh sách:** `src/app/page.tsx`, đổi một chú thích và một dòng chữ vì cả hai còn trỏ tới `CAC-BUOC.md` đã xóa.
+- **Khác bản zip có chủ đích:** `README.md` viết lại, vì bản zip hướng dẫn bước lập plan đã xong.
+- **Cho G1-18:** `env.example` đã ghi “để trống `MA_MOI` thì app không gọi AI”, code phải làm đúng như vậy.
+
 ## Task G1-03: Lệnh kiểm trên máy
 
 **Description:** Tách lệnh kiểm theo thời gian chạy. Thêm Prettier. Lần format đầu tiên tách thành commit riêng để dễ xem diff.
 
-**Skill**: `constraint-driven-development`
 
 **Acceptance criteria:**
 - [ ] `check:fast` chạy typecheck, lint, format; `check:task` thêm test liên quan; `check:full` chạy tất cả
