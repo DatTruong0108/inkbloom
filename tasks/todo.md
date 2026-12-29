@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01, G1-02. Việc kế tiếp là G1-03.
+**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-03. Việc kế tiếp là G1-04.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -99,14 +99,14 @@
 
 
 **Acceptance criteria:**
-- [ ] `check:fast` chạy typecheck, lint, format; `check:task` thêm test liên quan; `check:full` chạy tất cả
-- [ ] Prettier bỏ qua `src/data`, `docs`, `.claude`, `tasks`, `AGENTS.md`
-- [ ] `.nvmrc` là 22 và `engines` khớp
+- [x] `check:fast` chạy typecheck, lint, format; `check:task` thêm test liên quan; `check:full` chạy tất cả
+- [x] Prettier bỏ qua `src/data`, `docs`, `.claude`, `tasks`, `AGENTS.md`
+- [x] `.nvmrc` là 22 và `engines` khớp
 
 **Verification:**
-- [ ] `npm run check:fast` và `npm run check:full` xanh
-- [ ] Manual check (đột biến): thêm một biến sai kiểu → `check:fast` đỏ; hoàn tác
-- [ ] Manual check: commit format không đổi hành vi, 13 test vẫn qua
+- [x] `npm run check:fast` và `npm run check:full` xanh
+- [x] Manual check (đột biến): thêm một biến sai kiểu → `check:fast` đỏ; hoàn tác
+- [x] Manual check: commit format không đổi hành vi, 13 test vẫn qua
 
 **Dependencies:** G1-01
 
@@ -116,6 +116,17 @@
 **Estimated scope:** Medium, tách 2 commit: cấu hình, rồi format
 
 **Bạn cần làm trước:** cập nhật plugin agent-skills và gõ `/agent-skills:constraints`.
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Đã kiểm:** `check:fast`, `check:task`, `check:full` xanh. Đột biến sai kiểu và test hỏng đều làm lệnh thoát mã 1. Sau format, so mã đã biên dịch của 14 file: chỉ khác dấu nháy quanh hai tên khóa, prompt và bảng `kho` ra giống hệt trước.
+- **Cách chạy:** `scripts/kiem.mjs` chạy typecheck, lint, format cùng lúc, và tự sửa lỗi ổ đĩa `d:` nêu ở G1-01.
+- **`check:task` chạy mọi unit test**, vì cả bộ chưa tới 1 giây. Thêm tên thì chỉ chạy file test có tên đó; tên không khớp file nào thì chạy hết, để không báo đạt khi chưa kiểm gì.
+- **Format:** rộng 160 ký tự để ít đổi code đang có. Bỏ qua thêm mọi file `.md`, `public`, `materials`.
+- **`engines` là `22.x`** để Vercel không tự chọn bản mới hơn CI. Máy đang dùng Node 26 nên npm sẽ cảnh báo.
+- **File ngoài danh sách:** `scripts/kiem.mjs`, `package-lock.json`, `README.md`, `CLAUDE.md`. npm tự thêm 6 mục `@tailwindcss/oxide-wasm32-wasi/...` vào file khóa.
+- **Chưa làm:** `CONSTRAINTS.md`. File này do lệnh `/agent-skills:constraints` tạo, cần bạn cập nhật plugin rồi gõ.
+- **Cho G1-04, 06, 07:** thêm độ phủ, e2e, đo tốc độ vào mức `full` của `scripts/kiem.mjs`.
 
 ## Task G1-04: Độ phủ `src/lib` từ 90%
 

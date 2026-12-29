@@ -1,0 +1,45 @@
+// npm run check:fast            typecheck, lint, format
+// npm run check:task            thêm unit test. Thêm tên để chỉ chạy file test đó: npm run check:task -- goi-ai
+// npm run check:full            thêm build
+import { spawn } from "node:child_process";
+import { globSync, realpathSync } from "node:fs";
+
+// Vitest nạp hai lần khi terminal mở bằng "d:" chữ thường, nên đưa về đường dẫn thật của ổ đĩa.
+process.chdir(realpathSync.native("."));
+
+const chay = (ten, file, ...thamSo) =>
+  new Promise((xong) => {
+    const batDau = Date.now();
+    const p = spawn(process.execPath, [`node_modules/${file}`, ...thamSo], { env: { FORCE_COLOR: "1", ...process.env } });
+    let chu = "";
+    p.stdout.on("data", (d) => (chu += d));
+    p.stderr.on("data", (d) => (chu += d));
+    p.on("close", (ma) => {
+      const dat = ma === 0;
+      console.log(`${dat ? "ĐẠT " : "HỎNG"} ${ten} (${((Date.now() - batDau) / 1000).toFixed(1)}s)`);
+      if (!dat) console.log(chu);
+      xong(dat);
+    });
+  });
+const dungNeuHong = (ketQua) => ketQua.every(Boolean) || process.exit(1);
+
+const [muc, ...ten] = process.argv.slice(2);
+if (!["fast", "task", "full"].includes(muc)) {
+  console.error("Dùng: node scripts/kiem.mjs fast|task|full");
+  process.exit(1);
+}
+
+dungNeuHong(
+  await Promise.all([
+    chay("typecheck", "typescript/bin/tsc", "--noEmit"),
+    chay("lint", "eslint/bin/eslint.js", "--max-warnings=0"),
+    chay("format", "prettier/bin/prettier.cjs", "--check", "."),
+  ]),
+);
+if (muc !== "fast") {
+  // Tên không khớp file nào thì chạy hết, để không bao giờ báo đạt mà chưa kiểm gì.
+  const file = ten.length ? globSync("src/**/*.test.{ts,tsx}").filter((f) => ten.some((t) => f.replaceAll("\\", "/").includes(t))) : [];
+  if (ten.length && !file.length) console.log(`Không có file test tên “${ten.join(" ")}”, chạy mọi unit test.`);
+  dungNeuHong([await chay(file.length ? `test ${file.join(" ")}` : "test", "vitest/vitest.mjs", "run", ...file)]);
+}
+if (muc === "full") dungNeuHong([await chay("build", "next/dist/bin/next", "build")]);

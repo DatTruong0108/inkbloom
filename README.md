@@ -4,7 +4,7 @@ Web app Tết 2027 cho bạn bè và người thân: viết lời chúc, làm th
 
 ## Chạy trên máy
 
-Cần Node 22 trở lên.
+Dự án dùng Node 22 (`.nvmrc`), giống CI và Vercel. Bản mới hơn vẫn chạy được trên máy, npm chỉ cảnh báo.
 
     npm ci
     npm run dev
@@ -17,13 +17,16 @@ Muốn dùng AI thì chép `env.example` thành `.env.local`, tự điền key G
 
 | Lệnh | Để làm gì |
 | --- | --- |
-| `npm test` | Chạy test |
-| `npm run typecheck`, `npm run lint` | Kiểm kiểu và lỗi code |
+| `npm run check:fast` | Kiểm kiểu, lỗi code, format |
+| `npm run check:task` | Thêm unit test, chạy sau mỗi việc |
+| `npm run check:full` | Thêm build, chạy cuối giai đoạn |
+| `npm run format` | Sửa format |
+| `npm test` | Chỉ chạy unit test |
 | `npm run build` | Dựng bản production |
 | `npm run kho` | Đếm câu viết sẵn đã duyệt |
 | `npm run kho -- duyet.json` | Nạp câu vừa duyệt, chép từ trang duyệt |
 
-Nếu `npm test` báo `Cannot read properties of undefined (reading 'config')` trên Windows, mở lại terminal ở thư mục có ổ đĩa viết hoa (`D:`).
+Nếu `npm test` báo `Cannot read properties of undefined (reading 'config')` trên Windows, dùng `npm run check:task`, hoặc mở lại terminal ở thư mục có ổ đĩa viết hoa (`D:`).
 
 ## Tài liệu
 
