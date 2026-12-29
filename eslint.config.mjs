@@ -12,10 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Báo cáo do Vitest và Playwright sinh ra
+    // Báo cáo do Vitest, Playwright và Lighthouse sinh ra
     "coverage/**",
     "playwright-report/**",
     "test-results/**",
+    ".lighthouseci/**",
+    "bao-cao-lighthouse/**",
   ]),
 ]);
 

@@ -17,6 +17,8 @@ materials/inkbloom.zip
 /coverage
 /playwright-report
 /test-results
+/.lighthouseci
+/bao-cao-lighthouse
 
 # next.js
 /.next/

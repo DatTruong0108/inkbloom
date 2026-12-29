@@ -1,6 +1,6 @@
 // npm run check:fast            typecheck, lint, format, phần sàn của CONSTRAINTS.md
 // npm run check:task            thêm unit test. Thêm tên để chỉ chạy file test đó: npm run check:task -- goi-ai
-// npm run check:full            thêm độ phủ src/lib, build và e2e
+// npm run check:full            thêm độ phủ src/lib, build, dung lượng, tốc độ và e2e
 import { spawn } from "node:child_process";
 import { globSync, realpathSync } from "node:fs";
 
@@ -46,5 +46,8 @@ if (muc !== "fast") {
 }
 if (muc === "full") {
   dungNeuHong([await chay("build", "node_modules/next/dist/bin/next", "build")]);
+  dungNeuHong([await chay("dung lượng", "scripts/do-js.mjs")]);
+  // Đo tốc độ một mình, chạy chung với việc khác thì số bị xấu oan.
+  dungNeuHong([await chay("tốc độ", "scripts/do-lighthouse.mjs")]);
   dungNeuHong([await chay("e2e", "scripts/e2e.mjs")]);
 }

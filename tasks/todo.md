@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. Xong G1-05, G1-06. Việc kế tiếp là G1-07.
+**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. Xong G1-01 đến G1-07. Việc kế tiếp là G1-08.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -245,13 +245,13 @@
 **Skill**: `constraint-driven-development`, `performance-optimization`
 
 **Acceptance criteria:**
-- [ ] CI đỏ khi: Performance, Accessibility hoặc Best Practices dưới 95; LCP trên 2,0 giây; CLS trên 0,05; TBT trên 150 ms; JavaScript trên 175 KB
-- [ ] Lighthouse chạy 3 lần cấu hình mobile, lấy trung vị, lưu báo cáo
+- [x] CI đỏ khi: Performance, Accessibility hoặc Best Practices dưới 95; LCP trên 2,0 giây; CLS trên 0,05; TBT trên 150 ms; JavaScript trên 175 KB
+- [x] Lighthouse chạy 3 lần cấu hình mobile, lấy trung vị, lưu báo cáo
 - [ ] Phần chặn merge xong trong khoảng 8 phút
 
 **Verification:**
-- [ ] `npm run do:js` và `npm run do:lighthouse` in số đo và kết luận
-- [ ] Manual check (đột biến): đặt ngưỡng JavaScript 100 KB → lệnh báo lỗi; hoàn tác
+- [x] `npm run do:js` và `npm run do:lighthouse` in số đo và kết luận
+- [x] Manual check (đột biến): đặt ngưỡng JavaScript 100 KB → lệnh báo lỗi; hoàn tác
 - [ ] Ghi số đo trên máy của GitHub. Ngưỡng nào không đạt thì báo bạn, không tự hạ
 
 **Dependencies:** G1-06
@@ -260,6 +260,16 @@
 - `lighthouserc.json`, `scripts/do-js.mjs`, `.github/workflows/ci.yml`, `package.json`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Số đo trên máy này, trang tạm:** JavaScript 140,1 KB. Lighthouse 100/100/100, LCP 758 ms, CLS 0,004, TBT 40 ms. Lighthouse cũng thấy đúng 6 file script, khớp với `do:js`.
+- **Đã kiểm:** hạ ngưỡng JavaScript xuống 100 KB thì lệnh báo hỏng. Đặt ngưỡng LCP giữa lần tốt nhất và trung vị thì cổng đỏ, chứng tỏ chấm đúng trung vị; mặc định của LHCI với cùng ngưỡng đó lại xanh.
+- **Chưa kiểm được, chờ lần push cuối giai đoạn A:** số đo trên máy của GitHub và thời gian cả lượt CI.
+- **`do:lighthouse` chạy `scripts/do-lighthouse.mjs`**, vì LHCI không in số nào khi đạt.
+- **`check:full` giờ mất khoảng 40 giây**, phần lớn là 3 lần đo Lighthouse.
+- **File ngoài danh sách:** `scripts/do-lighthouse.mjs`, `scripts/kiem.mjs`, các file bỏ qua báo cáo, `CONSTRAINTS.md`, `README.md`, `CLAUDE.md`.
+- **Cho G1-09, 27, 32:** thêm trang mới vào `TRANG` trong `scripts/do-js.mjs` và `url` trong `lighthouserc.json`.
 
 ## Task G1-08: Đưa lên Vercel
 

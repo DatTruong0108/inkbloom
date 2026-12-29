@@ -6,7 +6,8 @@ Web app Tết 2027 cho dưới 50 bạn bè và người thân, phi thương m�
 
 ## Lệnh
 - `npm run dev`, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`
-- `npm run check:fast`: typecheck, lint, format, phần sàn. `check:task`: thêm unit test. `check:full`: thêm độ phủ `src/lib`, build và e2e
+- `npm run check:fast`: typecheck, lint, format, phần sàn. `check:task`: thêm unit test. `check:full`: thêm độ phủ `src/lib`, build, dung lượng, tốc độ và e2e
+- `npm run do:js`: đo JavaScript lần đầu. `npm run do:lighthouse`: đo tốc độ, lấy trung vị
 - `npm run e2e -- <tên>`: test giao diện. Import `test` từ `e2e/ho-tro.ts`, không lấy thẳng từ Playwright, để luôn chặn mạng ngoài
 - `npm run format`: sửa format. Không format `src/data` và file `.md`
 - `npm run kiem-tra-key`: xem key Gemini dùng được model nào

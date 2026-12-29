@@ -13,4 +13,6 @@ next-env.d.ts
 coverage
 playwright-report
 test-results
+.lighthouseci
+bao-cao-lighthouse
 public

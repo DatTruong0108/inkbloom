@@ -29,8 +29,17 @@ Kiểm bằng `node scripts/kiem-san.mjs`, đã nằm trong `npm run check:fast`
 | Lỗ hổng trong gói | Tối đa 0 lỗi mức cao trở lên | `npm audit --audit-level=high` | CI | Mức thấp hơn phần lớn là nhiễu |
 | Tiếp cận theo axe | Tối đa 0 lỗi, gồm cả nhóm khuyến nghị | `npm run e2e` | `check:full`, CI | Người lớn tuổi cũng dùng app |
 | Giao diện trên Chromium và WebKit | Tối đa 0 test hỏng ở 360, 390 và 1280px | `npm run e2e` | `check:full`, CI | Người dùng mở trên cả iPhone lẫn Android |
+| Lighthouse Performance | Từ 95 | `npm run do:lighthouse` | `check:full`, CI | Phần lớn mở trong Zalo, máy tầm trung, mạng 4G |
+| Lighthouse Accessibility | Từ 95 | `npm run do:lighthouse` | `check:full`, CI | Cùng bộ đo với Performance |
+| Lighthouse Best Practices | Từ 95 | `npm run do:lighthouse` | `check:full`, CI | Cùng bộ đo với Performance |
+| LCP | Tối đa 2,0 giây | `npm run do:lighthouse` | `check:full`, CI | Người mở link trong Zalo thoát nhanh nếu trang trống |
+| CLS | Tối đa 0,05 | `npm run do:lighthouse` | `check:full`, CI | Tránh nhảy chữ khi font tải xong |
+| TBT | Tối đa 150 ms | `npm run do:lighthouse` | `check:full`, CI | Thay cho INP khi đo trong lab |
+| JavaScript lần đầu | Tối đa 175 KB gzip, không tính polyfill | `npm run do:js` | `check:full`, CI | React và Next đã chiếm phần lớn, giữ chỗ còn lại cho app |
 
 `check:fast` chạy sau mỗi lần sửa. `check:task` chạy khi xong một việc. `check:full` chạy cuối giai đoạn và trong CI. Kiểm hỏng thì dừng, không chỉ cảnh báo.
+
+Lighthouse đo 3 lần, cấu hình mobile, chấm theo **trung vị**. Mặc định của LHCI là lấy lần đẹp nhất, nên `lighthouserc.json` phải ghi rõ `median` ở từng dòng. Đổi số ở đó hoặc trong `scripts/do-js.mjs` thì phải khớp bảng này.
 
 ## Đã chốt ngưỡng, chờ cổng
 
@@ -38,13 +47,6 @@ Các dòng này **chưa được kiểm tự động**. Làm xong việc ghi ở
 
 | Mục | Ngưỡng | Công cụ dự kiến | Cổng | Vì sao |
 | --- | --- | --- | --- | --- |
-| Lighthouse Performance | Từ 95 | Lighthouse mobile, trung vị nhiều lần đo | G1-07 | Phần lớn mở trong Zalo, máy tầm trung, mạng 4G |
-| Lighthouse Accessibility | Từ 95 | Lighthouse mobile | G1-07 | Như trên |
-| Lighthouse Best Practices | Từ 95 | Lighthouse mobile | G1-07 | Như trên |
-| LCP | Tối đa 2,0 giây | Lighthouse mobile | G1-07 | Người mở link trong Zalo thoát nhanh nếu trang trống |
-| CLS | Tối đa 0,05 | Lighthouse mobile | G1-07 | Tránh nhảy chữ khi font tải xong |
-| TBT | Tối đa 150 ms | Lighthouse mobile | G1-07 | Thay cho INP khi đo trong lab |
-| JavaScript lần đầu | Tối đa 175 KB gzip, không tính polyfill | `npm run do:js` | G1-07 | React và Next đã chiếm phần lớn, giữ chỗ còn lại cho app |
 | Cảnh ông đồ | Tối đa 12 KB nén | `npm run do:canh` | G1-22 | Phải tải xong trước khi người dùng cần |
 | INP trên máy thật | Tối đa 200 ms | Đo tay bằng Chrome DevTools | G1-36 | Không dùng analytics nên không đo tự động được |
 
@@ -54,7 +56,7 @@ Các dòng này **chưa được kiểm tự động**. Làm xong việc ghi ở
 | --- | --- | --- |
 | JavaScript của trang tạm | 140,1 KB gzip | theo dõi, ngưỡng ở bảng trên |
 
-Đo ngày 2026-12-29 trên bản build production của trang tạm. Đo lại ở G1-07.
+Đo ngày 2026-12-29 trên trang tạm, tại máy phát triển. Cùng lúc đó Lighthouse cho 100/100/100, LCP 758 ms, CLS 0,004, TBT 40 ms. Số trên máy của GitHub chậm hơn, chưa đo.
 
 ## Ngoại lệ
 

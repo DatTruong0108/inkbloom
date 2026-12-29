@@ -19,11 +19,13 @@ Muốn dùng AI thì chép `env.example` thành `.env.local`, tự điền key G
 | --- | --- |
 | `npm run check:fast` | Kiểm kiểu, lỗi code, format, phần sàn của `CONSTRAINTS.md` |
 | `npm run check:task` | Thêm unit test, chạy sau mỗi việc |
-| `npm run check:full` | Thêm độ phủ, build và e2e, chạy cuối giai đoạn |
+| `npm run check:full` | Thêm độ phủ, build, dung lượng, tốc độ và e2e, chạy cuối giai đoạn |
 | `npm run format` | Sửa format |
 | `npm test` | Chỉ chạy unit test |
 | `npm run test:phu` | Unit test kèm độ phủ `src/lib`, dưới 90% là hỏng |
 | `npm run e2e` | Test giao diện trên Chromium và WebKit. Thêm tên để chạy một file: `npm run e2e -- trang-chu` |
+| `npm run do:js` | Đo JavaScript lần đầu, tối đa 175 KB |
+| `npm run do:lighthouse` | Lighthouse mobile 3 lần, in trung vị. Báo cáo ở `bao-cao-lighthouse/` |
 | `npm run build` | Dựng bản production |
 | `npm run kho` | Đếm câu viết sẵn đã duyệt |
 | `npm run kho -- duyet.json` | Nạp câu vừa duyệt, chép từ trang duyệt |
