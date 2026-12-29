@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/be-vietnam-pro/400.css";
-import "@fontsource/be-vietnam-pro/600.css";
-import "@fontsource/be-vietnam-pro/700.css";
-import "@fontsource/phudu/600.css";
-import "@fontsource/phudu/800.css";
+import { chuLatin, chuVn, tuaLatin, tuaVn } from "./font";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,11 +8,12 @@ export const metadata: Metadata = {
   // App chỉ gửi cho người quen. Không dùng robots.txt, vì Zalo cần đọc trang để hiện ảnh xem trước.
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { themeColor: "#D0070D" };
+export const viewport: Viewport = { themeColor: "#D0070D", viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Tiện ích trình duyệt hay chèn class vào <html> trước khi React chạy. Chỉ bỏ qua thuộc tính của riêng thẻ này.
   return (
-    <html lang="vi" className="antialiased">
+    <html suppressHydrationWarning lang="vi" className={`antialiased ${chuVn.variable} ${chuLatin.variable} ${tuaVn.variable} ${tuaLatin.variable}`}>
       <body>{children}</body>
     </html>
   );

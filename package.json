@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node --no-warnings scripts/kho.mjs --chan && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -17,7 +17,7 @@
     "do:lighthouse": "npm run build && node scripts/do-lighthouse.mjs",
     "kiem-tra-key": "node --env-file=.env.local scripts/kiem-tra-key.mjs",
     "typecheck": "tsc --noEmit",
-    "kho": "node scripts/kho.mjs",
+    "kho": "node --no-warnings scripts/kho.mjs",
     "format": "prettier --write .",
     "check:fast": "node scripts/kiem.mjs fast",
     "check:task": "node scripts/kiem.mjs task",

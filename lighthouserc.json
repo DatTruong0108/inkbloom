@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "url": ["http://localhost:3200/"],
+      "url": ["http://localhost:3200/", "http://localhost:3200/cam-nang"],
       "startServerCommand": "npx next start -p 3200",
       "startServerReadyPattern": "Ready in",
       "numberOfRuns": 3

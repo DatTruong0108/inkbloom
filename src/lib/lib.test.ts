@@ -3,6 +3,7 @@ import { hiepVan, lucBat, tieng, tuTuyet } from "./tho";
 import { NGUOI_NHAN, VUNG, dien, macDinh } from "./xung-ho";
 import { demCauQuen, demTu, doMuc, kiemLoiChuc, mucCuoi } from "./kiem-tra";
 import { CAM_NANG, KHO, type CauHoi, type CauSan, camNangDung, layCauSan } from "./kho";
+import { CAU_MOI, CHUYEN_TOI_DA, LUA_CHON_MAC_DINH, docLuaChon, docPhien, noiCauMoi } from "./lua-chon";
 import { giaiMa, maHoa, type Thiep } from "./thiep";
 import { type YeuCau, bocCongThuc, promptLoiChuc, promptSuaTho } from "./prompt";
 
@@ -253,5 +254,46 @@ describe("prompt", () => {
     expect(new Set(da.map((d) => d.hinh)).size).toBe(8);
     expect(new Set(da.map((d) => d.cachMo)).size).toBe(8);
     expect(bocCongThuc(nam, da).cachMo).toBeTruthy(); // cả 8 cách mở đã dùng
+  });
+});
+
+describe("lựa chọn nhớ trên máy", () => {
+  const co = { vung: "bac", nguoi: "chi-cua-bo", toi: "em", goi: "bác Hai", giong: "xua", the: "tu-tuyet" };
+  const doc = (d: unknown) => docLuaChon(JSON.stringify(d));
+
+  test("dữ liệu tốt giữ nguyên, bỏ khoảng trắng thừa và khóa lạ", () => {
+    expect(doc(co)).toEqual(co);
+    expect(doc({ ...co, goi: " bác Hai ", la: 1 })).toEqual(co);
+  });
+  test("chưa có, hỏng, vùng hoặc người nhận lạ thì về mặc định", () => {
+    expect(LUA_CHON_MAC_DINH).toEqual({ vung: "nam", nguoi: "sep", toi: "em", goi: "anh", giong: "am-ap", the: "van-xuoi" });
+    for (const c of [null, "", "{hỏng", "null", "5", '"sep"', "[]"]) expect(docLuaChon(c)).toEqual(LUA_CHON_MAC_DINH);
+    for (const d of [
+      { ...co, vung: "tay" },
+      { ...co, nguoi: "cu" },
+      { ...co, nguoi: 1 },
+    ])
+      expect(doc(d)).toEqual({ ...LUA_CHON_MAC_DINH, giong: "xua", the: "tu-tuyet" });
+  });
+  test("chỉ xưng hô hỏng thì điền lại ô đó theo bảng", () => {
+    expect(doc({ ...co, toi: "  " })).toEqual({ ...co, toi: "cháu" });
+    expect(doc({ ...co, goi: "a".repeat(31) })).toEqual({ ...co, goi: "bác" });
+    expect(doc({ ...co, toi: 5, goi: undefined })).toEqual({ ...co, toi: "cháu", goi: "bác" });
+  });
+  test("giọng hoặc thể lạ, hay dữ liệu cũ chưa có hai mục này, thì về ấm áp và văn xuôi", () => {
+    expect(doc({ ...co, giong: "toString", the: 3 })).toEqual({ ...co, giong: "am-ap", the: "van-xuoi" });
+    expect(doc({ ...co, giong: undefined, the: undefined })).toEqual({ ...co, giong: "am-ap", the: "van-xuoi" });
+  });
+  test("chuyện và tên trong phiên: sai kiểu thì trống, quá dài thì cắt", () => {
+    expect(docPhien(JSON.stringify({ ten: "Lan", chuyen: "Năm qua " }))).toEqual({ ten: "Lan", chuyen: "Năm qua " });
+    for (const c of [null, "{hỏng", '{"ten":1}']) expect(docPhien(c)).toEqual({ ten: "", chuyen: "" });
+    expect(docPhien(JSON.stringify({ chuyen: "a".repeat(700) })).chuyen).toHaveLength(CHUYEN_TOI_DA);
+  });
+  test("câu mồi đúng xưng hô, nối gọn vào chuyện, không vượt giới hạn", () => {
+    expect(CAU_MOI.map((m) => noiCauMoi("", m, nam))).toEqual(["Năm qua cô Ba đã giúp con ", "Nhớ nhất lần ", "Cô Ba có tật là ", "Sang năm con mong cô Ba "]);
+    expect(noiCauMoi("Cô vui tính ", CAU_MOI[1], nam)).toBe("Cô vui tính. Nhớ nhất lần ");
+    expect(noiCauMoi("Cô vui tính!\n", CAU_MOI[1], nam)).toBe("Cô vui tính! Nhớ nhất lần ");
+    expect(noiCauMoi("a".repeat(585), CAU_MOI[1], nam)).toHaveLength(600);
+    expect(noiCauMoi("a".repeat(586), CAU_MOI[1], nam)).toBeNull();
   });
 });

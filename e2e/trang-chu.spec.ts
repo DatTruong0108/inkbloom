@@ -1,4 +1,4 @@
-import { expect, kiemKhongCuonNgang, kiemTiepCan, test } from "./ho-tro";
+import { expect, LINK_THIEP_MAU, kiemKhongCuonNgang, kiemTiepCan, test } from "./ho-tro";
 
 test("trang chủ hiện tên app và không cuộn ngang", async ({ page }) => {
   await page.goto("/");
@@ -14,9 +14,7 @@ for (const mau of ["light", "dark"] as const)
   });
 
 test("link thiệp mẫu ra ảnh PNG dọc 1080×1920", async ({ page }) => {
-  await page.goto("/");
-  const link = await page.getByRole("link", { name: "Xem thiệp chạy thử" }).getAttribute("href");
-  const anh = await page.request.get(link!);
+  const anh = await page.request.get(LINK_THIEP_MAU);
   expect(anh.status()).toBe(200);
   expect(anh.headers()["content-type"]).toBe("image/png");
   const du = await anh.body();

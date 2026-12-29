@@ -7,12 +7,12 @@ Tên app: **Những ngày Xuân đi, Xuân lại lại**. Tên ngắn: **Xuân l
 2. Tên người nhận (không bắt buộc). Chỉ nằm ở trình duyệt, không gửi cho AI.
 3. Kể một chuyện, **ít nhất 10 từ** (đếm theo tiếng). Có câu mồi để bấm: “Năm qua {g} đã giúp {t}…”, “Nhớ nhất lần…”, “{G} có tật là…”, “Sang năm {t} mong {g}…”.
 4. Chọn giọng: ấm áp, dí dỏm, kính trọng, kiểu xưa. Chọn thể: văn xuôi, lục bát (thơ mặc định), tứ tuyệt.
-5. Công tắc “Nhà họ đang có tang”: đổi sang lời hỏi thăm, không đùa, không thơ, thiệp nền trầm.
+5. Công tắc “Nhà họ đang có tang”: đổi sang lời hỏi thăm, không đùa, không thơ, thiệp nền trầm. **Đang tạm ẩn, xem D-35 trong `docs/decisions.md`.**
 6. Nhận 3 bản. Chạm vào cụm không ưng để gạch, bấm “Viết lại” thì AI tránh cụm đó. Danh sách tránh nhớ trên máy.
 7. Trong 3 bản, tối đa 1 bản có câu quen kiểu “vạn sự như ý” (`demCauQuen`).
 
 ## Thơ
-AI viết 4 bài, code chấm. Bài đạt hiện ngay. Bài sai gửi lại kèm lỗi cụ thể, tối đa 2 vòng. Tứ tuyệt vẫn hỏng thì mời đổi sang lục bát. Lục bát vẫn hỏng thì đưa văn xuôi. Không bao giờ hiện bài sai luật mà vẫn gọi tên thể thơ.
+AI viết 6 bài, code chấm. Bài đạt hiện ngay. Bài sai thì xin AI nhiều phương án cho từng câu sai, code ghép lại rồi chấm cả bài, tối đa 2 vòng. Tứ tuyệt vẫn hỏng thì mời đổi sang lục bát. Lục bát vẫn hỏng thì đưa văn xuôi. Không bao giờ hiện bài sai luật mà vẫn gọi tên thể thơ.
 
 ## Tab Cẩm nang
 - Danh sách câu hỏi có sẵn, bấm là ra câu đáp, không tốn lượt AI.

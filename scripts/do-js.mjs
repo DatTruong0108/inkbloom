@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
 const TOI_DA_KB = 175;
-const TRANG = { "/": "index" };
+const TRANG = { "/": "index", "/cam-nang": "cam-nang" };
 
 let hong = false;
 for (const [duongDan, ten] of Object.entries(TRANG)) {
