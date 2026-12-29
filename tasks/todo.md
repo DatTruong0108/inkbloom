@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. Việc kế tiếp là G1-05.
+**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. G1-05 viết xong, chờ đẩy lên GitHub để chạy PR thử.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -166,14 +166,14 @@
 **Skill**: `ci-cd-and-automation`
 
 **Acceptance criteria:**
-- [ ] `npm ci` có cache, Node 22. Typecheck, lint, format và test kèm độ phủ chạy song song, xong mới build
-- [ ] Hủy lượt cũ khi có commit mới, `permissions: contents: read`, mọi action ghim theo SHA, có thời hạn cho từng job
-- [ ] Quét lộ key trên lịch sử git và `npm audit` mức cao. Báo cáo được lưu khi hỏng
+- [x] `npm ci` có cache, Node 22. Typecheck, lint, format và test kèm độ phủ chạy song song, xong mới build
+- [x] Hủy lượt cũ khi có commit mới, `permissions: contents: read`, mọi action ghim theo SHA, có thời hạn cho từng job
+- [x] Quét lộ key trên lịch sử git và `npm audit` mức cao. Báo cáo được lưu khi hỏng
 
 **Verification:**
 - [ ] Manual check: mở PR thử → mọi bước xanh
 - [ ] Manual check (đột biến): đẩy một lỗi kiểu lên nhánh thử → CI đỏ; bỏ nhánh thử
-- [ ] Manual check: `grep GEMINI .github/workflows/ci.yml` không có kết quả
+- [x] Manual check: `grep GEMINI .github/workflows/ci.yml` không có kết quả
 
 **Dependencies:** G1-03, G1-04
 
@@ -183,6 +183,26 @@
 **Estimated scope:** Small
 
 **Bạn cần làm (hãy hướng dẫn tôi các bước):** bật bảo vệ nhánh `main`, bắt buộc CI xanh mới merge.
+
+**Các bước khóa nhánh `main`** (làm bằng tài khoản chủ repo `DatTruong0108`):
+
+1. Đẩy nhánh và mở pull request `giai-doan-a` vào `main`. Đợi CI chạy xong một lần, vì GitHub chỉ cho chọn mục kiểm đã từng chạy.
+2. Trên GitHub vào repo, chọn **Settings** → **Rules** → **Rulesets** → **New ruleset** → **New branch ruleset**.
+3. **Ruleset Name**: `Khóa main`. **Enforcement status**: chọn **Active**. Để trống **Bypass list**.
+4. **Target branches** → **Add target** → **Include default branch**.
+5. Trong **Branch rules**, giữ **Restrict deletions** và **Block force pushes**.
+6. Tick **Require a pull request before merging**, để **Required approvals** là 0, vì bạn không tự duyệt được pull request của mình.
+7. Tick **Require status checks to pass** → **Add checks** → gõ `CI đạt` → chọn mục có nguồn GitHub Actions. Không cần chọn mục nào khác.
+8. Bấm **Create**. Thử lại: trong pull request đang có CI đỏ, nút merge phải bị khóa.
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Đã kiểm trên máy:** chạy đủ mọi bước trong WSL Ubuntu với Node 22.24 và npm 10.9, tất cả xanh, cộng lại chưa tới 30 giây. Lỗi kiểu làm typecheck và build đỏ. Key đã xóa khỏi code vẫn bị bắt trong lịch sử, báo cáo không chứa giá trị key. `actionlint` sạch.
+- **Chưa kiểm được:** hai mục PR thử ở trên, vì nhánh chưa được đẩy lên GitHub. Tài khoản `gh` trên máy (`DatDevNV`) chỉ có quyền đọc repo.
+- **`npm ci --ignore-scripts`:** gói cài đặt không được tự chạy script trong CI. Build và test không cần script nào.
+- **Phiên bản gitleaks** ghi tay trong workflow, Dependabot không tự nâng.
+- **File ngoài danh sách:** `CONSTRAINTS.md` (hai dòng chuyển sang “Đang chặn”), `docs/decisions.md` (D-24, D-25).
+- **Cho G1-06, 07:** thêm job mới vào `needs` của `ci-dat`, không cần sửa ruleset.
 
 ## Task G1-06: Playwright và axe
 

@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-24. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-26. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -31,3 +31,10 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 | D-21 | **Giữ `?m=` trên địa chỉ trang chủ** | Bộ nhớ của Zalo không dùng chung với Safari hay Chrome, xóa đi thì “Mở bằng trình duyệt” mất mã | Xóa sau khi nhớ: gọn hơn nhưng làm hỏng cách mở lại |
 | D-22 | **8 sticker** (bánh tét, bánh chưng, mai, đào, bao lì xì, ấm trà, dưa hấu, đèn lồng). **Thơ viết sẵn 2 câu vẫn dùng**, thơ AI phải đủ 4 câu | Chủ dự án đã chốt | — |
 | D-23 | **Vẫn dùng Gemini gói miễn phí** dù điều khoản ghi “not for consumer use”. Chủ dự án chấp nhận ngày 2026-12-29 | App riêng tư, dưới 50 người, phi thương mại, có mã mời và cổng 18 tuổi | Chỉ dùng câu viết sẵn |
+
+## 2026-12-29: CI (G1-05)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-24 | **Khóa nhánh `main` chỉ bắt buộc một mục là “CI đạt”.** Job này đợi mọi job khác và hỏng nếu có job nào hỏng hoặc bị bỏ qua | Thêm job ở G1-06, G1-07 thì không phải vào GitHub chỉnh lại | Bắt buộc từng job: đổi tên hay thêm job là phải sửa tay, quên thì hở |
+| D-25 | **`npm audit` chặn từ mức cao.** gitleaks tải thẳng bản phát hành, kiểm mã SHA-256 | Chủ dự án đã duyệt mức này. Không cần thêm action của bên thứ ba | Action gitleaks: thêm một bên được chạy code trong CI |
