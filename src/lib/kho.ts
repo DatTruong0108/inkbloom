@@ -13,7 +13,11 @@ export const camNangDung = () => loc(CAM_NANG);
 
 /** Lấy tối đa n câu khác nhau, thiếu thì mượn nhóm "dùng cho ai cũng được" (trừ nhà có tang). */
 export function layCauSan(nhom: string, the: string, n = 3, daThay: string[] = []): CauSan[] {
-  const tron = (ds: CauSan[]) => ds.map((c) => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).map((x) => x.c);
+  const tron = (ds: CauSan[]) =>
+    ds
+      .map((c) => ({ c, r: Math.random() }))
+      .sort((a, b) => a.r - b.r)
+      .map((x) => x.c);
   const hop = loc(KHO).filter((c) => c.the === the && !daThay.includes(c.id));
   const rieng = tron(hop.filter((c) => c.nhom === nhom));
   return [...rieng, ...(nhom === "tg" || nhom === "ch" ? [] : tron(hop.filter((c) => c.nhom === "ch")))].slice(0, n);

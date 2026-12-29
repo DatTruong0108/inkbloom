@@ -10,12 +10,16 @@ const nam = { vung: "nam", toi: "con", goi: "cô Ba" } as const;
 
 describe("luật thơ", () => {
   test("Truyện Kiều qua, câu tiểu đối bị bắt", () => {
-    expect(lucBat("Trăm năm trong cõi người ta\nChữ tài chữ mệnh khéo là ghét nhau\nTrải qua một cuộc bể dâu\nNhững điều trông thấy mà đau đớn lòng").loi).toEqual([]);
+    expect(
+      lucBat("Trăm năm trong cõi người ta\nChữ tài chữ mệnh khéo là ghét nhau\nTrải qua một cuộc bể dâu\nNhững điều trông thấy mà đau đớn lòng").loi,
+    ).toEqual([]);
     expect(lucBat("Mai cốt cách tuyết tinh thần\nMỗi người một vẻ mười phân vẹn mười").loi).toHaveLength(1);
   });
   test("Bánh trôi nước qua, bài sai niêm bị bắt", () => {
     expect(tuTuyet("Thân em vừa trắng lại vừa tròn\nBảy nổi ba chìm với nước non\nRắn nát mặc dầu tay kẻ nặn\nMà em vẫn giữ tấm lòng son").loi).toEqual([]);
-    expect(tuTuyet("Bảy nổi ba chìm với nước non\nThân em vừa trắng lại vừa tròn\nThân em vừa trắng lại vừa tròn\nMà em vẫn giữ tấm lòng son").loi.length).toBeGreaterThan(0);
+    expect(
+      tuTuyet("Bảy nổi ba chìm với nước non\nThân em vừa trắng lại vừa tròn\nThân em vừa trắng lại vừa tròn\nMà em vẫn giữ tấm lòng son").loi.length,
+    ).toBeGreaterThan(0);
   });
   test("đếm sai tiếng bị bắt", () => expect(lucBat("Năm mới vui\nChúc nhà mình an khang").loi.length).toBeGreaterThan(0));
 });
@@ -30,7 +34,8 @@ describe("kho câu", () => {
       }
   });
   test("mọi bài thơ đúng luật", () => {
-    for (const c of KHO.filter((c) => c.the !== "van-xuoi")) expect({ id: c.id, loi: (c.the === "luc-bat" ? lucBat : tuTuyet)(c.chu).loi }).toEqual({ id: c.id, loi: [] });
+    for (const c of KHO.filter((c) => c.the !== "van-xuoi"))
+      expect({ id: c.id, loi: (c.the === "luc-bat" ? lucBat : tuTuyet)(c.chu).loi }).toEqual({ id: c.id, loi: [] });
   });
   test("cẩm nang đủ giọng theo mức", () => CAM_NANG.forEach((c) => expect(c.dap).toHaveLength(c.muc === 0 ? 3 : 2)));
   test("nhà có tang không mượn câu vui", () => expect(layCauSan("tg", "van-xuoi", 20).every((c) => c.nhom === "tg")).toBe(true));
@@ -68,7 +73,10 @@ test("thiệp đi vòng qua link vẫn nguyên, link hỏng trả null", () => {
 });
 
 test("prompt không còn mã lạ và có đúng cặp xưng hô", () => {
-  const p = promptLoiChuc({ nguoiNhan: "Cô Ba", xungHo: nam, chuyen: "Cô hay nấu bún", giong: "am-ap", nhaCoTang: false, tranh: [], the: "luc-bat" }, bocCongThuc(nam));
+  const p = promptLoiChuc(
+    { nguoiNhan: "Cô Ba", xungHo: nam, chuyen: "Cô hay nấu bún", giong: "am-ap", nhaCoTang: false, tranh: [], the: "luc-bat" },
+    bocCongThuc(nam),
+  );
   expect(p).toContain('tự xưng "con"');
   expect(p.replaceAll("{ten}", "")).not.toMatch(/{\w+}|undefined/);
 });

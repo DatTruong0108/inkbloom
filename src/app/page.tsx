@@ -16,7 +16,9 @@ export default function Home() {
       <Image src="/icons/icon-192.png" width={96} height={96} alt="Logo Xuân lại lại" className="rounded-3xl" />
       <h1 className="font-tua text-4xl font-extrabold leading-tight">Những ngày Xuân đi, Xuân lại lại</h1>
       <p>Dự án đã chạy. Việc tiếp theo nằm ở tasks/todo.md.</p>
-      <a className="font-semibold underline" href={`/thiep/${mau}/anh`}>Xem thiệp chạy thử</a>
+      <a className="font-semibold underline" href={`/thiep/${mau}/anh`}>
+        Xem thiệp chạy thử
+      </a>
     </main>
   );
 }

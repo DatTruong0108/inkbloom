@@ -11,7 +11,11 @@ const cam = doc(CAM);
 
 const file = process.argv[2];
 if (file) {
-  const da = new Map(doc(file).flatMap((g) => g.cau).map((c) => [c.id, c.chu]));
+  const da = new Map(
+    doc(file)
+      .flatMap((g) => g.cau)
+      .map((c) => [c.id, c.chu]),
+  );
   const biet = new Set([...kho.map((c) => c.id), ...cam.flatMap((c) => c.idDap)]);
   const la = [...da.keys()].filter((id) => !biet.has(id));
   for (const c of kho) if (da.has(c.id)) Object.assign(c, { chu: da.get(c.id), duyet: true });
@@ -27,4 +31,4 @@ if (file) {
 const dem = {};
 for (const c of kho) (dem[`${c.the === "van-xuoi" ? c.nhom : c.the}`] ??= [0, 0]).forEach((_, i, a) => (a[i] += i ? 1 : +c.duyet));
 for (const c of cam) (dem[`cẩm nang mức ${c.muc}`] ??= [0, 0]).forEach((_, i, a) => (a[i] += i ? 1 : +c.duyet));
-console.table(Object.fromEntries(Object.entries(dem).map(([k, [d, t]]) => [k, { "đã duyệt": d, "tổng": t }])));
+console.table(Object.fromEntries(Object.entries(dem).map(([k, [d, t]]) => [k, { "đã duyệt": d, tổng: t }])));

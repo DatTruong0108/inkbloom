@@ -9,7 +9,14 @@ export type NguoiNhan = { id: string; ten: string; hoHang: boolean; nhom: string
 
 const deu = (s: string): Record<Vung, string> => ({ bac: s, trung: s, nam: s });
 const CHAU: Record<Vung, string> = { bac: "cháu", trung: "con", nam: "con" };
-const ho = (id: string, ten: string, bac: string, trung: string, nam: string, nhom = "hh", toi = CHAU): NguoiNhan => ({ id, ten, hoHang: true, nhom, goi: { bac, trung, nam }, toi });
+const ho = (id: string, ten: string, bac: string, trung: string, nam: string, nhom = "hh", toi = CHAU): NguoiNhan => ({
+  id,
+  ten,
+  hoHang: true,
+  nhom,
+  goi: { bac, trung, nam },
+  toi,
+});
 const ngoai = (id: string, ten: string, goi: string, toi: string, nhom: string): NguoiNhan => ({ id, ten, hoHang: false, nhom, goi: deu(goi), toi: deu(toi) });
 
 export const NGUOI_NHAN: NguoiNhan[] = [
@@ -44,8 +51,14 @@ export function dien(mau: string, x: XungHo): string {
   const bac = x.vung === "bac";
   const boMe = { bac: "bố mẹ", trung: "ba mẹ", nam: "ba má" }[x.vung];
   const ma: Record<string, string> = {
-    t: x.toi, g: x.goi, T: hoa(x.toi), G: hoa(x.goi),
-    nha: bac ? "nhé" : "nha", o: bac ? "gầy" : "ốm", m: bac ? "béo" : "mập", B: hoa(boMe),
+    t: x.toi,
+    g: x.goi,
+    T: hoa(x.toi),
+    G: hoa(x.goi),
+    nha: bac ? "nhé" : "nha",
+    o: bac ? "gầy" : "ốm",
+    m: bac ? "béo" : "mập",
+    B: hoa(boMe),
   };
   return mau.replace(/{(\w+)}/g, (goc, k: string) => ma[k] ?? goc);
 }

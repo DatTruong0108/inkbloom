@@ -8,7 +8,15 @@ const NHAY_CAM = ["cưới", "sinh con", "em bé", "có bầu", "cân nặng", "
 export const CAU_QUEN = ["vạn sự như ý", "an khang thịnh vượng", "tấn tài tấn lộc", "phát tài phát lộc", "sức khỏe dồi dào"];
 const NGOI = ["con", "cháu", "em", "anh", "chị", "mình", "tao", "tôi"];
 
-const chuan = (s: string) => " " + (s.normalize("NFC").toLowerCase().match(/[\p{L}\d]+/gu) ?? []).join(" ") + " ";
+const chuan = (s: string) =>
+  " " +
+  (
+    s
+      .normalize("NFC")
+      .toLowerCase()
+      .match(/[\p{L}\d]+/gu) ?? []
+  ).join(" ") +
+  " ";
 const co = (vanBan: string, cum: string) => vanBan.includes(` ${cum} `);
 
 export const demTu = (s: string) => (s.match(/[\p{L}\p{M}\d]+/gu) ?? []).length;
@@ -33,7 +41,32 @@ export const demCauQuen = (cacBan: string[]) => cacBan.filter((b) => CAU_QUEN.so
 
 /** Mức nhạy cảm của câu hỏi họ hàng: 0 nhẹ, 1 cẩn thận, 2 chạm nỗi đau. */
 export type Muc = 0 | 1 | 2;
-const MUC2 = ["có con", "sinh con", "sinh thêm", "em bé", "có bầu", "có thai", "mang thai", "hiếm muộn", "sảy", "ly hôn", "li hôn", "ly dị", "bỏ nhau", "bỏ chồng", "bỏ vợ", "bệnh", "ung thư", "trầm cảm", "qua đời", "mất", "đồng tính", "gay", "les", "chuyển giới"];
+const MUC2 = [
+  "có con",
+  "sinh con",
+  "sinh thêm",
+  "em bé",
+  "có bầu",
+  "có thai",
+  "mang thai",
+  "hiếm muộn",
+  "sảy",
+  "ly hôn",
+  "li hôn",
+  "ly dị",
+  "bỏ nhau",
+  "bỏ chồng",
+  "bỏ vợ",
+  "bệnh",
+  "ung thư",
+  "trầm cảm",
+  "qua đời",
+  "mất",
+  "đồng tính",
+  "gay",
+  "les",
+  "chuyển giới",
+];
 const MUC1 = ["mập", "béo", "ốm", "gầy", "xấu", "mụn", "sạm", "thất nghiệp", "nghỉ việc", "đi làm", "con nhà người ta", "bằng tuổi"];
 export function doMuc(cauHoi: string): Muc {
   const v = chuan(cauHoi);
