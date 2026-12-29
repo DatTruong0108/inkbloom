@@ -4,7 +4,7 @@ import camNangJson from "@/data/cam-nang.json";
 import type { Muc } from "./kiem-tra";
 
 export type CauSan = { id: string; nhom: string; the: string; giong: string | null; chu: string; duyet: boolean };
-export type CauHoi = { id: string; muc: Muc; hoi: string; dap: string[]; duyet: boolean };
+export type CauHoi = { id: string; muc: Muc; hoi: string; dap: string[]; idDap: string[]; duyet: boolean };
 
 const loc = <T extends { duyet: boolean }>(ds: T[]) => (process.env.NODE_ENV === "production" ? ds.filter((c) => c.duyet) : ds);
 export const KHO = khoJson as CauSan[];

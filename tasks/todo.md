@@ -1,0 +1,1117 @@
+# Danh sách việc — inkbloom (“Xuân lại lại”), Giai đoạn 1
+
+**Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
+
+**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01, việc kế tiếp là G1-02.
+
+**Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
+
+**Mã việc giữ nguyên theo `plan.md`.** Chưa qua chốt chặn của một giai đoạn thì chưa sang giai đoạn sau. Ngoại lệ duy nhất là các việc được kéo sớm ở mục 7.4 của plan: làm trên nhánh riêng, qua chốt chặn mới merge.
+
+**Thứ tự trong file này là thứ tự thực hiện đề nghị** (41 việc). Dễ quên: G1-21 làm trước G1-19; ba việc mới 39, 40, 41 nằm xen giữa các việc cũ; duyệt câu và vẽ nền là việc của bạn, chạy nền từ hôm nay.
+
+**Một việc chỉ coi là xong khi** `npm run check:task` và e2e liên quan đều qua (trước G1-03: test, typecheck, lint, build). `check:full` chạy ở cuối giai đoạn và trong CI.
+
+**Soát code:** `code-reviewer` xem riêng từng việc 12, 15, 18, 19, 24, 29, 30, 33, 37. Các việc khác soát chung ở cuối giai đoạn.
+
+**Skill:** ghi ngay dưới mô tả của từng việc. Việc nào cũng dùng thêm `incremental-implementation` và `git-workflow-and-versioning`, nên không ghi lại. Việc không có dòng Skill thì không cần skill riêng. `constraint-driven-development` và `accessibility-engineering` chỉ có sau khi cập nhật plugin.
+
+**Cách gọi ngày Tết:** viết “đêm giao thừa” (5/2/2027). Năm nay tháng Chạp chỉ có 29 ngày, nên không gọi theo số ngày 30, cả trong tài liệu lẫn trong app.
+
+**Quy ước cập nhật file này:**
+
+- Làm xong và đã chạy phần Verification thì tick `[x]`.
+- Có điều đáng nhớ thì thêm “Ghi chú thực hiện (ngày)” dưới `Estimated scope`.
+- Mục cần bạn thao tác tay mà chưa làm thì để `[ ]` và ghi lý do, **không tick hộ**.
+- Chốt chặn chỉ tick khi mọi điều kiện đã được kiểm.
+
+**Chuẩn đối chiếu:** biểu mẫu, bảng xưng hô và Cẩm nang trong `docs/tham-khao/ke-hoach-goc.html`. Khác `KE-HOACH.md` thì theo `KE-HOACH.md`.
+
+**Ràng buộc chung:** các luật trong mục “Luật không được phá” của `CLAUDE.md`. Không sửa câu hay cờ `duyet` trong `src/data`, trừ khi nạp file bạn đưa bằng `npm run kho`. Không commit khi bạn chưa yêu cầu.
+
+---
+
+## Giai đoạn A — Nền tảng chất lượng
+
+## Task G1-01: Đồng bộ dữ liệu và lệnh `kho`
+
+**Description:** Chép phần repo còn thiếu từ `materials/inkbloom.zip`: `kho.mjs`, trường `idDap`, tài liệu tham khảo. Chép có chọn lọc, giữ hai file mẫu và mọi thứ chỉ có trong repo.
+
+**Acceptance criteria:**
+- [x] `npm run kho` in được bảng, tổng 36/142 lời chúc và thơ, 10/29 câu hỏi cẩm nang đã duyệt (hoặc số mới hơn nếu bạn vừa duyệt thêm)
+- [x] Chữ của mọi câu và cờ `duyet` giống hệt trước khi chép, chỉ thêm `idDap`
+- [x] `docs/tham-khao/ke-hoach-goc.html` mở được, tên gói là `inkbloom` trong cả `package.json` và `package-lock.json`
+
+**Verification:**
+- [x] Tests pass: `npm test`, 13 test
+- [x] Manual check: so `cam-nang.json` cũ và mới sau khi bỏ `idDap` → không khác
+
+**Dependencies:** None
+
+**Files likely touched:**
+- `scripts/kho.mjs`, `src/data/cam-nang.json`, `src/lib/kho.ts`
+- `package.json`, `package-lock.json`, `docs/tham-khao/*` (chép nguyên)
+
+**Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Đã kiểm:** `npm run kho` in 36/142 và 10/29. `cam-nang.json` sau khi bỏ `idDap` giống hệt bản cũ, `kho-cau.json` không đổi. 48 mã `idDap`, không trùng. Nạp thử một file duyệt giả trên bản sao: chạy đúng, mã lạ bị bỏ qua. 13 test, typecheck, lint, build sạch.
+- **Khác bản zip có chủ đích:** `package-lock.json` chỉ đổi tên gói, không lấy 6 mục `@tailwindcss/oxide-wasm32-wasi/...` mà bản zip có thêm.
+- **Lưu ý khi chạy test:** `npm test` báo “Cannot read properties of undefined (reading 'config')” khi terminal mở thư mục bằng `d:` chữ thường (gặp ở Git Bash). Mở bằng `D:` hoặc PowerShell thì qua. Lỗi ở đường dẫn, không ở code.
+- **Cho G1-03:** cân nhắc để các lệnh `check:*` tự chạy từ đường dẫn chuẩn, tránh lỗi trên.
+- **Cho G1-05:** nếu `npm ci` trên Linux báo thiếu gói trong file khóa, xem lại 6 mục nói trên.
+
+## Task G1-02: Đồng bộ tài liệu, gỡ mã mời mẫu
+
+**Description:** Cho `CLAUDE.md` và `README.md` trỏ về `tasks/`, bỏ `CAC-BUOC.md` đã hết vai trò, ghi các quyết định D-01 đến D-23.
+
+**Skill**: `documentation-and-adrs`
+
+**Acceptance criteria:**
+- [ ] `CLAUDE.md` có lệnh `kho`, trỏ tới `tasks/plan.md` và `tasks/todo.md`, không còn nhắc `CAC-BUOC.md`
+- [ ] `env.example` để trống `MA_MOI=`. `.env.local` vẫn bị git chặn
+- [ ] `docs/decisions.md` có đủ D-01 đến D-23
+- [ ] `CLAUDE.md` ghi quy định kiểm và soát mới (mục 5 của plan), để phiên sau không chạy `check:full` và `code-reviewer` cho mọi việc
+
+**Verification:**
+- [ ] Manual check: `git check-ignore .env.local` có kết quả
+- [ ] Manual check: `git grep -n nhadat` chỉ còn ở tài liệu tham khảo và `tasks/`
+
+**Dependencies:** G1-01
+
+**Files likely touched:**
+- `CLAUDE.md`, `README.md`, `env.example`, `docs/decisions.md`
+- Xóa `docs/CAC-BUOC.md`
+
+**Estimated scope:** Medium
+
+## Task G1-03: Lệnh kiểm trên máy
+
+**Description:** Tách lệnh kiểm theo thời gian chạy. Thêm Prettier. Lần format đầu tiên tách thành commit riêng để dễ xem diff.
+
+**Skill**: `constraint-driven-development`
+
+**Acceptance criteria:**
+- [ ] `check:fast` chạy typecheck, lint, format; `check:task` thêm test liên quan; `check:full` chạy tất cả
+- [ ] Prettier bỏ qua `src/data`, `docs`, `.claude`, `tasks`, `AGENTS.md`
+- [ ] `.nvmrc` là 22 và `engines` khớp
+
+**Verification:**
+- [ ] `npm run check:fast` và `npm run check:full` xanh
+- [ ] Manual check (đột biến): thêm một biến sai kiểu → `check:fast` đỏ; hoàn tác
+- [ ] Manual check: commit format không đổi hành vi, 13 test vẫn qua
+
+**Dependencies:** G1-01
+
+**Files likely touched:**
+- `package.json`, `.prettierrc.json`, `.prettierignore`, `.nvmrc`
+
+**Estimated scope:** Medium, tách 2 commit: cấu hình, rồi format
+
+**Bạn cần làm trước:** cập nhật plugin agent-skills và gõ `/agent-skills:constraints`.
+
+## Task G1-04: Độ phủ `src/lib` từ 90%
+
+**Description:** Bật đo độ phủ và viết test cho nhánh còn thiếu. Không đụng code trong `src/lib` nếu test không lộ lỗi thật.
+
+**Skill**: `test-driven-development`
+
+**Acceptance criteria:**
+- [ ] `npm run test:phu` in độ phủ, dưới 90% dòng, nhánh hoặc hàm thì báo lỗi
+- [ ] 13 test cũ giữ nguyên nội dung
+- [ ] Có test cho `layCauSan` khi `NODE_ENV` là production: không bao giờ trả câu chưa duyệt
+
+**Verification:**
+- [ ] Tests pass: `npm run test:phu`
+- [ ] Manual check (đột biến): bỏ lọc `duyet` trong `loc()` → test đỏ; hoàn tác
+
+**Dependencies:** G1-03
+
+**Files likely touched:**
+- `vitest.config.mts`, `src/lib/lib.test.ts`, `package.json`
+
+**Estimated scope:** Small
+
+## Task G1-05: CI nền
+
+**Description:** GitHub Actions chạy khi mở pull request và khi vào `main`. Không deploy từ CI, không cần key Gemini.
+
+**Skill**: `ci-cd-and-automation`
+
+**Acceptance criteria:**
+- [ ] `npm ci` có cache, Node 22. Typecheck, lint, format và test kèm độ phủ chạy song song, xong mới build
+- [ ] Hủy lượt cũ khi có commit mới, `permissions: contents: read`, mọi action ghim theo SHA, có thời hạn cho từng job
+- [ ] Quét lộ key trên lịch sử git và `npm audit` mức cao. Báo cáo được lưu khi hỏng
+
+**Verification:**
+- [ ] Manual check: mở PR thử → mọi bước xanh
+- [ ] Manual check (đột biến): đẩy một lỗi kiểu lên nhánh thử → CI đỏ; bỏ nhánh thử
+- [ ] Manual check: `grep GEMINI .github/workflows/ci.yml` không có kết quả
+
+**Dependencies:** G1-03, G1-04
+
+**Files likely touched:**
+- `.github/workflows/ci.yml`, `.github/dependabot.yml`
+
+**Estimated scope:** Small
+
+**Bạn cần làm:** bật bảo vệ nhánh `main`, bắt buộc CI xanh mới merge.
+
+## Task G1-06: Playwright và axe
+
+**Description:** Dựng khung test giao diện chạy trên bản build production. Trang tạm là đối tượng thử đầu tiên.
+
+**Skill**: `browser-testing-with-devtools`, `accessibility-engineering`
+
+**Acceptance criteria:**
+- [ ] Chạy trên Chromium và WebKit ở 360, 390 và 1280px
+- [ ] Có hàm dùng chung: kiểm axe, kiểm không cuộn ngang, chặn mọi request ra ngoài máy
+- [ ] Trong CI chạy song song theo trình duyệt, hỏng thì lưu trace và ảnh chụp
+
+**Verification:**
+- [ ] `npm run e2e` xanh trên máy và trong CI
+- [ ] Manual check (đột biến): thêm một khối rộng 500px → test cuộn ngang đỏ ở 360px; hoàn tác
+
+**Dependencies:** G1-05
+
+**Files likely touched:**
+- `playwright.config.ts`, `e2e/trang-chu.spec.ts`, `e2e/ho-tro.ts`, `.github/workflows/ci.yml`, `package.json`
+
+**Estimated scope:** Medium
+
+## Task G1-07: Ngưỡng tốc độ và dung lượng
+
+**Description:** Biến bảng ngưỡng ở mục 3 `YEU-CAU-PLAN.md` thành cửa chặn. Cách đo JavaScript: gzip từng file script trong HTML trang chủ, bỏ file `nomodule`. Mốc hiện tại 140,1 KB.
+
+**Skill**: `constraint-driven-development`, `performance-optimization`
+
+**Acceptance criteria:**
+- [ ] CI đỏ khi: Performance, Accessibility hoặc Best Practices dưới 95; LCP trên 2,0 giây; CLS trên 0,05; TBT trên 150 ms; JavaScript trên 175 KB
+- [ ] Lighthouse chạy 3 lần cấu hình mobile, lấy trung vị, lưu báo cáo
+- [ ] Phần chặn merge xong trong khoảng 8 phút
+
+**Verification:**
+- [ ] `npm run do:js` và `npm run do:lighthouse` in số đo và kết luận
+- [ ] Manual check (đột biến): đặt ngưỡng JavaScript 100 KB → lệnh báo lỗi; hoàn tác
+- [ ] Ghi số đo trên máy của GitHub. Ngưỡng nào không đạt thì báo bạn, không tự hạ
+
+**Dependencies:** G1-06
+
+**Files likely touched:**
+- `lighthouserc.json`, `scripts/do-js.mjs`, `.github/workflows/ci.yml`, `package.json`
+
+**Estimated scope:** Medium
+
+## Task G1-08: Đưa lên Vercel
+
+**Description:** Chuẩn bị cấu hình để Vercel tự deploy qua kết nối GitHub. Làm sớm để thử lưu ảnh trong Zalo bằng route thiệp đã có.
+
+**Skill**: `shipping-and-launch`, `security-and-hardening`
+
+**Acceptance criteria:**
+- [ ] `vercel.json` đặt vùng `sin1`, hàm chạy đúng vùng đó
+- [ ] Trang có `noindex`, header chặn nhúng khung, đoán kiểu file, và không gửi `?m=` sang trang khác (`Referrer-Policy`). Không dùng `robots.txt` để chặn
+- [ ] Link chính mở được không cần đăng nhập, thiệp mẫu vẽ đúng dấu tiếng Việt
+
+**Verification:**
+- [ ] Manual check: `curl -I <link>` thấy header, `x-vercel-id` có `sin1` ở route thiệp
+- [ ] Build succeeds: `npm run build` và bản build trên Vercel
+
+**Dependencies:** G1-05
+
+**Files likely touched:**
+- `vercel.json`, `next.config.ts`, `src/app/layout.tsx`
+
+**Estimated scope:** Medium
+
+**Bạn cần làm:** nối repo với Vercel, tự điền 4 biến môi trường trên Vercel, đặt một mã mời mới.
+
+### Chốt chặn A — Nền tảng
+
+- [ ] CI xanh trên `main`, nhánh `main` đã khóa
+- [ ] Bạn thử thiệp mẫu trong Zalo trên iPhone: nhấn giữ lưu ảnh, mở link `?tai=1` → ghi cách nào được
+- [ ] Bạn thử tương tự trên Android
+- [ ] Bạn chạy `npm run kiem-tra-key`: cả hai model chạy được. Ghi hạn mức mỗi ngày và mỗi phút xem trong AI Studio
+- [ ] Không test nào bị `skip`, `npm run check:full` xanh
+- [ ] Đã review cả nhánh, không còn lỗi chặn
+
+---
+
+## Giai đoạn B — Lời chúc với câu viết sẵn
+
+> **Cách làm chung:** mỗi việc có test Playwright ở cả ba cỡ màn hình, kiểm axe, và chạy lại `npm run do:js`.
+
+## Task G1-09: Khung app và font
+
+**Description:** Thay trang tạm bằng khung thật có hai tab. Chuyển font sang `next/font/local`, đọc tài liệu font đi kèm Next trước khi làm.
+
+**Skill**: `frontend-ui-engineering`, `source-driven-development`
+
+**Acceptance criteria:**
+- [ ] Tab nằm dưới cùng trên điện thoại, trên đầu trang ở máy tính, cao ít nhất 44px, chừa vùng an toàn của iPhone
+- [ ] Tắt JavaScript vẫn thấy tiêu đề, tab và biểu mẫu
+- [ ] Chỉ tải Be Vietnam Pro 400, 700 và Phudu 800. CLS tối đa 0,05
+- [ ] Bộ `vietnamese` và `latin` là hai họ font, khai `unicode-range` bằng `declarations`. Bộ `vietnamese` đặt `adjustFontFallback: false`
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- khung`, có ca tắt JavaScript
+- [ ] Tests pass: chữ không dấu (“Xuan”) và có dấu (“Xuân lại lại, đỏ”) cùng ra Be Vietnam Pro, kiểm bằng font trình duyệt thật sự dùng để vẽ, không chỉ đọc `font-family`
+- [ ] Manual check (đột biến): bỏ `adjustFontFallback: false` → test font đỏ; hoàn tác
+- [ ] Manual check: thẻ Network chỉ có các file font đã chọn, dấu tiếng Việt không lẫn font
+
+**Dependencies:** G1-03
+
+**Files likely touched:**
+- `src/app/layout.tsx`, `src/app/font.ts`, `src/app/components/ThanhTab.tsx`, `src/app/cam-nang/page.tsx`, `src/app/globals.css`
+- Test: `e2e/khung.spec.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-10: Chọn vùng, người nhận, xưng hô
+
+**Description:** Phần đầu biểu mẫu, dùng `NGUOI_NHAN` và `macDinh` có sẵn. Dữ liệu nhớ trên máy phải kiểm lại khi đọc, vì có thể cũ hoặc hỏng.
+
+**Skill**: `frontend-ui-engineering`
+
+**Acceptance criteria:**
+- [ ] Mặc định miền Nam. Đổi vùng hoặc người nhận thì “Tôi xưng” và “Gọi là” đổi theo, sửa tay được, tối đa 30 ký tự
+- [ ] Tải lại trang vẫn còn lựa chọn, không nhấp nháy giá trị cũ. Dữ liệu hỏng thì về mặc định
+- [ ] Có dòng xem trước, ví dụ “Con chúc cô Ba năm mới bình an!”
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- bieu-mau`, có ca `localStorage` bị chặn và bị hỏng
+- [ ] Manual check: chọn “Chị của ba” ở Bắc, Trung, Nam → bác, o, cô
+
+**Dependencies:** G1-09
+
+**Files likely touched:**
+- `src/app/page.tsx`, `src/app/features/loi-chuc/BieuMau.tsx`, `ChonNguoi.tsx`, `use-lua-chon.ts`
+- `e2e/bieu-mau.spec.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-11: Kể chuyện, giọng, thể
+
+**Description:** Hoàn tất biểu mẫu. Ô tên người nhận tách riêng và ghi rõ chỉ nằm trên máy.
+
+**Skill**: `frontend-ui-engineering`, `accessibility-engineering`
+
+**Acceptance criteria:**
+- [ ] Đếm bằng `demTu`. Dưới 10 từ nút “Viết lời chúc” chưa bấm được và nói còn thiếu mấy từ. Tối đa 600 ký tự
+- [ ] Bốn câu mồi đúng xưng hô, bấm là thêm vào ô và đưa con trỏ về cuối
+- [ ] Dưới ô có dòng “Đừng ghi tên thật, số điện thoại hay chuyện quá riêng”. Ô nhập chữ 16px
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- bieu-mau`, có ca 9 từ, 10 từ, 601 ký tự
+- [ ] Manual check: gõ tiếng Việt có dấu bằng bàn phím điện thoại không bị nhảy chữ
+
+**Dependencies:** G1-10
+
+**Files likely touched:**
+- `src/app/features/loi-chuc/KeChuyen.tsx`, `ChonGiong.tsx`, `BieuMau.tsx`, `use-lua-chon.ts`
+- `e2e/bieu-mau.spec.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-12: Nhận 3 câu viết sẵn
+
+**Description:** Luồng trọn vẹn đầu tiên. Server bọc `layCauSan`: lấy 20 câu, ưu tiên đúng giọng, trả tối đa 9 mẫu còn mã `{t}` `{g}`. Trình duyệt bỏ thơ ghi cứng cách gọi không khớp, gọi `dien()` rồi lấy 3.
+
+**Skill**: `api-and-interface-design`, `test-driven-development`
+
+**Acceptance criteria:**
+- [ ] Bấm nút ra 3 thẻ khác nhau, đúng xưng hô và từ vùng miền, có nút Sao chép. Bấm lại ra câu khác nếu còn
+- [ ] Gọi sếp là “chị” thì không bao giờ ra bài “Chúc anh chân bước…”. Vùng Bắc không ra bài có “ba má”
+- [ ] API trả mẫu chưa thay, đặt `Cache-Control: no-store`, không nhận xưng hô. Sửa xưng hô sau khi đã lấy sẵn thì thẻ vẫn đúng
+- [ ] Đổi người nhận, giọng, thể hoặc công tắc tang thì lấy lại. Phản hồi cũ về muộn bị bỏ
+- [ ] Câu được lấy sẵn khi chọn xong người nhận, tắt mạng rồi bấm vẫn ra 3 thẻ. Thơ thiếu thì bù văn xuôi và ghi rõ
+
+**Verification:**
+- [ ] Tests pass: `npm run check:task -- cau-san`, quét mọi nhóm, vùng và thể
+- [ ] Tests pass: `npm run e2e -- loi-chuc`, có ca tắt mạng, ca sửa “anh” thành “chị” sau khi lấy sẵn, và ca trình duyệt chặn bộ nhớ tạm
+- [ ] Manual check: phản hồi của production không có câu `duyet: false`
+
+**Dependencies:** G1-11
+
+**Files likely touched:**
+- `src/lib/chon-cau-san.ts`, `src/app/api/cau-san/route.ts`, `src/app/features/loi-chuc/KetQua.tsx`
+- `src/lib/lib.test.ts`, `e2e/loi-chuc.spec.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-13: Chốt chặn câu chưa duyệt
+
+**Description:** Ngưỡng đã chốt: 3 câu đã duyệt, tính cả câu mượn. Bạn duyệt 20 câu trước chốt chặn B, việc này vẫn cần cho lúc chưa nạp và cho kho sau này. Nhóm khác tự mở khi bạn nạp thêm câu, không phải sửa code.
+
+**Skill**: `test-driven-development`
+
+**Acceptance criteria:**
+- [ ] `npm run build` in cảnh báo rõ từng nhóm và thể dưới 3 câu đã duyệt, vẫn build tiếp. `--chat` thì dừng với mã lỗi khi còn nhóm văn xuôi nào chưa đủ
+- [ ] Nhóm chưa đủ câu hiện “Sắp có” và không chọn được. Lựa chọn cũ trên máy trỏ vào nhóm đó thì về nhóm đầu tiên dùng được
+- [ ] Duyệt đủ nhóm “Dùng cho ai cũng được” thì các nhóm mượn được đều mở. Nhà có tang không bao giờ mượn
+
+**Verification:**
+- [ ] Tests pass: `npm run check:task -- kho`, có kho giả đủ và thiếu
+- [ ] Manual check: `npm run kho -- --chan` khớp bảng của `npm run kho`
+
+**Dependencies:** G1-01, G1-12
+
+**Files likely touched:**
+- `scripts/kho.mjs`, `package.json`, `src/lib/kho.ts`, `src/app/features/loi-chuc/ChonNguoi.tsx`, `src/lib/lib.test.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-14: Nhà có tang
+
+**Description:** Công tắc riêng, đổi cả lời lẫn không khí trang. Khi nhóm tang chưa đủ 3 câu thì công tắc hiện “Sắp có”.
+
+**Skill**: `frontend-ui-engineering`
+
+**Acceptance criteria:**
+- [ ] Bật lên: nền trầm, không đỏ rực, không hoa rơi. Ẩn thể thơ và giọng, đổi chữ nút thành “Viết lời hỏi thăm”
+- [ ] Chỉ ra câu nhóm tang, không mượn câu vui
+- [ ] Tắt đi thì trả lại giọng và thể đã chọn trước đó
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- nha-co-tang`, có ca bật và ca “Sắp có”
+- [ ] Manual check: độ tương phản chữ trên nền trầm đạt ở cả sáng và tối
+
+**Dependencies:** G1-13
+
+**Files likely touched:**
+- `src/app/features/loi-chuc/CongTacTang.tsx`, `BieuMau.tsx`, `src/app/globals.css`, `e2e/nha-co-tang.spec.ts`
+
+**Estimated scope:** Medium
+
+### Chốt chặn B — Bản chạy được đầu tiên
+
+- [ ] Bạn mở link trong Zalo, viết cho sếp, đồng nghiệp, bạn thân, sao chép và dán thử
+- [ ] Bạn đổi vùng, sửa xưng hô, tải lại trang, xem chế độ tối
+- [ ] Bạn đã duyệt 20 câu “Dùng cho ai cũng được” và “Nhà có tang”, đã nạp bằng `npm run kho`. `npm run kho -- --chan` báo mọi nhóm văn xuôi đủ câu
+- [ ] Bạn bật công tắc nhà có tang, đọc cả 3 lời hỏi thăm
+- [ ] Nhóm nào còn thiếu thì hiện “Sắp có”, không có màn hình trống
+- [ ] Không test nào bị `skip`, `npm run check:full` xanh, JavaScript dưới 175 KB
+- [ ] Đã review cả nhánh, không còn lỗi chặn
+
+---
+
+## Giai đoạn C — AI văn xuôi và cảnh ông đồ
+
+> **Cách làm chung:** test không bao giờ gọi Gemini thật. Script gọi thật do bạn chạy trên máy có `.env.local`.
+
+## Task G1-15: Lớp gọi Gemini
+
+**Description:** Một file duy nhất được phép dùng `@google/genai`. Nhận prompt và dạng JSON, trả chữ dần. SDK mặc định không tự thử lại; vẫn ghi rõ `attempts: 1`, vì truyền `retryOptions` mà thiếu trường này thì thành 5 lần. File mở đầu bằng `import "server-only"`.
+
+**Skill**: `source-driven-development`, `test-driven-development`
+
+**Acceptance criteria:**
+- [ ] Model chính lỗi, 429 hoặc quá hạn thì sang dự phòng. Cả hai hỏng thì báo lỗi có kiểu rõ ràng
+- [ ] Người dùng rời trang thì lượt gọi bị hủy và không gọi model dự phòng
+- [ ] Thiếu key không làm sập server. Log chỉ có mã lỗi, tên model và thời gian, không có chuyện hay key
+
+**Verification:**
+- [ ] Tests pass: `npm run check:task -- goi-ai` — 429, 500, quá giờ, hủy, thiếu key
+- [ ] Tests pass: máy chủ giả luôn trả 429 nhận đúng 1 request cho mỗi model, cả gọi thường và stream
+- [ ] Manual check (đột biến): bỏ `attempts`, chỉ để `retryOptions` → test đếm đỏ; hoàn tác
+- [ ] Manual check: import file này từ component trình duyệt → build báo lỗi; hoàn tác
+
+**Dependencies:** G1-03
+
+**Files likely touched:**
+- `src/app/server/goi-ai.ts`, `src/app/server/goi-ai.test.ts`
+- `vitest.config.mts`: alias `server-only` tới `node_modules/next/dist/compiled/server-only/empty.js`, vì Vitest không tìm thấy gói này còn Next thì tự hiểu
+
+**Estimated scope:** Medium
+
+## Task G1-41: Vòng sửa thơ
+
+**Description:** Hàm thuần nhận sẵn cách gọi AI, để G1-16 đo và G1-24 chạy thật dùng chung một code. Chọn cách **sửa gộp**: thêm `promptSuaNhieuBai` gửi các bài ít lỗi nhất trong một lượt. Lý do: cùng một lượt gọi mà sửa được tới 3 bài, trong khi `promptSuaTho` chỉ thêm được nhiều nhất 1 bài mỗi vòng.
+
+**Skill**: `test-driven-development`
+
+**Acceptance criteria:**
+- [ ] Lượt 1 viết 4 bài. Mỗi vòng sửa đúng 1 lượt gọi, tối đa 2 vòng. Cả lần bấm tối đa 3 lượt, tính cả lượt gọi model dự phòng
+- [ ] Số bài gửi sửa tối đa bằng số bài còn thiếu để đủ 3. Đủ 3 bài đạt thì dừng ngay, không gọi thêm
+- [ ] Bài sửa xong được chấm lại từ đầu bằng `kiemLoiChuc` và luật thơ, phải đủ 4 câu. AI trả thiếu hoặc đảo thứ tự bài không làm nhầm bài
+
+**Verification:**
+- [ ] Tests pass: `npm run check:task -- vong-tho` — đạt ngay, đạt ở vòng 1, vòng 2, hỏng hết, model chính lỗi giữa chừng. Mỗi ca đếm số lượt gọi
+- [ ] Manual check (đột biến): bỏ bước chấm sau khi sửa → test đỏ; hoàn tác
+
+**Dependencies:** G1-03
+
+**Files likely touched:**
+- `src/lib/vong-tho.ts`, `src/lib/prompt.ts`, `src/lib/lib.test.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-16: Đo tỷ lệ thơ đạt luật
+
+**Description:** Script gọi thật, làm sớm để biết thơ có khả thi không. Gọi thẳng `vong-tho.ts` nên đo đúng cách sửa gộp sẽ chạy thật. Có nghỉ giữa các lượt để không vượt 15 lượt mỗi phút.
+
+**Skill**: `source-driven-development`
+
+**Acceptance criteria:**
+- [ ] `npm run thu-tho` chạy 10 lần mỗi thể, in tỷ lệ đạt ngay, đạt sau vòng 1, sau vòng 2, hỏng, kèm thời gian và lỗi hay gặp nhất
+- [ ] In trước số lượt tối đa sẽ dùng, tối đa 60 (20 lần, mỗi lần 3 lượt), và in số lượt thật đã dùng. Có tùy chọn chạy ít lần hơn
+- [ ] Không chạy trong CI, không nằm trong `npm test`
+
+**Verification:**
+- [ ] Bạn chạy `npm run thu-tho`, kết quả ghi vào phần ghi chú
+- [ ] Manual check: `npm test` không gọi mạng
+
+**Dependencies:** G1-15, G1-41
+
+**Files likely touched:**
+- `scripts/thu-tho.thu.ts`, `vitest.thu.config.mts`, `package.json`
+
+**Estimated scope:** Medium
+
+**Điểm cần bạn quyết:** nếu sau sửa, dưới 80% lượt lục bát có ít nhất 1 bài đạt thì dừng để bàn cách chỉnh prompt hoặc đổi model. Mặc định: không làm tiếp G1-24 khi chưa bàn.
+
+## Task G1-17: Đọc dần và chọn bản
+
+**Description:** Các hàm thuần. Một hàm lấy từng bản từ JSON đang chảy về. Một hàm quyết định giữ hay bỏ, theo D-05.
+
+**Skill**: `test-driven-development`
+
+**Acceptance criteria:**
+- [ ] JSON bị cắt ở bất kỳ ký tự nào, kể cả giữa dấu thoát hoặc chữ có dấu, vẫn lấy đúng các bản đã trọn
+- [ ] Bản có lỗi `kiemLoiChuc`, trùng ý, hoặc là bản thứ hai có câu quen thì bị bỏ
+- [ ] Dừng ở 3 bản
+- [ ] Nhà có tang có thêm hàm kiểm riêng: loại câu chúc mừng, câu quen, lời đùa, tiếng cười, pháo hoa, lì xì, tài lộc. Cả 8 câu nhóm tang trong kho phải qua được, kể cả “Không cần vui vội đâu”
+
+**Verification:**
+- [ ] Tests pass: `npm run test:phu`, có test cắt JSON ở mọi vị trí
+- [ ] Manual check (đột biến): bỏ kiểm câu quen → test đỏ; hoàn tác
+
+**Dependencies:** G1-03
+
+**Files likely touched:**
+- `src/lib/doc-dan.ts`, `src/lib/chon-ban.ts`, `src/lib/kiem-tra.ts`, `src/lib/lib.test.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-39: Dò chuyện bạo lực hoặc tuyệt vọng
+
+> **DỪNG LẠI NHẮC TRƯỚC KHI LÀM:** đưa bản nháp lời nhắn ở mục 10 của plan cho chủ dự án duyệt, chờ trả lời rồi mới viết code.
+
+**Description:** Hàm thuần dùng chung cho `/api/loi-chuc` và `/api/doi-dap`, cùng khung hiện lời nhắn. Trúng thì không gọi AI và không đưa câu đùa nào. Dò theo cụm từ, không theo từ đơn.
+
+**Skill**: `test-driven-development`, `security-and-hardening`
+
+**Acceptance criteria:**
+- [ ] Bắt được: bị đánh, đánh đập, bạo hành, bị đe dọa, không muốn sống nữa, tự tử, tự làm đau mình. Có hoặc không có dấu đều bắt được
+- [ ] Không bắt nhầm: “đánh bài”, “đánh thức”, “cười muốn chết”, “mệt muốn chết”, “đánh đàn”
+- [ ] Khung lời nhắn dùng đúng chữ bạn đã duyệt, các số 113, 117, 111, 115 bấm gọi được. Không hoa, không màu đỏ rực, không hiệu ứng
+
+**Verification:**
+- [ ] Tests pass: `npm run check:task -- do-nang`, có danh sách câu phải bắt và câu không được bắt
+- [ ] Bạn duyệt lời nhắn và danh sách câu mẫu
+
+**Dependencies:** G1-03
+
+**Files likely touched:**
+- `src/lib/do-nang.ts`, `src/app/components/LoiNhan.tsx`, `src/lib/lib.test.ts`
+
+**Estimated scope:** Medium
+
+**Điểm cần bạn quyết:** chữ của lời nhắn. Bản nháp ở mục 10 của plan. Không có mặc định.
+
+## Task G1-18: API văn xuôi
+
+**Description:** `POST /api/loi-chuc` trả NDJSON theo bảng sự kiện trong plan. Route mỏng, luật nằm ở `src/lib`. Dạng dữ liệu để trong `su-kien.ts` cho cả hai phía.
+
+**Skill**: `api-and-interface-design`, `security-and-hardening`
+
+**Acceptance criteria:**
+- [ ] Bản đạt được gửi ngay, không chờ bản sau. Thiếu thì bù câu viết sẵn cho đủ 3, `nguon` ghi đúng `ai` hoặc `san`
+- [ ] zod chặn: chuyện dưới 10 từ hoặc trên 600 ký tự, xưng hô trên 30 ký tự, nhóm lạ, trường lạ (kể cả tên người nhận)
+- [ ] Chuyện nặng (G1-39) trả sự kiện `loi-nhan`, số lượt gọi AI là 0
+- [ ] Nhà có tang: luôn là văn xuôi dù yêu cầu ghi thể thơ, mọi bản qua hàm kiểm nhà có tang, thiếu thì chỉ bù bằng câu nhóm tang
+- [ ] Mã mời so ở server, sai trả 403. `MA_MOI` trống, toàn khoảng trắng hoặc chưa đặt thì từ chối mọi yêu cầu gọi AI, kể cả khi mã gửi lên cũng trống. Mã yêu cầu trùng không gọi AI lần hai. Quá 15 giây thì kết thúc bằng câu viết sẵn
+
+**Verification:**
+- [ ] Tests pass: `npm run check:task -- loi-chuc` — JSON hỏng, từ kiêng, sai xưng hô, 429, quá giờ, thiếu key, sai mã mời, `MA_MOI` trống, gọi trùng, chuyện nặng
+- [ ] Tests pass: nhà có tang, AI giả lập trả toàn câu vui → ra đủ 3 câu nhóm tang, không câu vui nào lọt
+- [ ] Manual check (đột biến): bỏ qua `kiemLoiChuc` trong route → test đỏ; hoàn tác
+
+**Dependencies:** G1-15, G1-17, G1-39
+
+**Files likely touched:**
+- `src/app/api/loi-chuc/route.ts`, `route.test.ts`, `src/app/server/kiem-moi.ts`, `src/lib/su-kien.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-21: Khung chờ và trang xem thử
+
+**Description:** Làm trước G1-19. Bộ quy tắc chung cho mọi hiệu ứng: khi nào hiện, khi nào dừng, đọc gì cho trình đọc màn hình. Cảnh tạm là một hình đứng yên.
+
+**Skill**: `accessibility-engineering`
+
+**Acceptance criteria:**
+- [ ] Chờ dưới 200 ms thì không hiện. Đã hiện thì giữ ít nhất 500 ms, nhưng kết quả vẫn ra ngay, cảnh thu lại ở nền
+- [ ] Dừng chuyển động khi khuất màn hình hoặc chuyển ứng dụng. Trạng thái chỉ được đọc khi đổi, không lặp
+- [ ] Trang `/xem-thu` có mọi hiệu ứng và các nút: nhà có tang, giảm chuyển động, sáng tối. Bản production trả 404 và không có file của trang này
+
+**Verification:**
+- [ ] Playwright có project `xem-thu` chạy bằng `next dev` ở cổng riêng, chỉ nhận test trong `e2e/xem-thu/`. Các project cũ vẫn chạy trên bản build production và bỏ qua thư mục này. Có cả trong CI
+- [ ] Tests pass: `npm run check:task -- cho`, dùng đồng hồ giả ở 199, 201, 499 và 501 ms
+- [ ] Manual check: sau `npm run build`, tìm “xem-thu” trong `.next` không có trang nào
+
+**Dependencies:** G1-09
+
+**Files likely touched:**
+- `src/app/features/cho/KhungCho.tsx`, `use-cho.ts`, `use-cho.test.ts`
+- `src/app/xem-thu/page.dev.tsx`, `next.config.ts`, `playwright.config.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-19: Nối giao diện với AI
+
+**Description:** Hook đọc dòng sự kiện, thay `{ten}` ngay trên máy. Mã mời lấy từ `?m=`, nhớ trên máy và **giữ nguyên trên địa chỉ**, vì Zalo không dùng chung bộ nhớ với Safari hay Chrome.
+
+**Skill**: `frontend-ui-engineering`, `security-and-hardening`
+
+**Acceptance criteria:**
+- [ ] Thẻ hiện dần theo từng bản. Bấm hai lần chỉ có một request. Rời trang hoặc chuyển tab thì hủy
+- [ ] Lần đầu dùng AI hỏi đủ 18 tuổi. Không xác nhận hoặc không có mã mời thì dùng câu viết sẵn, không báo lỗi
+- [ ] Mở link mời, chuyển tab, tải lại: địa chỉ trang chủ vẫn còn `?m=`. Mở địa chỉ đó ở trình duyệt chưa có dữ liệu thì AI vẫn dùng được
+- [ ] Nhà có tang: thẻ và chữ chờ là lời hỏi thăm, không hiệu ứng vui. Chuyện nặng: hiện lời nhắn, không có thẻ nào, giữ nguyên chuyện để sửa lại
+- [ ] Quá 10 giây hiện nút “Lấy câu viết sẵn”. Mất mạng giữa chừng thì giữ bản đã có và bù cho đủ 3
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- ai`. Test đọc toàn bộ request và khẳng định **không có tên người nhận**. Có ca nhà có tang và ca chuyện nặng
+- [ ] Manual check: với key thật, bản đầu tiên trong khoảng 4 giây, ghi số đo
+
+**Dependencies:** G1-12, G1-14, G1-18, G1-21
+
+**Files likely touched:**
+- `src/app/features/loi-chuc/use-loi-chuc.ts`, `XacNhanTuoi.tsx`, `KetQua.tsx`, `BieuMau.tsx`
+- `e2e/ai.spec.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-20: Gạch cụm, viết lại
+
+**Description:** Tách lời chúc thành cụm để chạm. Danh sách tránh gửi kèm lần viết sau và nhớ trên máy.
+
+**Skill**: `frontend-ui-engineering`, `test-driven-development`
+
+**Acceptance criteria:**
+- [ ] Chạm hoặc bấm phím để gạch và bỏ gạch. Vùng chạm đủ lớn trên điện thoại
+- [ ] Bản mới có cụm đã gạch thì bị server loại, không chỉ nhờ prompt
+- [ ] Xem và xóa được danh sách tránh. Tối đa 20 cụm, mỗi cụm 60 ký tự. Tên người nhận nằm trong cụm thì đổi lại thành `{ten}` trước khi gửi
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- viet-lai` và phần tách cụm trong `lib.test.ts`
+- [ ] Manual check: trình đọc màn hình đọc được trạng thái “đã gạch”
+
+**Dependencies:** G1-19
+
+**Files likely touched:**
+- `src/lib/tach-cum.ts`, `src/app/features/loi-chuc/TheLoiChuc.tsx`, `use-loi-chuc.ts`
+- `src/lib/lib.test.ts`, `e2e/viet-lai.spec.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-22: Cảnh ông đồ mài mực
+
+**Description:** Cảnh chính, làm kỹ nhất. Vẽ mới bằng SVG. Tải trước khi người dùng đặt con trỏ vào ô kể chuyện.
+
+**Skill**: `frontend-ui-engineering`, `performance-optimization`
+
+**Acceptance criteria:**
+- [ ] Có áo dài khăn đóng, nghiên mực, tay xoay thỏi mực, giấy đỏ, cánh mai rơi nhẹ. Có sẵn động tác thứ hai: chấm bút và viết lại
+- [ ] Cả SVG, CSS và code của cảnh tối đa 12 KB nén. Chỉ dùng `transform` và `opacity`
+- [ ] Giảm chuyển động: đứng yên, vẫn có chữ. Nhà có tang: không hoa rơi, nét mực chậm, nền trầm
+
+**Verification:**
+- [ ] `npm run do:canh` in dung lượng và báo lỗi khi vượt 12 KB
+- [ ] Tests pass: `npm run e2e -- --project=xem-thu`, kiểm giảm chuyển động và dừng khi khuất. Test chạy trên dev, vì `/xem-thu` không có ở production
+- [ ] Bạn duyệt cảnh ở `/xem-thu` trên điện thoại
+
+**Dependencies:** G1-21
+
+**Files likely touched:**
+- `src/app/features/cho/OngDo.tsx`, `ong-do.css`, `src/app/xem-thu/page.dev.tsx`, `scripts/do-js.mjs`
+- `e2e/xem-thu/chuyen-dong.spec.ts`
+
+**Estimated scope:** Medium, tách 2 commit: hình vẽ, rồi chuyển động
+
+## Task G1-23: Nét mực nở hoa, giấy đỏ
+
+**Description:** Hiệu ứng khi từng bản sắp hiện và khi chuyển tab. Nét mực nối với hình bút lông trong logo.
+
+**Skill**: `frontend-ui-engineering`
+
+**Acceptance criteria:**
+- [ ] Mỗi bản có một nét mực kéo qua rồi nở thành hoa. Chữ đọc được ngay, không chờ hết nét
+- [ ] Chuyển tab chậm thì hiện khung giấy đỏ, không có vòng xoay nào trong app
+- [ ] Nhà có tang: nét mực không nở hoa. Không gây nhảy trang
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- --project=xem-thu` cho hiệu ứng, `npm run e2e -- loi-chuc` cho thẻ kết quả trên bản production
+- [ ] Bạn duyệt ở `/xem-thu`
+
+**Dependencies:** G1-12, G1-22
+
+**Files likely touched:**
+- `src/app/features/cho/NetMuc.tsx`, `KhungGiay.tsx`, `net-muc.css`
+- `src/app/features/loi-chuc/KetQua.tsx`, `src/app/cam-nang/loading.tsx`
+
+**Estimated scope:** Medium
+
+### Chốt chặn C — AI văn xuôi
+
+- [ ] Bạn viết 10 lần bằng key thật. Ghi thời gian ra bản đầu tiên và số bản bị loại
+- [ ] Bạn duyệt cảnh ông đồ và nét mực trên điện thoại
+- [ ] Bạn khóa màn hình giữa lúc chờ rồi mở lại, tắt mạng rồi bấm viết: vẫn có kết quả
+- [ ] Bạn viết cho nhà có tang bằng key thật: không có câu vui nào
+- [ ] Bạn mở link mời trong Zalo rồi chọn “Mở bằng trình duyệt”: AI vẫn dùng được
+- [ ] Lời nhắn cho chuyện nặng đã được bạn duyệt
+- [ ] Key không có trong mã gửi xuống trình duyệt: tìm tên biến và giá trị giả trong `.next/static`
+- [ ] Kết quả `npm run thu-tho` đã xem, quyết định đi tiếp giai đoạn D
+- [ ] Không test nào bị `skip`, `npm run check:full` xanh, đã review cả nhánh
+
+---
+
+## Giai đoạn D — Thơ
+
+## Task G1-24: API thơ
+
+**Description:** Thêm lục bát và tứ tuyệt vào route có sẵn. Vòng sửa đã có ở G1-41, việc này nối vào dòng sự kiện: bài đạt gửi ngay, bài sai đang sửa thì báo đúng câu.
+
+**Skill**: `test-driven-development`, `api-and-interface-design`
+
+**Acceptance criteria:**
+- [ ] Mọi bài đều qua `kiemLoiChuc` và luật thơ, bài AI viết phải đủ 4 câu. Tối đa 2 vòng sửa, 3 lượt gọi, tổng không quá 40 giây
+- [ ] Tứ tuyệt hỏng thì trả `goiY: "luc-bat"`. Lục bát hỏng thì trả văn xuôi với `the` là `van-xuoi`
+- [ ] **Bài sai luật không bao giờ được gửi với `the` là `luc-bat` hoặc `tu-tuyet`**
+
+**Verification:**
+- [ ] Tests pass: `npm run check:task -- loi-chuc`. AI giả lập trả bài sai ở mọi vòng, rồi đạt ở vòng 1 và vòng 2. Đếm không quá 3 lượt gọi
+- [ ] Manual check (đột biến): bỏ bước chấm sau khi sửa → test đỏ; hoàn tác
+
+**Dependencies:** G1-16, G1-18
+
+**Files likely touched:**
+- `src/app/api/loi-chuc/route.ts`, `route.test.ts`, `src/lib/su-kien.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-25: Giao diện thơ
+
+**Description:** Hiện thơ theo dòng, nối trạng thái thật với cảnh ông đồ.
+
+**Skill**: `frontend-ui-engineering`, `accessibility-engineering`
+
+**Acceptance criteria:**
+- [ ] Dòng chữ đi theo sự kiện từ server: “Ông đồ đang mài mực”, “Đang soát vần”, “Đang sửa câu 3 cho đúng luật”. Không có phần trăm
+- [ ] Đang sửa thì ông đồ đổi sang chấm bút và viết lại. Bài đã đạt vẫn hiện trong lúc đó
+- [ ] Tứ tuyệt hỏng có nút “Đổi sang lục bát”. Thơ dài không vỡ dòng ở 360px
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- tho`, có đủ ba kết cục: đạt ngay, đạt sau sửa, hỏng
+- [ ] Manual check: gạch cụm và viết lại dùng được với thơ
+
+**Dependencies:** G1-19, G1-22, G1-24
+
+**Files likely touched:**
+- `src/app/features/loi-chuc/KetQua.tsx`, `use-loi-chuc.ts`, `src/app/features/cho/OngDo.tsx`
+- `e2e/tho.spec.ts`
+
+**Estimated scope:** Medium
+
+### Chốt chặn D — Thơ
+
+- [ ] Bạn đọc to 5 bài lục bát và 5 bài tứ tuyệt, ghi bài nào trúc trắc
+- [ ] Chạy lại `npm run thu-tho`, so với kết quả ở G1-16
+- [ ] Ghi thời gian ra bài đầu tiên. Quá 8 giây thì báo số thật và đề xuất
+- [ ] Không test nào bị `skip`, `npm run check:full` xanh, đã review cả nhánh
+
+---
+
+## Giai đoạn E — Thiệp
+
+## Task G1-26: Nền và chữ trên thiệp
+
+**Description:** Mở rộng route vẽ ảnh có sẵn, giữ nguyên cách mã hóa link. Chưa có nền cắt giấy thì dùng nền đỏ hiện tại và một nền trầm vẽ bằng code.
+
+**Skill**: `source-driven-development`, `performance-optimization`
+
+**Acceptance criteria:**
+- [ ] `nen.json` có mã, mô tả, vùng, hợp nhà có tang hay không. Thêm nền chỉ cần thêm file và một dòng. Mã lạ thì về nền mặc định
+- [ ] Nền chỉ nhận `.jpg`, `.jpeg`, `.png`. Next vẽ WebP ra ảnh trắng mà vẫn trả 200
+- [ ] Tiêu đề Phudu, lời văn xuôi Be Vietnam Pro. Dấu tiếng Việt đủ, emoji bị bỏ. Be Vietnam Pro là file TTF lấy từ kho Google Fonts, kèm `OFL.txt`
+- [ ] Nội dung dài nhất mà `thiep.ts` cho phép vẫn nằm trong khung. Mỗi nền tối đa 200 KB
+- [ ] `outputFileTracingIncludes` có `public/nen` và font TTF, thiệp trên Vercel vẽ được nền chứ không chỉ trên máy
+
+**Verification:**
+- [ ] Tests pass: `npm run check:task -- anh`, gồm thiệp dài nhất, link hỏng, nền lạ, đúng header cache và `?tai=1`
+- [ ] Tests pass: đọc điểm ảnh ở vài chỗ không có chữ, so với màu của nền mẫu, cho cả JPG và PNG
+- [ ] Tests pass: `nen.json` có đuôi khác hoặc trỏ tới file không tồn tại → test đỏ
+- [ ] Đo dung lượng PNG với nền thật đầu tiên. Quá 1,5 MB thì báo bạn kèm đề xuất
+- [ ] Manual check: xem ảnh thật của thiệp ngắn, dài, thơ, nền trầm
+
+**Dependencies:** G1-03
+
+**Files likely touched:**
+- `src/app/thiep/[ma]/anh/route.tsx`, `src/data/nen.json`, `src/lib/nen.ts`, `next.config.ts`
+- `src/app/thiep/[ma]/anh/route.test.ts`, `package.json` (khai báo `sharp` cho test)
+- `assets/fonts/BeVietnamPro-Regular.ttf`, `BeVietnamPro-Bold.ttf`, giấy phép (chép nguyên)
+
+**Estimated scope:** Medium
+
+## Task G1-27: Trang xem thiệp
+
+**Description:** Trang người nhận thấy khi mở link. Phải chạy khi không có mã mời.
+
+**Skill**: `frontend-ui-engineering`, `accessibility-engineering`
+
+**Acceptance criteria:**
+- [ ] Phong bao rung, chạm thì mở ra và thiệp trượt lên. Giảm chuyển động thì hiện thiệp luôn. Thiệp tang không có phong bao đỏ
+- [ ] Trang vẫn `noindex`, mở được khi không có mã mời. Nút về trang chủ không mang theo mã
+- [ ] Link hỏng hiện trang báo nhẹ nhàng, có nút về trang chủ. Lời chúc có dạng chữ cho trình đọc màn hình
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- thiep`, gồm link hỏng, link bị sửa, giảm chuyển động
+- [ ] Tests pass: `npm run e2e -- --project=xem-thu` cho phong bao
+- [ ] Manual check: mở link thiệp trên điện thoại chưa từng vào app
+
+**Dependencies:** G1-21, G1-26
+
+**Files likely touched:**
+- `src/app/thiep/[ma]/page.tsx`, `not-found.tsx`, `src/app/features/thiep/PhongBao.tsx`, `phong-bao.css`
+- `e2e/thiep.spec.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-40: Ảnh xem trước 1200×630
+
+**Description:** Ảnh ngang riêng cho thẻ Open Graph. Ảnh dọc 1080×1920 sẽ bị cắt mất chữ khi hiện trong khung chat. Tách khỏi G1-27 để mỗi việc không quá 5 file.
+
+**Skill**: `source-driven-development`
+
+**Acceptance criteria:**
+- [ ] `/thiep/[ma]/xem-truoc` trả PNG đúng 1200×630, có tiêu đề và nền của thiệp, không đưa cả lời chúc ra khung chat. Cache dài hạn như ảnh thiệp
+- [ ] Thẻ Open Graph có địa chỉ đầy đủ `https`, kèm chiều rộng, chiều cao và mô tả. Không chứa mã mời
+- [ ] Link hỏng dùng ảnh mặc định của app. Nhà có tang dùng nền trầm và không ghi “Chúc mừng”
+
+**Verification:**
+- [ ] Tests pass: `npm run check:task -- xem-truoc` — kích thước, header, link hỏng, nhà có tang
+- [ ] Bạn dán link vào công cụ kiểm link của Zalo (https://developers.zalo.me/tools/debug-sharing), rồi gửi thử trong Zalo và Messenger
+
+**Dependencies:** G1-27
+
+**Files likely touched:**
+- `src/app/thiep/[ma]/xem-truoc/route.tsx`, `route.test.ts`, `src/app/thiep/[ma]/page.tsx`, `next.config.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-28: Tạo thiệp từ lời chúc
+
+**Description:** Từ một thẻ kết quả tới link thiệp. Đến đây tên người nhận vào link, nên phải nói rõ ai có link đều đọc được.
+
+**Skill**: `frontend-ui-engineering`
+
+**Acceptance criteria:**
+- [ ] Nút “Làm thiệp” ở mỗi thẻ. Sửa được tiêu đề và chữ ký, chọn nền đúng vùng. Nhà có tang chỉ thấy nền trầm
+- [ ] Xem trước là ảnh thật. Lúc chờ vẽ có bao lì xì rung, nhà có tang thì thay bằng nét mực
+- [ ] Nội dung quá dài báo ngay tại ô, không tạo link hỏng
+- [ ] Link thiệp không bao giờ có `m=`, kể cả khi trang chủ đang mở bằng link mời
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- thiep`, đi trọn từ viết lời chúc tới mở link. Có ca mở app bằng `?m=` rồi kiểm link copy, link chia sẻ, link ảnh và thẻ Open Graph đều không có mã
+- [ ] Bạn duyệt bao lì xì và phong bao ở `/xem-thu`
+
+**Dependencies:** G1-12, G1-14, G1-27
+
+**Files likely touched:**
+- `src/app/features/thiep/TaoThiep.tsx`, `ChonNen.tsx`, `src/app/features/cho/BaoLiXi.tsx`
+- `src/app/features/loi-chuc/KetQua.tsx`, `e2e/thiep.spec.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-29: Bốn cách lưu thiệp
+
+**Description:** Theo đúng thứ tự trong `KE-HOACH.md`. Dựa vào kết quả thử Zalo ở chốt chặn A.
+
+**Skill**: `frontend-ui-engineering`, `browser-testing-with-devtools`
+
+**Acceptance criteria:**
+- [ ] Thứ tự: chia sẻ kèm file ảnh, tải qua `?tai=1`, ảnh toàn màn hình để nhấn giữ, copy link kèm “Mở bằng trình duyệt”
+- [ ] File ảnh được tải trước để iPhone không chặn bảng chia sẻ. Người dùng đóng bảng chia sẻ thì không coi là lỗi
+- [ ] Cách nào không dùng được thì ẩn hoặc mời cách kế tiếp. Lúc nào cũng còn ít nhất một cách
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- luu-thiep`, đủ bốn cách trên Chromium và WebKit, có ca máy không hỗ trợ chia sẻ
+- [ ] Manual check: Zalo, Messenger, Safari, Chrome Android ở chốt chặn E
+
+**Dependencies:** G1-28
+
+**Files likely touched:**
+- `src/app/features/thiep/LuuThiep.tsx`, `use-luu-thiep.ts`, `XemToanManHinh.tsx`
+- `e2e/luu-thiep.spec.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-30: AI chọn nền và sticker
+
+**Description:** AI trả mã nền và tối đa 2 mã sticker trong cùng lượt viết lời chúc, không tốn thêm lượt. Sticker là SVG vẽ mới.
+
+**Skill**: `api-and-interface-design`, `test-driven-development`
+
+**Acceptance criteria:**
+- [ ] Mã không có trong danh sách, sai vùng hoặc không hợp nhà có tang thì bị bỏ. Người dùng đổi lại được
+- [ ] Link thiệp tạo trước việc này vẫn mở đúng. `giaiMa` chặn mã sticker lạ
+- [ ] Nền tới chậm hoặc không có thì không làm chậm lời chúc
+
+**Verification:**
+- [ ] Tests pass: `npm run check:task -- thiep`, có link cũ lưu sẵn làm mẫu
+- [ ] Manual check: kể chuyện bánh tét → sticker hợp chuyện, không che chữ
+
+**Dependencies:** G1-18, G1-28
+
+**Files likely touched:**
+- `src/lib/prompt.ts`, `src/lib/thiep.ts`, `src/lib/sticker.tsx`, `src/app/api/loi-chuc/route.ts`, `src/lib/lib.test.ts`
+- Nối thêm một dòng ở route vẽ ảnh và `TaoThiep.tsx`
+
+**Estimated scope:** Medium, tách 2 commit: dữ liệu và luật, rồi hình vẽ
+
+**Đã chốt:** 8 sticker ở D-22.
+
+## Task G1-31: Viết sẵn cho giao thừa
+
+**Description:** Cách giảm tải chính cho đêm giao thừa. Thiệp để dành chỉ nằm trên máy, nên phải nói rõ là đổi máy sẽ không thấy. Safari còn có thể xóa bộ nhớ sau 7 ngày có dùng Safari mà không chạm vào trang.
+
+**Skill**: `frontend-ui-engineering`
+
+**Acceptance criteria:**
+- [ ] Nút “Viết sẵn cho giao thừa” lưu thiệp. Danh sách có tên người nhận, gửi, đánh dấu đã gửi, xóa
+- [ ] Lưu xong hiện ngay lời mời copy link hoặc gửi cho chính mình. Mỗi thiệp hiện ngày lưu
+- [ ] Trên iPhone nói rõ: “Đừng chỉ dựa vào danh sách này, iPhone có thể tự xóa. Nhớ copy link hoặc gửi cho chính mình.”
+- [ ] Mở lại và gửi được mà không gọi AI
+- [ ] Máy chặn hoặc đầy bộ nhớ thì báo và mời copy link
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- giao-thua`, có ca bộ nhớ bị chặn, ca WebKit hiện lời nhắc cho iPhone, và ca bộ nhớ đã bị xóa sạch nhưng link đã copy vẫn mở được
+
+**Dependencies:** G1-28, G1-29
+
+**Files likely touched:**
+- `src/app/features/thiep/ThiepDeDanh.tsx`, `use-de-danh.ts`, `LuuThiep.tsx`
+- `e2e/giao-thua.spec.ts`
+
+**Estimated scope:** Medium
+
+### Chốt chặn E — Thiệp
+
+- [ ] Bạn thử đủ 4 cách lưu trong Zalo, Messenger, Safari, Chrome Android, ghi bảng kết quả
+- [ ] Bạn gửi link cho một người không có mã mời, người đó xem và lưu được thiệp
+- [ ] Link dài nhất gửi qua Zalo và Messenger không bị cắt
+- [ ] Công cụ kiểm link của Zalo thấy ảnh ngang 1200×630, khung chat hiện đúng ảnh
+- [ ] Trong `public/nen/` có ít nhất 6 nền, gồm 2 nền trầm. Chưa đủ thì ghi số hiện có
+- [ ] Không test nào bị `skip`, `npm run check:full` xanh, đã review cả nhánh
+
+---
+
+## Giai đoạn F — Cẩm nang
+
+## Task G1-32: Câu hỏi có sẵn, ba mức
+
+**Description:** Dùng `camNangDung`, `GIONG_THEO_MUC`, `dien`. Trang render ở server, chỉ gửi câu đã duyệt xuống máy.
+
+**Skill**: `frontend-ui-engineering`
+
+**Acceptance criteria:**
+- [ ] Bấm câu hỏi ra câu đáp ngay, không gọi mạng. Có nút sao chép
+- [ ] Mức 0 có ba giọng, mức 1 bỏ “Xéo xắt”, mức 2 chỉ có “Đáp nhẹ” và “Giữ ranh giới”
+- [ ] Chọn được người hỏi trong họ hàng, mặc định “bác”. Từ vùng miền đổi theo, ví dụ mập và béo
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- cam-nang`, đủ ba mức và ba vùng
+- [ ] Manual check: HTML của production chỉ có câu `duyet: true`
+
+**Dependencies:** G1-10
+
+**Files likely touched:**
+- `src/app/cam-nang/page.tsx`, `src/app/features/cam-nang/DanhSachHoi.tsx`, `CauDap.tsx`, `ChonNguoiHoi.tsx`
+- `e2e/cam-nang.spec.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-33: API đối đáp
+
+**Description:** `POST /api/doi-dap`. `doMuc` chấm trước, AI chấm trong cùng lượt gọi, `mucCuoi` lấy mức cao hơn. Phần nhạy cảm nhất của app, viết test trước.
+
+**Skill**: `api-and-interface-design`, `security-and-hardening`, `test-driven-development`
+
+**Acceptance criteria:**
+- [ ] AI chấm mức thấp hơn code thì vẫn theo code. Mức cuối là 2 thì câu đùa AI viết bị bỏ. Công tắc “không muốn đùa” luôn cho mức 2
+- [ ] Câu đáp bịa tin (sắp cưới, có bầu) hoặc nhắc lại chuyện riêng vừa kể thì bị loại
+- [ ] Dùng chung hàm dò ở G1-39. Trúng thì trả `loi-nhan`, số lượt gọi AI là 0
+- [ ] Mã mời dùng chung `kiem-moi.ts`, `MA_MOI` trống thì từ chối gọi AI
+
+**Verification:**
+- [ ] Tests pass: `npm run check:task -- doi-dap` — con cái, ly hôn, bệnh, người đã mất, bạo lực, AI chấm sai mức, 429, sai mã mời
+- [ ] Manual check (đột biến): lấy mức của AI thay cho mức cao hơn → test đỏ; hoàn tác
+
+**Dependencies:** G1-18, G1-39
+
+**Files likely touched:**
+- `src/app/api/doi-dap/route.ts`, `route.test.ts`, `src/lib/kiem-doi-dap.ts`, `src/lib/prompt.ts`, `src/lib/lib.test.ts`
+
+**Estimated scope:** Medium
+
+## Task G1-34: Tự gõ câu hỏi
+
+**Description:** Ô nhập ở đầu tab Cẩm nang, dùng chung khung chờ và cách kiểm mã mời, tuổi với Lời chúc.
+
+**Skill**: `frontend-ui-engineering`, `accessibility-engineering`
+
+**Acceptance criteria:**
+- [ ] Có công tắc “Chuyện này mình không muốn đùa”. Bấm hai lần chỉ một request
+- [ ] AI lỗi, hết lượt hoặc không có mã mời thì gợi ý tối đa 3 câu có sẵn gần nhất, không bao giờ ở mức nhẹ hơn mức của câu vừa gõ
+- [ ] Không tìm được câu gần thì nói rõ và mời xem danh sách
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e -- cam-nang` và phần câu gần nhất trong `lib.test.ts`
+
+**Dependencies:** G1-21, G1-32, G1-33
+
+**Files likely touched:**
+- `src/app/features/cam-nang/TuGo.tsx`, `use-doi-dap.ts`, `src/lib/cau-gan-nhat.ts`
+- `src/lib/lib.test.ts`, `e2e/cam-nang.spec.ts`
+
+**Estimated scope:** Medium
+
+### Chốt chặn F — Cẩm nang
+
+- [ ] Bạn gõ mỗi mức 3 câu, nhất là chuyện con cái, ly hôn, bệnh, người đã mất. Không có câu nào vô duyên hoặc làm đau
+- [ ] Bạn gõ thử một câu về bạo lực: chỉ hiện lời nhắn đã duyệt
+- [ ] Không test nào bị `skip`, `npm run check:full` xanh, đã review cả nhánh
+
+---
+
+## Giai đoạn G — Rà soát và ra mắt
+
+> Lỗi nào cần sửa quá 5 file thì tách thành việc riêng và báo bạn.
+
+## Task G1-35: Tiếp cận và cỡ màn hình
+
+**Description:** Rà toàn app như người dùng thật, kể cả khi chỉ dùng bàn phím hoặc trình đọc màn hình.
+
+**Skill**: `accessibility-engineering`
+
+**Acceptance criteria:**
+- [ ] 360, 390, 768 và 1280px, sáng và tối: không cuộn ngang, nút ít nhất 44px, chữ phóng 200% vẫn dùng được
+- [ ] Làm trọn Lời chúc, Thiệp, Cẩm nang chỉ bằng bàn phím. Hộp thoại giữ và trả lại vị trí con trỏ
+- [ ] Axe không còn lỗi ở mọi trang và trạng thái, kể cả đang chờ và nhà có tang
+
+**Verification:**
+- [ ] Tests pass: `npm run e2e`
+- [ ] Bạn thử VoiceOver hoặc TalkBack: nghe được trạng thái chờ, không bị đọc lặp
+
+**Dependencies:** G1-14, G1-20, G1-23, G1-25, G1-29, G1-30, G1-31, G1-34, G1-40
+
+**Files likely touched:**
+- `e2e/tiep-can.spec.ts`, các file có lỗi
+
+**Estimated scope:** Medium
+
+## Task G1-36: Tốc độ trên máy thật
+
+**Description:** Đo bản hoàn chỉnh trên Vercel, đối chiếu từng ngưỡng ở mục 3 của yêu cầu.
+
+**Skill**: `performance-optimization`, `browser-testing-with-devtools`
+
+**Acceptance criteria:**
+- [ ] Mọi ngưỡng đạt ở trang chủ, Cẩm nang và trang xem thiệp. Ngưỡng nào không đạt thì có số đo và đề xuất
+- [ ] INP trên điện thoại tầm trung tối đa 200 ms khi gõ chuyện, đổi vùng, gạch cụm
+- [ ] Có bảng: thời gian ra bản đầu tiên của văn xuôi và thơ, 10 lần mỗi loại, trung vị và lần chậm nhất
+
+**Verification:**
+- [ ] `npm run do:js` và `npm run do:lighthouse` xanh
+- [ ] Bạn cắm Android vào máy tính để đo INP bằng Chrome DevTools
+
+**Dependencies:** G1-35
+
+**Files likely touched:**
+- `docs/do-toc-do.md`, các file cần sửa
+
+**Estimated scope:** Medium
+
+## Task G1-37: Bảo mật và luật dự án
+
+**Description:** Chứng minh từng dòng trong “Luật không được phá” bằng test hoặc lệnh, không đọc bằng mắt. Giả lập đêm giao thừa.
+
+**Skill**: `security-and-hardening`, `code-review-and-quality`
+
+**Acceptance criteria:**
+- [ ] Ba điều có test: thơ sai luật không ra với tên thể thơ, tên người nhận không có trong request (kể cả khi viết lại), key không có trong mã gửi xuống trình duyệt
+- [ ] Giả lập 50 yêu cầu cùng lúc khi mọi lượt gọi đều 429: ai cũng nhận đủ kết quả, không request nào treo
+- [ ] `MA_MOI` trống thì không ai gọi được AI, và link thiệp không bao giờ chứa mã mời
+- [ ] Chuyện chứa lệnh cho AI, thẻ HTML hoặc mã link thiệp bị sửa không gây hại. Log không có chuyện người dùng
+
+**Verification:**
+- [ ] Tests pass: `npm run check:full`
+- [ ] Manual check: quét key trên toàn bộ lịch sử git, không có kết quả
+- [ ] Bảng đối chiếu từng luật và bằng chứng, ghi vào ghi chú
+
+**Dependencies:** G1-30, G1-34
+
+**Files likely touched:**
+- `e2e/rieng-tu.spec.ts`, `src/app/api/loi-chuc/tai-nang.test.ts`, các file cần sửa
+
+**Estimated scope:** Medium
+
+## Task G1-38: Ra mắt
+
+**Description:** Bật chốt chặn chặt cho câu viết sẵn, hoàn tất tài liệu, chuẩn bị cách quay lại bản trước.
+
+**Skill**: `shipping-and-launch`, `documentation-and-adrs`
+
+**Acceptance criteria:**
+- [ ] `npm run kho -- --chan --chat` qua: mọi nhóm văn xuôi có ít nhất 3 câu dùng được, kể cả nhà có tang. Nhóm nào bạn chủ ý để “Sắp có” thì ghi vào `docs/decisions.md`
+- [ ] `README.md` có cách chạy, tên các biến môi trường trên Vercel, cách đổi mã mời, cách nạp câu và thêm nền
+- [ ] Kiểm lại bốn số 113, 117, 111, 115 với nguồn chính thức, ghi nguồn và ngày kiểm vào `docs/decisions.md`
+- [ ] Đã thử quay về bản deploy trước trên Vercel. `docs/decisions.md` khớp code, không còn code gỡ lỗi
+
+**Verification:**
+- [ ] `npm run check:full` xanh, `git grep -nE "console\.log|TODO"` trong `src` không có mục nào thiếu lý do
+- [ ] Manual check: mở link có mã mời trên máy chưa từng vào → viết được bằng AI
+
+**Dependencies:** G1-08, G1-13, G1-36, G1-37
+
+**Files likely touched:**
+- `README.md`, `docs/decisions.md`, `package.json`
+
+**Estimated scope:** Medium
+
+### Chốt chặn cuối — Giai đoạn 1
+
+- [ ] 5 người nhà dùng thử link thật trên máy của họ, góp ý nặng đã sửa
+- [ ] Mọi mục trong `KE-HOACH.md` có ít nhất một test hoặc một lần thử tay, đối chiếu từng mục
+- [ ] Giao diện đã so với bản kế hoạch gốc
+- [ ] Không có key trong mã, log hay lịch sử git
+- [ ] `npm run check:full` và CI xanh, đã review toàn bộ
+- [ ] Bạn đồng ý gửi link, chậm nhất 30/1/2027
+
+---
+
+## Việc của bạn, ngoài phần code
+
+- [ ] Duyệt plan này
+- [ ] Cập nhật plugin agent-skills, gõ `/agent-skills:constraints` — trước G1-03
+- [ ] Tạo `.env.local` từ `env.example` và tự điền key — trước chốt chặn A. Không dán key vào Claude Code
+- [ ] Không gắn thẻ thanh toán vào dự án Google Cloud
+- [ ] Nối repo với Vercel, đặt mã mời mới, khóa nhánh `main` — giai đoạn A
+- [ ] Duyệt 20 câu bắt buộc: “Dùng cho ai cũng được” (12) và “Nhà có tang” (8) — trước chốt chặn B, 5/1
+- [x] (2026-12-29: chấp nhận, D-23) Quyết về điều khoản Gemini
+- [ ] Duyệt lời nhắn cho chuyện bạo lực hoặc tuyệt vọng — Claude sẽ nhắc khi bắt đầu G1-39
+- [ ] Duyệt phần còn lại: Crush, Ông bà, Ba má, Họ hàng, thơ, cẩm nang — càng nhiều càng tốt trước 27/1
+- [ ] Vẽ nền cắt giấy, ưu tiên 6 tấm đầu có 2 nền trầm — trước 20/1
+- [ ] Nhắn mọi người viết sẵn thiệp trước đêm giao thừa — khi gửi link
