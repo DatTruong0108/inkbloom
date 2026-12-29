@@ -27,7 +27,7 @@ const laTest = (f) => /\.(test|spec)\.(c|m)?(j|t)sx?$/.test(f);
 const TAT_KIEM = /@ts-ignore|@ts-nocheck|@ts-expect-error|eslint-disable|prettier-ignore|stylelint-disable|(istanbul|v8|c8) ignore|nosemgrep|gitleaks:allow/;
 const DO_DANG = /[Nn]ot implemented|[Cc]hưa làm xong|\bTODO\b(?!\()|\bFIXME\b/;
 const CATCH_RONG = /catch\s*(\([^)]*\))?\s*\{\s*\}|\.catch\(\s*\(\w*\)\s*=>\s*(\{\s*\}|undefined|null)\s*\)/;
-const BO_TEST = /\.(skip|only|todo|fixme)\b|(^|\s)x(it|test|describe)\(/;
+const BO_TEST = /\.(skip|skipIf|runIf|only|todo|fixme)\b|\b(test|it)\.fails?\b|(^|\s)x(it|test|describe)\(/;
 const KEY =
   /AIza[\w-]{30,}|\bAQ\.[\w-]{20,}|\bgh[pousr]_\w{20,}|\bgithub_pat_\w{20,}|\bsk-[\w-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY|\b(GEMINI_API_KEY|MA_MOI)=[^\s`"'<$]|(api_?key|secret|token|password)["']?\s*[:=]\s*["'][^"'\s]{16,}["']/i;
 
@@ -54,6 +54,33 @@ const so = (chu) => {
           : "";
     return { n: Number(m[0].replace(",", ".")), huong };
   });
+};
+// Số nằm trong cấu hình của từng cổng phải bằng số trong bảng, nếu không thì bảng chỉ để trưng.
+const soTrongCauHinh = () => {
+  const lay = (f, m) => Number(m.exec(readFileSync(f, "utf8"))?.[1]);
+  const { collect, assert } = JSON.parse(readFileSync("lighthouserc.json", "utf8")).ci;
+  if (!(collect.numberOfRuns >= 3)) bao("nới cổng", "lighthouserc.json: phải đo ít nhất 3 lần");
+  // Mặc định của Lighthouse là mobile. Có settings là có thể đổi sang desktop hoặc bỏ giả lập mạng chậm.
+  if (collect.settings) bao("nới cổng", "lighthouserc.json: không đặt collect.settings, phải đo bằng cấu hình mobile mặc định");
+  const vitest = readFileSync("vitest.config.mts", "utf8");
+  for (const dong of ['include: ["src/lib/**/*.{ts,tsx}"]', 'exclude: ["src/lib/**/*.test.{ts,tsx}"]'])
+    if (!vitest.includes(dong)) bao("nới cổng", `vitest.config.mts: độ phủ phải có ${dong}`);
+  const lh = (ten, khoa, chia = 1) => {
+    const [muc, luat] = assert.assertions[ten] ?? [];
+    if (muc !== "error" || luat?.aggregationMethod !== "median") bao("nới cổng", `lighthouserc.json: ${ten} phải là error và lấy median`);
+    return ["lighthouserc.json", (luat?.[khoa] ?? NaN) / chia];
+  };
+  const phu = (ten) => ["vitest.config.mts", lay("vitest.config.mts", new RegExp(`\\b${ten}: ([\\d.]+)\\s*[,}]`))];
+  return [
+    ["JavaScript lần đầu", "scripts/do-js.mjs", lay("scripts/do-js.mjs", /TOI_DA_KB = ([\d.]+);/)],
+    ["Lighthouse Performance", ...lh("categories:performance", "minScore", 0.01)],
+    ["Lighthouse Accessibility", ...lh("categories:accessibility", "minScore", 0.01)],
+    ["Lighthouse Best Practices", ...lh("categories:best-practices", "minScore", 0.01)],
+    ["LCP", ...lh("largest-contentful-paint", "maxNumericValue", 1000)],
+    ["CLS", ...lh("cumulative-layout-shift", "maxNumericValue")],
+    ["TBT", ...lh("total-blocking-time", "maxNumericValue")],
+    ...["lines", "branches", "functions", "statements"].map((t) => ["Độ phủ `src/lib`", ...phu(t)]),
+  ];
 };
 const biNoi = (cu, moi) =>
   ["min", "max", ""].some((h) => {
@@ -121,9 +148,17 @@ try {
     }
   }
 
+  // Cấu hình của các cổng lệch với bảng.
+  if (!existsSync(TEP_LUAT)) hong(`thiếu ${TEP_LUAT}`);
+  const bang = luatCua(readFileSync(TEP_LUAT, "utf8"));
+  for (const [ten, file, n] of soTrongCauHinh()) {
+    const can = so(bang.get(ten)?.split("|")[2] ?? "")[0]?.n;
+    if (!(Math.abs(n - can) < 1e-9)) bao("lệch ngưỡng", `${file}: ${ten} là ${n}, ${TEP_LUAT} ghi ${can ?? "không có"}`);
+  }
+
   // CONSTRAINTS.md bị nới so với main.
   if (git("ls-tree", "--name-only", moc, "--", TEP_LUAT).trim()) {
-    const moi = luatCua(existsSync(TEP_LUAT) ? readFileSync(TEP_LUAT, "utf8") : "");
+    const moi = bang;
     for (const [khoa, chu] of luatCua(git("show", `${moc}:${TEP_LUAT}`))) {
       if (/^N\d+$/.test(khoa)) continue; // bỏ ngoại lệ là siết lại
       if (!moi.has(khoa)) bao("xóa hoặc đổi tên luật", `${TEP_LUAT}: ${khoa}`);

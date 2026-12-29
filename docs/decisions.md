@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-28. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-29. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -45,3 +45,9 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 | Mã | Quyết định | Lý do | Đã loại |
 | --- | --- | --- | --- |
 | D-27 | **Trên Windows, WebKit chạy trong WSL** qua máy chủ trình duyệt của Playwright, vẫn dùng một lệnh `npm run e2e`. Không mở được WebKit thì lệnh báo hỏng, không bỏ qua | Smart App Control chặn DLL chưa ký. Kiểm được Safari ở máy thì đỡ phải push để chờ CI | Tắt Smart App Control: giảm bảo vệ của máy. Chỉ kiểm WebKit trong CI: lỗi lộ muộn |
+
+## 2026-12-29: soát code cuối giai đoạn A
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-28 | **Ngoại lệ trong `CONSTRAINTS.md` chỉ qua được khi chủ dự án tạm tắt ruleset `Khóa main` để merge** | Không phiên làm việc nào tự cấp ngoại lệ cho mình được. Dự kiến hiếm khi cần | Cho script tự đọc bảng để miễn trừ: ai sửa được bảng là tự miễn trừ được |

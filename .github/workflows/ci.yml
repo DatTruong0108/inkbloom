@@ -70,8 +70,9 @@ jobs:
           node-version-file: .nvmrc
       - name: Phần sàn của CONSTRAINTS.md
         env:
-          # Khi vào main thì so với main ngay trước đó, còn pull request thì so với main hiện tại.
-          MOC: ${{ github.event.before || 'origin/main' }}
+          # Pull request luôn so với main. Không dùng "before" ở đó: push lần hai thì nó là lần push trước, vi phạm cũ sẽ lọt.
+          # Khi vào main thì so với main ngay trước đó.
+          MOC: ${{ github.event_name == 'push' && github.event.before || 'origin/main' }}
         run: node scripts/kiem-san.mjs --so-voi "$MOC"
       - name: Quét key trong lịch sử git
         if: ${{ !cancelled() }}

@@ -30,6 +30,8 @@ materials/inkbloom.zip
 # misc
 .DS_Store
 *.pem
+*.key
+/secrets/
 
 # debug
 npm-debug.log*

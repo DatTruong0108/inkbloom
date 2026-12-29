@@ -13,6 +13,7 @@ Kiểm bằng `node scripts/kiem-san.mjs`, đã nằm trong `npm run check:fast`
 - Không để code dở: hàm chưa làm, `catch` rỗng, `TODO` không ghi lý do. Có lý do thì viết `TODO(lý do):`
 - Không để lộ key hay mã mời: trong code, tài liệu, test, hoặc file `.env*`
 - Không nới file này để cho qua
+- Số trong cấu hình các cổng phải khớp bảng dưới: `scripts/do-js.mjs`, `lighthouserc.json`, `vitest.config.mts`
 
 ## Đang chặn
 
@@ -39,7 +40,7 @@ Kiểm bằng `node scripts/kiem-san.mjs`, đã nằm trong `npm run check:fast`
 
 `check:fast` chạy sau mỗi lần sửa. `check:task` chạy khi xong một việc. `check:full` chạy cuối giai đoạn và trong CI. Kiểm hỏng thì dừng, không chỉ cảnh báo.
 
-Lighthouse đo 3 lần, cấu hình mobile, chấm theo **trung vị**. Mặc định của LHCI là lấy lần đẹp nhất, nên `lighthouserc.json` phải ghi rõ `median` ở từng dòng. Đổi số ở đó hoặc trong `scripts/do-js.mjs` thì phải khớp bảng này.
+Lighthouse đo 3 lần, cấu hình mobile, chấm theo **trung vị**. Mặc định của LHCI là lấy lần đẹp nhất, nên `lighthouserc.json` phải ghi rõ `median` ở từng dòng. Phần sàn kiểm các số đó khớp với bảng này.
 
 ## Đã chốt ngưỡng, chờ cổng
 
@@ -60,7 +61,13 @@ Các dòng này **chưa được kiểm tự động**. Làm xong việc ghi ở
 
 ## Ngoại lệ
 
-Chỉ chủ dự án được thêm. Mã bắt đầu bằng `N`, phải có người duyệt và ngày hết hạn. Thêm dòng mới thì phần sàn báo đỏ cho tới khi dòng đó có trên `main`.
+Chỉ chủ dự án được thêm. Mã bắt đầu bằng `N`, phải có người duyệt và ngày hết hạn.
+
+Ngoại lệ luôn làm CI đỏ, đó là chủ ý: không phiên làm việc nào tự cấp ngoại lệ được. Cách cho qua:
+
+1. Trong cùng một pull request, để cả chỗ vi phạm lẫn dòng ngoại lệ ở bảng dưới.
+2. Chủ dự án đọc, rồi vào **Settings → Rules → Rulesets → Khóa main**, đổi **Enforcement status** thành **Disabled**, merge, và đổi lại **Active** ngay.
+3. Lượt CI trên `main` ngay sau khi merge vẫn đỏ một lần. Từ pull request kế tiếp, phần sàn chỉ xét thay đổi mới nên hết đỏ. Riêng số trong cấu hình thì luôn phải khớp bảng.
 
 | Mã | Luật | File | Lý do | Người duyệt | Hết hạn |
 | --- | --- | --- | --- | --- | --- |

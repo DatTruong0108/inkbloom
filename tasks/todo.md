@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. Xong phần code của giai đoạn A (G1-01 đến G1-08). Chờ merge để kiểm trên link thật, và chờ chốt chặn A.
+**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Chờ merge để kiểm trên link thật, và chờ chốt chặn A.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -308,10 +308,12 @@
 ### Chốt chặn A — Nền tảng
 
 - [ ] CI xanh trên `main`, nhánh `main` đã khóa
-- [ ] Bạn thử thiệp mẫu trong Zalo trên iPhone: nhấn giữ lưu ảnh, mở link `?tai=1` → ghi cách nào được
-- [ ] Bạn thử tương tự trên Android
-- [ ] Bạn chạy `npm run kiem-tra-key`: cả hai model chạy được. Ghi hạn mức mỗi ngày và mỗi phút xem trong AI Studio
-- [ ] Không test nào bị `skip`, `npm run check:full` xanh
+- [x] Bạn thử thiệp mẫu trong Zalo trên iPhone: nhấn giữ lưu ảnh, mở link `?tai=1` → ghi cách nào được
+  - iPhone 17 Pro Max, iOS 27.2.1 (2026-12-29): trong Zalo nhấn giữ **không được**, tải thẳng **không được**. Mở bằng Safari rồi lưu **được**.
+- [ ] Bạn thử tương tự trên Android (chưa có máy, thử sau, không chặn giai đoạn B)
+- [x] Bạn chạy `npm run kiem-tra-key`: cả hai model chạy được. Ghi hạn mức mỗi ngày và mỗi phút xem trong AI Studio
+  - Xem ngày 2026-12-29, gói miễn phí: Gemini 3.5 Flash Lite và 3.1 Flash Lite, **mỗi model** 15 lượt/phút, 250.000 token/phút, 500 lượt/ngày. Các model Flash khác chỉ 20 lượt/ngày, không dùng làm dự phòng được.
+- [x] Không test nào bị `skip`, `npm run check:full` xanh
 - [ ] Đã review cả nhánh, không còn lỗi chặn
 
 ---
@@ -915,7 +917,7 @@
 
 ## Task G1-29: Bốn cách lưu thiệp
 
-**Description:** Theo đúng thứ tự trong `KE-HOACH.md`. Dựa vào kết quả thử Zalo ở chốt chặn A.
+**Description:** Theo đúng thứ tự trong `KE-HOACH.md`, nhưng bỏ qua cách không chạy trên máy đang dùng. Kết quả ở chốt chặn A: trong Zalo trên iPhone, tải thẳng và nhấn giữ đều không được, chỉ mở Safari mới lưu được.
 
 **Skill**: `frontend-ui-engineering`, `browser-testing-with-devtools`
 
@@ -923,6 +925,7 @@
 - [ ] Thứ tự: chia sẻ kèm file ảnh, tải qua `?tai=1`, ảnh toàn màn hình để nhấn giữ, copy link kèm “Mở bằng trình duyệt”
 - [ ] File ảnh được tải trước để iPhone không chặn bảng chia sẻ. Người dùng đóng bảng chia sẻ thì không coi là lỗi
 - [ ] Cách nào không dùng được thì ẩn hoặc mời cách kế tiếp. Lúc nào cũng còn ít nhất một cách
+- [ ] Trong Zalo trên iPhone: không đưa ra tải thẳng và nhấn giữ. Bảng chia sẻ không chạy thì mời ngay “Mở bằng Safari”, có hình chỉ chỗ bấm và nút copy link
 
 **Verification:**
 - [ ] Tests pass: `npm run e2e -- luu-thiep`, đủ bốn cách trên Chromium và WebKit, có ca máy không hỗ trợ chia sẻ
