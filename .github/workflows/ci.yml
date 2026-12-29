@@ -1,0 +1,131 @@
+# Kiểm mọi pull request và mọi lần vào main. Không deploy, không dùng key nào.
+# Khóa nhánh main chỉ cần bắt buộc một mục: "CI passed". Thêm job mới thì thêm tên vào "needs" của job đó.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+defaults:
+  run:
+    shell: bash # bật pipefail, để "lệnh | tee" không che mất lỗi
+
+jobs:
+  kiem:
+    name: ${{ matrix.ten }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ten: Typecheck, lenh: npm run typecheck }
+          - { ten: Lint, lenh: npm run lint -- --max-warnings=0 }
+          - { ten: Format, lenh: npx prettier --check . }
+          - { ten: Test và độ phủ, lenh: npm run test:phu }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: ${{ matrix.lenh }}
+      - name: Lưu báo cáo độ phủ khi hỏng
+        if: failure() && matrix.ten == 'Test và độ phủ'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: do-phu
+          path: coverage
+          if-no-files-found: ignore
+          retention-days: 7
+
+  an-toan:
+    name: Phần sàn, key và gói
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GITLEAKS_BAN: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # phần sàn và gitleaks cần đủ lịch sử
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Phần sàn của CONSTRAINTS.md
+        env:
+          # Khi vào main thì so với main ngay trước đó, còn pull request thì so với main hiện tại.
+          MOC: ${{ github.event.before || 'origin/main' }}
+        run: node scripts/kiem-san.mjs --so-voi "$MOC"
+      - name: Quét key trong lịch sử git
+        if: ${{ !cancelled() }}
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_BAN}/gitleaks_${GITLEAKS_BAN}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          mkdir -p bao-cao
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --report-path bao-cao/gitleaks.json .
+      - name: Lỗ hổng trong gói cài đặt
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p bao-cao
+          npm audit --audit-level=high | tee bao-cao/npm-audit.txt
+      - name: Lưu báo cáo khi hỏng
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: an-toan
+          path: bao-cao
+          if-no-files-found: ignore
+          retention-days: 7
+
+  build:
+    name: Build
+    needs: kiem
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'next.config.ts') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+
+  ci-dat:
+    name: CI passed
+    if: always()
+    needs: [kiem, an-toan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Mọi job phải đạt, job bị bỏ qua cũng tính là hỏng
+        env:
+          KET_QUA: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Kết quả: $KET_QUA"
+          for k in $KET_QUA; do [ "$k" = success ] || exit 1; done

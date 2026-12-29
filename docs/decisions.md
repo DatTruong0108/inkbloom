@@ -1,0 +1,41 @@
+# Quyết định của dự án
+
+Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
+
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-27. Mã `G1-xx` là việc trong `tasks/todo.md`.
+
+## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-01 | **Trả kết quả bằng NDJSON qua `POST /api/loi-chuc`** | Hiện được từng bản, hủy được khi rời trang, không cần thư viện | Chờ đủ 3 bản: chậm. Server Action: khó hủy. SSE: `EventSource` không gửi POST |
+| D-02 | **Vùng `sin1`, đặt trong `vercel.json`** | Gần Việt Nam, Gemini hỗ trợ, Hobby chỉ cho một vùng | `hkg1`: Gemini không hỗ trợ. `iad1` mặc định: xa |
+| D-03 | **Câu viết sẵn lấy trước khi cần**, qua `GET /api/cau-san`, trả mẫu còn mã `{t}` `{g}`, `no-store` | AI hỏng hay mất mạng vẫn có câu ngay. Sửa xưng hô sau khi lấy vẫn đúng | Đóng cả kho vào JavaScript: nặng và lộ câu chưa duyệt. Thay xưng hô ở server: sai khi người dùng sửa sau |
+| D-04 | **Giữ `layCauSan` nguyên vẹn, lọc thêm ở lớp gọi.** Server ưu tiên đúng giọng và trả tối đa 9 mẫu. Trình duyệt bỏ thơ ghi cứng cách gọi không khớp rồi lấy 3 | Không viết lại phần đã qua test. Lọc ở trình duyệt vì xưng hô có thể đổi sau khi lấy | Sửa thơ trong kho: chỉ chủ dự án có quyền sửa |
+| D-05 | **Bản đạt đầu tiên hiện ngay.** Bản sau bị bỏ nếu trùng quá nửa số cụm hai tiếng với bản đã hiện, hoặc là bản thứ hai có câu quen | Đạt mục tiêu 4 giây mà vẫn đa dạng | Chờ đủ 5 bản để so |
+| D-06 | **Thời hạn văn xuôi:** 6 giây chưa có bản đạt thì gọi dự phòng, 15 giây thì đưa câu viết sẵn. **Thơ:** tổng 40 giây. SDK đặt `attempts: 1` | Người dùng không phải chờ vô hạn. SDK mặc định đã không thử lại, ghi rõ để cấu hình sau này không vô tình bật thành 5 lần | Bỏ trống và tin vào mặc định |
+| D-07 | **Chống bấm hai lần ở trình duyệt**, kèm mã yêu cầu để server bỏ lượt trùng trong cùng một máy chủ | Đủ cho 50 người, không cần Redis | Redis: ngoài phạm vi. Phần ở server chỉ là lớp phụ vì mỗi máy chủ có bộ nhớ riêng |
+| D-08 | **Nhóm chưa đủ 3 câu đã duyệt, tính cả câu mượn, thì hiện “Sắp có” và chưa chọn được**, kể cả khi AI chạy. Đủ câu thì tự mở. Chủ dự án đã chốt ngưỡng này | AI hỏng thì vẫn luôn có đường lui | Mở nhóm chỉ dựa vào AI: hỏng là trắng tay |
+| D-09 | **Thiếu thơ viết sẵn thì bù văn xuôi**, ghi “Chưa có thơ viết sẵn cho người này, gửi bạn lời văn xuôi” | Không gọi sai tên thể thơ | Hiện thơ chưa duyệt |
+| D-10 | **Font tải bằng `next/font/local`** từ file `@fontsource`: Be Vietnam Pro 400 và 700, Phudu 800. Bộ `vietnamese` và bộ `latin` là hai họ font riêng, khai `unicode-range` bằng `declarations`. Bộ `vietnamese` đứng trước và đặt `adjustFontFallback: false`, bộ `latin` giữ font thay thế cùng cỡ | Khoảng 87 KB thay vì 139 KB nếu tải đủ 5 kiểu. Không để Arial chen giữa hai bộ | `next/font/google`: build phụ thuộc mạng. Để mặc định: chữ không dấu ra Arial |
+| D-11 | **Không thêm gói nào chạy ở trình duyệt.** Gói mới chỉ dùng lúc phát triển (xem mục 4 của `tasks/plan.md`) | Giữ ngưỡng 175 KB | Thư viện animation, state, UI kit |
+| D-12 | **AI giả lập:** test API thay lớp gọi Gemini; Playwright chặn request ở trình duyệt | CI không cần key, production không chứa code giả lập | Biến môi trường bật AI giả trên server |
+| D-13 | **Trang xem thử hiệu ứng là `page.dev.tsx`**, đuôi `dev.tsx` chỉ nhận khi chạy dev | Trang không có trong bản build, không chỉ là bị ẩn | Trả 404 bằng điều kiện: code vẫn bị đóng gói |
+| D-14 | **Chặn lập chỉ mục bằng thẻ `noindex`**, không chặn bằng `robots.txt` | Zalo vẫn đọc được trang để hiện ảnh xem trước | `Disallow: /` có thể làm mất ảnh xem trước |
+| D-15 | **Bỏ emoji khi vẽ thiệp** | Bộ vẽ tải hình emoji từ mạng ngoài, chậm và dễ hỏng | Nhúng cả bộ emoji |
+| D-16 | **Code theo tính năng:** `src/app/features/<tên>/`. Hàm dùng chung không có hiệu ứng phụ ở `src/lib`, phần server ở `src/app/server` | Hợp hướng dẫn chung, không phải dời `src/lib` | Dời code có sẵn |
+| D-17 | **Cẩm nang có lựa chọn người hỏi riêng**, chỉ gồm họ hàng, mặc định “bác” | Đang chọn “bạn thân” bên Lời chúc thì câu đáp cẩm nang không thể xưng “tao” | Dùng chung lựa chọn hai tab |
+| D-18 | **Nền thiệp chỉ dùng JPG hoặc PNG**, chữ thiệp dùng TTF | WebP ra ảnh trắng mà vẫn trả 200 | WebP, AVIF |
+| D-19 | **Sửa thơ theo cụm:** mỗi vòng 1 lượt gọi, gửi cùng lúc các bài ít lỗi nhất, tối đa bằng số bài còn thiếu. Cả lần bấm tối đa 3 lượt, tính cả lượt gọi model dự phòng | Cùng một lượt mà sửa được tới 3 bài, nên dễ đủ 3 bản và không tốn thêm hạn mức. Bài nào đạt ở vòng nào thì giữ luôn | Chỉ sửa bài ít lỗi nhất bằng `promptSuaTho`: mỗi vòng thêm nhiều nhất 1 bài. Sửa từng bài một lượt: có thể tốn 9 lượt |
+| D-20 | **Chuyện bạo lực hoặc tuyệt vọng do code dò, trước khi gọi AI**, dùng chung cho hai API | Chuyện nặng không bị gửi đi và không phụ thuộc AI đoán đúng | Để AI tự nhận ra |
+| D-21 | **Giữ `?m=` trên địa chỉ trang chủ** | Bộ nhớ của Zalo không dùng chung với Safari hay Chrome, xóa đi thì “Mở bằng trình duyệt” mất mã | Xóa sau khi nhớ: gọn hơn nhưng làm hỏng cách mở lại |
+| D-22 | **8 sticker** (bánh tét, bánh chưng, mai, đào, bao lì xì, ấm trà, dưa hấu, đèn lồng). **Thơ viết sẵn 2 câu vẫn dùng**, thơ AI phải đủ 4 câu | Chủ dự án đã chốt | — |
+| D-23 | **Vẫn dùng Gemini gói miễn phí** dù điều khoản ghi “not for consumer use”. Chủ dự án chấp nhận ngày 2026-12-29 | App riêng tư, dưới 50 người, phi thương mại, có mã mời và cổng 18 tuổi | Chỉ dùng câu viết sẵn |
+
+## 2026-12-29: CI (G1-05)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-24 | **Khóa nhánh `main` chỉ bắt buộc một mục là “CI đạt”.** Job này đợi mọi job khác và hỏng nếu có job nào hỏng hoặc bị bỏ qua | Thêm job ở G1-06, G1-07 thì không phải vào GitHub chỉnh lại | Bắt buộc từng job: đổi tên hay thêm job là phải sửa tay, quên thì hở |
+| D-25 | **`npm audit` chặn từ mức cao.** gitleaks tải thẳng bản phát hành, kiểm mã SHA-256 | Chủ dự án đã duyệt mức này. Không cần thêm action của bên thứ ba | Action gitleaks: thêm một bên được chạy code trong CI |
+| D-26 | **Job tổng hợp đổi tên từ “CI đạt” thành “CI passed”**, thay tên nêu ở D-24. Đổi tên job này thì phải sửa ruleset `Khóa main` cùng lúc | Khớp với mục đang bắt buộc trên GitHub. Lệch tên thì pull request chờ mãi | Sửa ruleset theo tên cũ |

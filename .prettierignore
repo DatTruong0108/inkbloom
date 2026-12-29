@@ -1,0 +1,14 @@
+# Câu chữ do chủ dự án duyệt, không tự format
+src/data
+# Tài liệu và file do công cụ khác sinh ra
+*.md
+docs
+tasks
+materials
+.claude
+package-lock.json
+next-env.d.ts
+# Kết quả build và ảnh
+.next
+coverage
+public

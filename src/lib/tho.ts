@@ -37,12 +37,15 @@ function nhomVan(van: string): string {
 export const hiepVan = (a: Tieng, b: Tieng) => a.van === b.van || nhomVan(a.van) === nhomVan(b.van);
 
 const tachDong = (tho: string) =>
-  tho.split("\n").map((d) => d.match(/[\p{L}\p{M}]+/gu) ?? []).filter((d) => d.length).map((d) => d.map(tieng));
+  tho
+    .split("\n")
+    .map((d) => d.match(/[\p{L}\p{M}]+/gu) ?? [])
+    .filter((d) => d.length)
+    .map((d) => d.map(tieng));
 
 function xetThanh(loi: Loi[], d: Tieng[], i: number, viTri: number, can: "B" | "T") {
   const t = d[viTri - 1];
-  if (t && t.bt !== can)
-    loi.push({ dong: i, tieng: viTri, vi: `Câu ${i + 1}, tiếng ${viTri} “${t.chu}” phải là thanh ${can === "B" ? "bằng" : "trắc"}` });
+  if (t && t.bt !== can) loi.push({ dong: i, tieng: viTri, vi: `Câu ${i + 1}, tiếng ${viTri} “${t.chu}” phải là thanh ${can === "B" ? "bằng" : "trắc"}` });
 }
 
 function xetVan(loi: Loi[], a: Tieng | undefined, b: Tieng | undefined, i: number, viTri: number) {
@@ -59,7 +62,14 @@ export function lucBat(tho: string): KetQua {
       loi.push({ dong: i, tieng: 0, vi: `Câu ${i + 1} có ${d.length} tiếng, cần ${n}` });
       return;
     }
-    ([[2, "B"], [4, "T"], [6, "B"], [8, "B"]] as const).forEach(([v, c]) => v <= n && xetThanh(loi, d, i, v, c));
+    (
+      [
+        [2, "B"],
+        [4, "T"],
+        [6, "B"],
+        [8, "B"],
+      ] as const
+    ).forEach(([v, c]) => v <= n && xetThanh(loi, d, i, v, c));
     if (n === 8) {
       xetVan(loi, D[i - 1][5], d[5], i, 6);
       if (d[5].bt === "B" && d[5].thanh === d[7].thanh)

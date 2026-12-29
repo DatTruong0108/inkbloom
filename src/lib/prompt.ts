@@ -2,24 +2,66 @@
 import { TEN_VUNG, type XungHo } from "./xung-ho";
 import { CAU_QUEN } from "./kiem-tra";
 
-const HINH = ["bao lì xì", "chợ hoa", "nồi thịt kho", "dưa hành", "chuyến xe về quê", "pháo hoa giao thừa", "ấm trà sáng mùng 1", "mâm ngũ quả", "câu đối đỏ", "đĩa hạt dưa", "tờ lịch mới", "áo mới", "múa lân", "dê Đinh Mùi", "khói bếp", "tiếng chổi quét sân", "hũ mứt gừng", "bàn lô tô"];
+const HINH = [
+  "bao lì xì",
+  "chợ hoa",
+  "nồi thịt kho",
+  "dưa hành",
+  "chuyến xe về quê",
+  "pháo hoa giao thừa",
+  "ấm trà sáng mùng 1",
+  "mâm ngũ quả",
+  "câu đối đỏ",
+  "đĩa hạt dưa",
+  "tờ lịch mới",
+  "áo mới",
+  "múa lân",
+  "dê Đinh Mùi",
+  "khói bếp",
+  "tiếng chổi quét sân",
+  "hũ mứt gừng",
+  "bàn lô tô",
+];
 const HINH_VUNG = { bac: ["cành đào", "bánh chưng"], trung: ["mai vàng", "bánh tét"], nam: ["mai vàng", "bánh tét"] };
-const CACH_MO = ["mở bằng một câu hỏi", "tả một cảnh rồi mới chúc", "đếm ba điều", "so năm cũ với năm mới", "một câu ngắn, một câu dài", "như tin nhắn thoại", "chúc trước, đùa sau", "nhắc chuyện được kể ngay câu đầu"];
-export const GIONG = { "am-ap": "ấm áp", "di-dom": "dí dỏm", "kinh-trong": "kính trọng, gọn", "xua": "trang trọng kiểu xưa" } as const;
+const CACH_MO = [
+  "mở bằng một câu hỏi",
+  "tả một cảnh rồi mới chúc",
+  "đếm ba điều",
+  "so năm cũ với năm mới",
+  "một câu ngắn, một câu dài",
+  "như tin nhắn thoại",
+  "chúc trước, đùa sau",
+  "nhắc chuyện được kể ngay câu đầu",
+];
+export const GIONG = { "am-ap": "ấm áp", "di-dom": "dí dỏm", "kinh-trong": "kính trọng, gọn", xua: "trang trọng kiểu xưa" } as const;
 export type Giong = keyof typeof GIONG;
 
 export type CongThuc = { hinh: string; cachMo: string };
-const mot = <T,>(a: readonly T[], tranh: T[] = []) => {
+const mot = <T>(a: readonly T[], tranh: T[] = []) => {
   const con = a.filter((x) => !tranh.includes(x));
   const ds = con.length ? con : a;
   return ds[Math.floor(Math.random() * ds.length)];
 };
 export const bocCongThuc = (x: XungHo, daDung: CongThuc[] = []): CongThuc => ({
-  hinh: mot([...HINH, ...HINH_VUNG[x.vung]], daDung.map((c) => c.hinh)),
-  cachMo: mot(CACH_MO, daDung.map((c) => c.cachMo)),
+  hinh: mot(
+    [...HINH, ...HINH_VUNG[x.vung]],
+    daDung.map((c) => c.hinh),
+  ),
+  cachMo: mot(
+    CACH_MO,
+    daDung.map((c) => c.cachMo),
+  ),
 });
 
-export type YeuCau = { nguoiNhan: string; xungHo: XungHo; chuyen: string; giong: Giong; nhaCoTang: boolean; tranh: string[]; the: "van-xuoi" | "luc-bat" | "tu-tuyet" };
+export type YeuCau = {
+  nguoiNhan: string;
+  xungHo: XungHo;
+  chuyen: string;
+  giong: Giong;
+  nhaCoTang: boolean;
+  tranh: string[];
+  the: "van-xuoi" | "luc-bat" | "tu-tuyet";
+};
 
 const LUAT_THO = {
   "luc-bat": `Thể lục bát, 4 câu (6-8-6-8 tiếng).

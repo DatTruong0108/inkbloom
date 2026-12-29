@@ -1,15 +1,24 @@
 {
-  "name": "spring-again",
+  "name": "inkbloom",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:phu": "vitest run --coverage",
     "kiem-tra-key": "node --env-file=.env.local scripts/kiem-tra-key.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "kho": "node scripts/kho.mjs",
+    "format": "prettier --write .",
+    "check:fast": "node scripts/kiem.mjs fast",
+    "check:task": "node scripts/kiem.mjs task",
+    "check:full": "node scripts/kiem.mjs full"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^6.0.1",
@@ -26,8 +35,10 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "prettier": "3.10.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"

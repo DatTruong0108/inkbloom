@@ -1,8 +1,39 @@
-# Xuân lại lại
+# Xuân lại lại (inkbloom)
 
-Cần Node 22 trở lên.
+Web app Tết 2027 cho bạn bè và người thân: viết lời chúc, làm thiệp, và cẩm nang đối đáp họ hàng.
 
-    npm install
+## Chạy trên máy
+
+Dự án dùng Node 22 (`.nvmrc`), giống CI và Vercel. Bản mới hơn vẫn chạy được trên máy, npm chỉ cảnh báo.
+
+    npm ci
     npm run dev
 
-Mở http://localhost:3000, sau đó theo `docs/CAC-BUOC.md`.
+Mở http://localhost:3000 thấy trang vàng có logo là chạy được.
+
+Muốn dùng AI thì chép `env.example` thành `.env.local`, tự điền key Gemini và mã mời, rồi chạy `npm run kiem-tra-key`. Không commit `.env.local`.
+
+## Lệnh hay dùng
+
+| Lệnh | Để làm gì |
+| --- | --- |
+| `npm run check:fast` | Kiểm kiểu, lỗi code, format, phần sàn của `CONSTRAINTS.md` |
+| `npm run check:task` | Thêm unit test, chạy sau mỗi việc |
+| `npm run check:full` | Thêm độ phủ và build, chạy cuối giai đoạn |
+| `npm run format` | Sửa format |
+| `npm test` | Chỉ chạy unit test |
+| `npm run test:phu` | Unit test kèm độ phủ `src/lib`, dưới 90% là hỏng |
+| `npm run build` | Dựng bản production |
+| `npm run kho` | Đếm câu viết sẵn đã duyệt |
+| `npm run kho -- duyet.json` | Nạp câu vừa duyệt, chép từ trang duyệt |
+
+Nếu `npm test` báo `Cannot read properties of undefined (reading 'config')` trên Windows, dùng `npm run check:task`, hoặc mở lại terminal ở thư mục có ổ đĩa viết hoa (`D:`).
+
+## Tài liệu
+
+- `docs/KE-HOACH.md`: spec đã chốt
+- `docs/YEU-CAU-PLAN.md`: yêu cầu kỹ thuật
+- `docs/decisions.md`: các quyết định và lý do
+- `CONSTRAINTS.md`: ngưỡng chất lượng và lệnh kiểm
+- `docs/tham-khao/ke-hoach-goc.html`: bản kế hoạch gốc, mẫu giao diện
+- `tasks/plan.md`, `tasks/todo.md`: kế hoạch và danh sách việc
