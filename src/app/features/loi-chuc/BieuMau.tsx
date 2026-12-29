@@ -55,7 +55,13 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
   const form = useRef<HTMLFormElement>(null);
   const dungSan = useRef<LuaChon | null>(chon);
   useLayoutEffect(() => {
-    if (dungSan.current) nhanBieuMau(new FormData(form.current!), dungSan.current);
+    if (!dungSan.current) return;
+    // Ô xưng hô bị xóa trắng rồi rời đi thì điền lại, giống lúc rời ô khi React đã chạy.
+    for (const ten of ["toi", "goi"] as const) {
+      const o = form.current!.querySelector<HTMLInputElement>(`input[name="${ten}"]`)!;
+      if (!o.value.trim() && o !== document.activeElement) o.value = dungSan.current[ten];
+    }
+    nhanBieuMau(new FormData(form.current!), dungSan.current);
     dungSan.current = null;
   }, []);
 

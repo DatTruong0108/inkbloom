@@ -1,6 +1,9 @@
+import { useRef, useState } from "react";
 import { type LuaChon, XUNG_HO_TOI_DA, xungHoSan } from "@/lib/lua-chon";
 import { NGUOI_NHAN, TEN_VUNG, hoa } from "@/lib/xung-ho";
 import NhomNut from "./NhomNut";
+import OChu from "./OChu";
+import { useGhiKhiDoi } from "./use-ghi-khi-doi";
 
 const NHOM = [
   { ten: "Ngoài họ hàng", nguoi: NGUOI_NHAN.filter((n) => !n.hoHang) },
@@ -16,6 +19,13 @@ export const KIEU_O =
 export default function ChonNguoi({ chon, doi, nhomMo }: { chon: LuaChon; doi: (moi: LuaChon) => void; nhomMo: string[] }) {
   const { vung, nguoi } = chon;
   const san = xungHoSan(nguoi, vung);
+  // Không dùng `value` cho danh sách, xem useGhiKhiDoi.
+  const danhSach = useRef<HTMLSelectElement>(null);
+  const [nguoiLucDau] = useState(nguoi);
+  useGhiKhiDoi(nguoi, (moi) => {
+    danhSach.current!.value = moi;
+  });
+
   return (
     <>
       <NhomNut ten="vung" nhan="Giọng vùng miền" cac={TEN_VUNG} chon={vung} doi={(v) => doi({ ...chon, ...xungHoSan(nguoi, v) })} cot="grid-cols-3" />
@@ -25,7 +35,14 @@ export default function ChonNguoi({ chon, doi, nhomMo }: { chon: LuaChon; doi: (
         <label htmlFor="nguoi-nhan" className="font-bold">
           Người nhận
         </label>
-        <select id="nguoi-nhan" name="nguoi" value={nguoi} onChange={(e) => doi({ ...chon, ...xungHoSan(e.target.value, vung) })} className={KIEU_O}>
+        <select
+          id="nguoi-nhan"
+          name="nguoi"
+          ref={danhSach}
+          defaultValue={nguoiLucDau}
+          onChange={(e) => doi({ ...chon, ...xungHoSan(e.target.value, vung) })}
+          className={KIEU_O}
+        >
           {NHOM.map((nhom) => (
             <optgroup key={nhom.ten} label={nhom.ten}>
               {nhom.nguoi.map((n) => (
@@ -43,16 +60,16 @@ export default function ChonNguoi({ chon, doi, nhomMo }: { chon: LuaChon; doi: (
           {O_XUNG_HO.map(({ khoa, nhan }) => (
             <label key={khoa} className="grid content-end gap-1.5 font-bold">
               {nhan}
-              <input
+              <OChu
                 name={khoa}
-                value={chon[khoa]}
-                maxLength={XUNG_HO_TOI_DA}
+                giaTri={chon[khoa]}
+                toiDa={XUNG_HO_TOI_DA}
                 autoComplete="off"
                 autoCapitalize="none"
                 aria-describedby="goi-y-xung-ho"
-                onChange={(e) => doi({ ...chon, [khoa]: e.target.value })}
+                doi={(chu) => doi({ ...chon, [khoa]: chu })}
                 // Bỏ trống thì điền lại theo bảng, để lời chúc không bao giờ thiếu xưng hô.
-                onBlur={(e) => doi({ ...chon, [khoa]: e.target.value.trim() || san[khoa] })}
+                khiRoi={(chu) => chu.trim() || san[khoa]}
                 className={KIEU_O}
               />
             </label>

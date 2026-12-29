@@ -120,10 +120,15 @@ test("thơ ghi cứng “anh” biến mất khi gọi là chị, thay bằng c�
 
 test("đổi người nhận, giọng hoặc thể thì ẩn thẻ cũ và lấy lại câu", async ({ page }) => {
   await moTrang(page);
-  for (const doi of [() => nut(page, "Dí dỏm").check(), () => nut(page, "Tứ tuyệt").check(), () => nguoi(page).selectOption({ label: "Đồng nghiệp" })]) {
+  for (const { can, doi } of [
+    { can: "giong=di-dom", doi: () => nut(page, "Dí dỏm").check() },
+    { can: "the=tu-tuyet", doi: () => nut(page, "Tứ tuyệt").check() },
+    { can: "nhom=dn", doi: () => nguoi(page).selectOption({ label: "Đồng nghiệp" }) },
+  ]) {
     await viet(page).click();
     await expect(the(page)).toHaveCount(3);
-    const ve = cauSanVe(page);
+    // Bấm xong app lấy thêm câu ở nền, đổi lựa chọn thì yêu cầu đó bị hủy. Phải chờ đúng yêu cầu của lựa chọn mới.
+    const ve = page.waitForResponse((r) => laCauSan(r.url()) && r.url().includes(can) && r.ok());
     await doi();
     await expect(the(page)).toHaveCount(0);
     await ve;
@@ -171,6 +176,62 @@ test("sang Cẩm nang rồi quay lại thì trang không tự nhảy xuống k�
   await expect(tua).not.toBeFocused();
   await viet(page).click();
   await expect(tua).toBeFocused();
+});
+
+/** Cho câu lấy sẵn về đúng lúc trình duyệt vừa đưa chữ vào ô, trước khi React nhận được sự kiện gõ. */
+const cauVeDungLucGo = (page: Page) =>
+  page.addInitScript(() => {
+    const goc = window.fetch;
+    let tha = () => {};
+    const cho = new Promise<void>((xong) => (tha = xong));
+    window.fetch = async (...a) => {
+      const r = await goc(...a);
+      if (!String(a[0]).startsWith("/api/cau-san")) return r;
+      const mau = (await r.json()) as unknown;
+      (window as unknown as { daVe: boolean }).daVe = true;
+      await cho;
+      return { ok: true, json: () => Promise.resolve(mau) } as Response;
+    };
+    for (const t of ["input", "click"]) window.addEventListener(t, () => tha(), true);
+  });
+
+for (const { ten, nhan, chu } of [
+  { ten: "chuyện", nhan: "Kể một chuyện về người này", chu: "một hai ba bốn năm sáu bảy tám chín mười" },
+  { ten: "tên", nhan: "Tên người nhận", chu: "Lan" },
+  { ten: "xưng hô", nhan: "Gọi người nhận là", chu: "chị" },
+])
+  test(`trang vẽ lại đúng lúc đang gõ thì không mất chữ (${ten})`, async ({ page }) => {
+    await cauVeDungLucGo(page);
+    await page.goto("/");
+    await page.waitForFunction(() => (window as unknown as { daVe?: boolean }).daVe);
+    const o = page.getByLabel(nhan);
+    await o.fill(chu); // fill của Playwright đi qua sự kiện thật của trình duyệt
+    await expect(o).toHaveValue(chu);
+    if (ten === "chuyện") await expect(viet(page)).toBeEnabled();
+    await page.reload();
+    await expect(o).toHaveValue(chu);
+  });
+
+test("trang vẽ lại đúng lúc đang bấm chọn vùng thì không mất lựa chọn", async ({ page }) => {
+  await cauVeDungLucGo(page);
+  await page.goto("/");
+  await page.waitForFunction(() => (window as unknown as { daVe?: boolean }).daVe);
+  await nut(page, "Trung").click();
+  await expect(nut(page, "Trung")).toBeChecked();
+  // Nút sáng chưa chắc app đã nhận. Tải lại mà còn thì mới là đã nhận.
+  await page.reload();
+  await expect(nut(page, "Trung")).toBeChecked();
+});
+
+test("trang vẽ lại đúng lúc đang chọn người nhận thì không mất lựa chọn", async ({ page }) => {
+  await cauVeDungLucGo(page);
+  await page.goto("/");
+  await page.waitForFunction(() => (window as unknown as { daVe?: boolean }).daVe);
+  await nguoi(page).focus();
+  await page.keyboard.press("ArrowDown"); // phím đi qua sự kiện thật, selectOption thì không
+  await page.keyboard.press("Enter");
+  await expect(goi(page)).toHaveValue("bạn");
+  await expect(nguoi(page)).toHaveValue("dong-nghiep");
 });
 
 test("phản hồi cũ về muộn bị bỏ", async ({ page }) => {

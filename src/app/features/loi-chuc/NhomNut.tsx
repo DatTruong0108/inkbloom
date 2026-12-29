@@ -1,9 +1,23 @@
+import { useRef, useState } from "react";
+import { useGhiKhiDoi } from "./use-ghi-khi-doi";
+
 type Props<K extends string> = { ten: string; nhan: string; cac: Record<K, string>; chon: K; doi: (moi: K) => void; cot: string };
 
-/** Hàng nút chọn một. Bên trong là radio thật nên dùng được phím mũi tên. */
+/**
+ * Hàng nút chọn một. Bên trong là radio thật nên dùng được phím mũi tên.
+ * Không dùng `checked`, xem useGhiKhiDoi.
+ */
 export default function NhomNut<K extends string>({ ten, nhan, cac, chon, doi, cot }: Props<K>) {
+  const khung = useRef<HTMLFieldSetElement>(null);
+  const [lucDau] = useState(chon);
+
+  useGhiKhiDoi(chon, (moi) => {
+    // Ghi cả nút không chọn, vì React nhớ trạng thái từng nút để biết lần bấm sau có đổi không.
+    for (const o of khung.current!.querySelectorAll("input")) o.checked = o.value === moi;
+  });
+
   return (
-    <fieldset>
+    <fieldset ref={khung}>
       <legend className="mb-1.5 font-bold">{nhan}</legend>
       <div className={`grid gap-2 ${cot}`}>
         {(Object.keys(cac) as K[]).map((k) => (
@@ -15,7 +29,7 @@ export default function NhomNut<K extends string>({ ten, nhan, cac, chon, doi, c
               type="radio"
               name={ten}
               value={k}
-              checked={k === chon}
+              defaultChecked={k === lucDau}
               onChange={() => doi(k)}
               className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
             />

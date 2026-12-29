@@ -422,6 +422,7 @@
 - **Mặc định:** ấm áp, văn xuôi. Từ trong câu mồi cũng được đếm vào 10 từ.
 - **Nút “Viết lời chúc” chưa làm gì** cho tới G1-12. **Ô tên** chưa có tác dụng cho tới G1-19, vì câu viết sẵn không dùng `{ten}`.
 - **JavaScript trang chủ:** 142,6 KB.
+- **Mọi ô trong biểu mẫu không dùng `value` hay `checked` của React** (sửa ở nhánh `fix/giai-doan-b`). CI trên `main` đỏ một lần, nhiều khả năng do câu lấy sẵn về đúng lúc chữ vừa vào ô, React vẽ lại bằng state cũ và xóa chữ. Ép đúng thời điểm thì lần nào cũng lỗi, còn chạy tự nhiên khoảng 1.900 lượt không gặp. Nếu CI còn đỏ y hệt thì xem Playwright có đưa được chữ vào ô không. Ô chữ mới thì dùng `OChu`, nút chọn dùng `NhomNut`. Test “trang vẽ lại đúng lúc” trong `e2e/loi-chuc.spec.ts` ép đúng thời điểm đó.
 
 ## Task G1-12: Nhận 3 câu viết sẵn
 
