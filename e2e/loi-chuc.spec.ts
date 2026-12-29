@@ -158,6 +158,21 @@ test("sửa xưng hô làm đổi thẻ thơ, bấm lại không gặp câu vừ
   await expect(the(page)).toHaveText(["Em chúc chị giàu", "Em chúc chị may", "Em chúc chị trẻ"]);
 });
 
+test("sang Cẩm nang rồi quay lại thì trang không tự nhảy xuống kết quả, bấm lần nữa thì có", async ({ page }) => {
+  await moTrang(page);
+  await viet(page).click();
+  const tua = page.getByRole("heading", { name: "Lời chúc cho bạn chọn" });
+  await expect(tua).toBeFocused();
+  await page.getByRole("link", { name: "Cẩm nang" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Cẩm nang");
+  await page.getByRole("link", { name: "Lời chúc" }).click();
+  await expect(viet(page)).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(tua).not.toBeFocused();
+  await viet(page).click();
+  await expect(tua).toBeFocused();
+});
+
 test("phản hồi cũ về muộn bị bỏ", async ({ page }) => {
   let tha = () => {};
   const cho = new Promise<void>((xong) => (tha = xong));

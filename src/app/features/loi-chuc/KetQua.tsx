@@ -7,9 +7,12 @@ type Props = { mau: MauCau[] | null; soLanHien: number; dangCho: boolean; hong: 
 
 export default function KetQua({ mau, soLanHien, dangCho, hong, kieu, xungHo }: Props) {
   const tua = useRef<HTMLHeadingElement>(null);
+  const daDua = useRef(0);
   // Mỗi lần có thẻ mới thì đưa người dùng tới đó, kể cả người dùng trình đọc màn hình.
+  // Next giữ trang khi chuyển tab và chạy lại effect lúc quay về, nên phải nhớ lần đã đưa tới.
   useEffect(() => {
-    if (soLanHien) tua.current?.focus();
+    if (soLanHien && soLanHien !== daDua.current) tua.current?.focus();
+    daDua.current = soLanHien;
   }, [soLanHien]);
 
   const ba = mau && chonBa(mau, xungHo);
