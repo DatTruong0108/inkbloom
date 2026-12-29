@@ -26,31 +26,76 @@ export class LoiGoiAi extends Error {
   }
 }
 
+export type NhomModel = keyof typeof BIEN_NHOM;
+
 export type YeuCauAi = {
   prompt: string;
   /** JSON Schema của câu trả lời. */
   dang: Record<string, unknown>;
-  /** Đặt riêng cho từng model. Bỏ trống thì model dùng mức mặc định. */
-  mucSuyNghi?: { chinh?: ThinkingLevel; duPhong?: ThinkingLevel };
-  /** Tính bằng ms. Hết `doiModel` thì bỏ model chính sang dự phòng, hết `tong` thì dừng hẳn. */
+  /** Các nhóm model theo thứ tự chạy. Văn xuôi: `["nhanh"]` (D-42). Thơ: `["nhanh", "manh"]` (D-41). */
+  nhom: readonly NhomModel[];
+  /** Chọn mức riêng cho từng model. Bỏ trống, hoặc model không nhận mức đó, thì theo BANG_MODEL. */
+  mucSuyNghi?: (model: string) => ThinkingLevel | undefined;
+  /** Tính bằng ms. Hết `doiModel` thì đổi model, cả lượt gọi chỉ đổi vì chậm một lần. Hết `tong` thì dừng hẳn. */
   han: { doiModel?: number; tong: number };
-  /** Hỏi đúng một lần lúc hết `doiModel`: trả true thì ở lại model chính. Bỏ trống thì tính là đã nhận được chữ hay chưa. */
+  /** Hỏi đúng một lần lúc hết `doiModel`: trả true thì ở lại model đang chạy. Bỏ trống thì tính là đã nhận được chữ hay chưa. */
   coBanDat?: () => boolean;
-  /** false: chỉ gọi model chính. */
-  duPhong?: boolean;
+  /** Chỉ gọi đúng model này, không đổi model, không xét đang tạm nghỉ. Dùng khi đo từng model. */
+  chiModel?: string;
   huy: AbortSignal;
 };
 
-/** Mỗi lượt gọi mở đầu bằng `bat-dau`. Gặp nó thì xóa phần JSON đang đọc dở, vì model sau viết lại từ đầu. */
-export type SuKienAi = { loai: "bat-dau"; model: string } | { loai: "chu"; chu: string };
+/**
+ * Mỗi lượt gọi mở đầu bằng `bat-dau`. Gặp nó thì xóa phần JSON đang đọc dở, vì model sau viết lại từ đầu.
+ * `het-luot`: lượt vừa bắt đầu bị 429. Nơi đếm số lượt gọi thì trừ lượt đó ra.
+ */
+export type SuKienAi = { loai: "bat-dau"; model: string } | { loai: "chu"; chu: string } | { loai: "het-luot"; model: string };
 
+const { MINIMAL, LOW, MEDIUM, HIGH, XHIGH } = ThinkingLevel;
+// Theo bảng ở https://ai.google.dev/gemini-api/docs/thinking, xem ngày 2026-12-29.
+// `macDinh`: nhóm mạnh tự nghĩ ở mức vừa hoặc cao nên chậm, vì vậy hạ xuống thấp. Hai model Lite để Google tự chọn.
 // Model không có trong bảng thì không gửi mức suy nghĩ. Không gọi thử để dò, vì mất một lượt.
-// gemini-3.1-flash-lite: chưa có tài liệu xác nhận nên không thêm (D-36).
-const MUC_NHAN: Record<string, readonly ThinkingLevel[]> = {
-  "gemini-3.5-flash-lite": [ThinkingLevel.MINIMAL, ThinkingLevel.LOW, ThinkingLevel.MEDIUM, ThinkingLevel.HIGH],
+const BANG_MODEL: Record<string, { nhan: readonly ThinkingLevel[]; macDinh?: ThinkingLevel }> = {
+  "gemini-3.5-flash-lite": { nhan: [MINIMAL, LOW, MEDIUM, HIGH] },
+  "gemini-3.1-flash-lite": { nhan: [MINIMAL, LOW, MEDIUM, HIGH] },
+  "gemini-3.8-flash": { nhan: [LOW, MEDIUM, HIGH], macDinh: LOW },
+  "gemini-3.6-flash": { nhan: [MINIMAL, LOW, MEDIUM, HIGH], macDinh: LOW },
+  "gemini-helium": { nhan: [MINIMAL, LOW, MEDIUM, HIGH, XHIGH], macDinh: LOW },
+  "gemini-4-hydrogen": { nhan: [LOW, MEDIUM, HIGH, XHIGH], macDinh: LOW },
+};
+const chonMuc = (model: string, muon?: ThinkingLevel) => {
+  const { nhan, macDinh } = BANG_MODEL[model] ?? { nhan: [] };
+  return muon && nhan.includes(muon) ? muon : macDinh;
 };
 
+// Model vừa bị 429 thì tạm nghỉ. Chỉ nhớ trong máy chủ này, máy chủ mới thì phải gặp 429 một lần mới biết.
+const NGHI_LAN_DAU = 60_000; // đủ qua hạn mức mỗi phút
+const NGHI_LAN_SAU = 15 * 60_000; // nghỉ xong vẫn 429 thì nhiều khả năng đã hết lượt trong ngày
+/** `luc`: lúc bị 429. `den`: nghỉ tới lúc này. `truoc`: kỳ nghỉ liền trước hết lúc nào, 0 là không có. */
+const nghi = new Map<string, { luc: number; den: number; truoc: number }>();
+const dangNghi = (model: string) => (nghi.get(model)?.den ?? 0) > Date.now();
+const choNghi = (model: string) => {
+  if (dangNghi(model)) return; // nhiều người cùng bị 429 một lúc thì tính là một lần
+  const luc = Date.now();
+  const truoc = nghi.get(model)?.den ?? 0;
+  nghi.set(model, { luc, den: luc + (truoc ? NGHI_LAN_SAU : NGHI_LAN_DAU), truoc });
+};
+/** Gọi khi một lượt bắt đầu lúc `tu` đã chạy xong. */
+const chayDuoc = (model: string, tu: number) => {
+  const n = nghi.get(model);
+  if (!n || !dangNghi(model)) nghi.delete(model);
+  // Request khác vừa bị 429 trong lúc lượt này chạy. Lượt này bắt đầu sau kỳ nghỉ trước mà vẫn được,
+  // tức là chưa hết lượt trong ngày, nên chỉ nghỉ 1 phút.
+  else if (n.truoc && tu >= n.truoc) nghi.set(model, { luc: n.luc, den: n.luc + NGHI_LAN_DAU, truoc: 0 });
+};
+
+const BIEN_NHOM = { nhanh: "GEMINI_MODEL_NHANH", manh: "GEMINI_MODEL_MANH" } as const;
 const bien = (ten: string) => process.env[ten]?.trim() ?? "";
+const danhSach = (ten: string) =>
+  bien(ten)
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
 // Không so cả dấu nháy: thân lỗi không phải application/json thì SDK gói thành chuỗi, dấu nháy thành \".
 const laLoiKey = (e: ApiError) => [401, 403].includes(e.status) || (e.status === 400 && e.message.includes("API_KEY_INVALID"));
 // Không dùng r.text: getter này tự ghi console khi câu trả lời có phần không phải chữ.
@@ -70,17 +115,19 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
 
   const key = bien("GEMINI_API_KEY");
   if (!key) throw baoLoi("THIEU_KEY");
-  const chinh = bien("GEMINI_MODEL");
-  if (!chinh) throw baoLoi("THIEU_MODEL");
-  const phu = y.duPhong === false ? "" : bien("GEMINI_MODEL_DU_PHONG");
-  const cacLuot = [{ model: chinh, muc: y.mucSuyNghi?.chinh }];
-  if (phu && phu !== chinh) cacLuot.push({ model: phu, muc: y.mucSuyNghi?.duPhong });
+  let conLai = y.chiModel ? [y.chiModel] : [...new Set(y.nhom.flatMap((n) => danhSach(BIEN_NHOM[n])))];
+  if (!conLai.length) throw baoLoi("THIEU_MODEL");
+  const locNghi = () => (y.chiModel ? conLai : conLai.filter((m) => !dangNghi(m)));
+  conLai = locNghi();
+  if (!conLai.length) throw baoLoi("HET_LUOT");
+  let daDoiViCham = false;
 
   // Ghi rõ attempts: 1. Có retryOptions mà thiếu trường này thì SDK gọi tới 5 lần (D-06).
   const ai = new GoogleGenAI({ apiKey: key, httpOptions: { retryOptions: { attempts: 1 } } });
 
-  for (const [i, { model, muc }] of cacLuot.entries()) {
-    const conDuPhong = i < cacLuot.length - 1;
+  while (conLai.length) {
+    const model = conLai.shift() as string;
+    const muc = chonMuc(model, y.mucSuyNghi?.(model));
     const tu = Date.now();
     let coChu = false;
     // Lý do của lần abort đầu tiên được giữ lại, nên biết chắc vì sao dừng.
@@ -89,10 +136,11 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
     if (y.huy.aborted) khiHuy();
     y.huy.addEventListener("abort", khiHuy);
     const hen = [setTimeout(() => dung.abort("HET_TONG"), y.han.tong - (tu - batDau))];
-    if (conDuPhong && y.han.doiModel !== undefined)
+    if (conLai.length && !daDoiViCham && y.han.doiModel !== undefined)
       hen.push(
         setTimeout(() => {
-          if (!(y.coBanDat?.() ?? coChu)) dung.abort("DOI_MODEL");
+          // Model kế có thể vừa bị request khác làm hết lượt. Không còn ai để đổi thì để model này chạy tiếp.
+          if (locNghi().length && !(y.coBanDat?.() ?? coChu)) dung.abort("DOI_MODEL");
         }, y.han.doiModel),
       );
 
@@ -110,7 +158,7 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
           responseMimeType: "application/json",
           responseJsonSchema: y.dang,
           // Không đặt maxOutputTokens: phần suy nghĩ cũng tính vào đó, chạm trần thì JSON bị cắt.
-          ...(muc && MUC_NHAN[model]?.includes(muc) && { thinkingConfig: { thinkingLevel: muc } }),
+          ...(muc && { thinkingConfig: { thinkingLevel: muc } }),
         },
       });
       let ketThuc: FinishReason | undefined;
@@ -122,7 +170,10 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
         coChu = true;
         yield { loai: "chu", chu };
       }
-      if (coChu && ketThuc === FinishReason.STOP) return;
+      if (coChu && ketThuc === FinishReason.STOP) {
+        chayDuoc(model, tu);
+        return;
+      }
       throw new Error("Câu trả lời rỗng hoặc bị cắt");
     } catch (e) {
       const viSao: unknown = dung.signal.reason;
@@ -138,8 +189,15 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
                 ? "HET_LUOT"
                 : "AI_HONG";
       const loi = baoLoi(ma, tu, model, http);
-      // Hai model dùng chung key, nên key hỏng thì gọi dự phòng cũng vô ích.
-      if (!conDuPhong || ma === "DA_HUY" || ma === "KEY_BI_TU_CHOI" || viSao === "HET_TONG") throw loi;
+      if (ma === "HET_LUOT") {
+        choNghi(model);
+        yield { loai: "het-luot", model };
+      }
+      if (viSao === "DOI_MODEL") daDoiViCham = true;
+      // Request khác có thể vừa làm model kế hết lượt, nên lọc lại.
+      conLai = locNghi();
+      // Mọi model dùng chung key, nên key hỏng thì gọi tiếp cũng vô ích.
+      if (!conLai.length || ma === "DA_HUY" || ma === "KEY_BI_TU_CHOI" || viSao === "HET_TONG") throw loi;
     } finally {
       hen.forEach(clearTimeout);
       y.huy.removeEventListener("abort", khiHuy);

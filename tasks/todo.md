@@ -315,7 +315,7 @@
 - [x] Bạn mở `/thu-luu` trong Zalo trên iPhone, thử đủ 6 cách, bấm xác nhận dưới từng cách, rồi gửi lại phần “Chép kết quả”
 - [ ] Bạn thử tương tự trên Android (chưa có máy, thử sau, không chặn giai đoạn B)
 - [x] Bạn chạy `npm run kiem-tra-key`: cả hai model chạy được. Ghi hạn mức mỗi ngày và mỗi phút xem trong AI Studio
-  - Xem ngày 2026-12-29, gói miễn phí: Gemini 3.5 Flash Lite và 3.1 Flash Lite, **mỗi model** 15 lượt/phút, 250.000 token/phút, 500 lượt/ngày. Các model Flash khác chỉ 20 lượt/ngày, không dùng làm dự phòng được.
+  - Xem ngày 2026-12-29, gói miễn phí: Gemini 3.5 Flash Lite và 3.1 Flash Lite, **mỗi model** 15 lượt/phút, 250.000 token/phút, 500 lượt/ngày. Các model Flash khác chỉ 20 lượt/ngày, nên chỉ làm dự phòng cho thơ (D-41, D-42).
 - [x] Không test nào bị `skip`, `npm run check:full` xanh
 - [x] Đã review cả nhánh, không còn lỗi chặn
 
@@ -575,6 +575,18 @@
 - **Chạy một file test thì dùng `npm run check:task -- <tên>`.** `npx vitest run` hỏng khi terminal mở bằng `d:` chữ thường.
 - **Chưa gọi Gemini thật qua lớp này.** Lần đầu là lúc bạn chạy `npm run thu-tho` ở G1-16.
 
+**Làm thêm: nhiều model trên một key (2026-12-29, D-38 đến D-42).** Thay cho các tiêu chí về model chính và dự phòng ở trên.
+- [x] `goiAi` nhận `nhom` là danh sách nhóm theo thứ tự chạy, đọc `GEMINI_MODEL_NHANH` và `GEMINI_MODEL_MANH`. Các nhóm được chọn đều trống thì báo `THIEU_MODEL`
+- [x] 429 thì sang model kế và nghỉ 1 phút, bị lại thì 15 phút, trừ khi vẫn có lượt khác chạy được. Mọi model đang nghỉ thì báo `HET_LUOT`, không gửi request
+- [x] Đổi model vì chậm tối đa một lần. Key bị từ chối, người dùng rời trang hoặc hết hạn tổng thì dừng hẳn
+- [x] Tests pass: `npm run check:task -- goi-ai`
+- [x] Bạn chạy `npm run kiem-tra-key` với key dành cho Vercel: 3/7 model chạy được, chi tiết ở D-41
+- [ ] Bạn chạy lại vào giờ khác (tốn 6 lượt), model mạnh nào vẫn treo thì bỏ khỏi danh sách
+- [ ] Trên Vercel: điền key riêng cho người dùng thật và hai biến mới
+
+- **Nơi gọi đếm lượt thơ:** số `bat-dau` trừ số `het-luot`.
+- **Muốn đo riêng một model:** truyền `chiModel`, thay cho `duPhong: false`.
+
 ## Task G1-41: Vòng sửa thơ
 
 **Description:** Hàm thuần nhận sẵn cách gọi AI, để G1-16 đo và G1-24 chạy thật dùng chung một code. Chọn cách **ghép câu** (D-32): AI đưa nhiều phương án cho từng câu sai, code thử các cách ghép rồi chấm lại cả bài. Chép `khung-van.ts`, `ghep-cau.ts`, `tho-ai.test.ts` từ `materials/inkbloom-tho.zip` vào `src/lib`, sửa các chỗ hở nêu dưới đây, rồi viết `vong-tho.ts`.
@@ -584,7 +596,7 @@
 **Acceptance criteria:**
 
 *Vòng sửa*
-- [ ] Lượt đầu xin 6 bài. Mỗi vòng sửa đúng 1 lượt gọi, tối đa 2 vòng. Cả lần bấm tối đa 3 lượt, tính cả lượt gọi model dự phòng
+- [ ] Lượt đầu xin 6 bài. Mỗi vòng sửa đúng 1 lượt gọi, tối đa 2 vòng. Cả lần bấm tối đa 3 lượt, tính cả lượt gọi model kế tiếp. Lượt bị 429 không tính (D-39). Gặp `bat-dau` vượt mức thì dừng đọc ngay, lúc đó request chưa gửi
 - [ ] Mỗi vòng gửi tối đa 3 bài ít lỗi nhất, xin 6 phương án cho mỗi câu sai. Đủ 3 bài đạt thì dừng ngay, không gọi thêm
 - [ ] `ghepCau` chấm cả bài bằng luật thơ lẫn `kiemLoiChuc`, ưu tiên giữ nhiều câu gốc nhất. Không cách ghép nào đạt thì bài đó vẫn là hỏng
 - [ ] Vòng 2 chọn lại 3 bài ít lỗi nhất trong các bài còn hỏng. Bài đã sửa ở vòng 1 thì dùng cả phương án cũ lẫn mới, nên nâng mức cắt trong `ghepCau` từ 8 lên 12 phương án mỗi câu
@@ -638,8 +650,9 @@
 - [ ] In thời gian từ lúc gọi tới chữ đầu tiên của từng lượt, để chỉnh lại hạn 15 giây chuyển sang dự phòng của thơ (D-37)
 - [ ] In trước số lượt tối đa sẽ dùng, tối đa 180 (3 cách × 2 thể × 10 lần × 3 lượt), và in số lượt thật đã dùng. Chạm 180 thì dừng
 - [ ] Có nghỉ để không quá 15 lượt mỗi phút, tính chung cho cả ba cách. Chạy đủ mất ít nhất 12 phút. Thời gian nghỉ không tính vào thời gian ra bài
-- [ ] Chỉ đo model chính, tắt model dự phòng, để kết quả không lẫn hai model. Lượt gọi lỗi thì đếm riêng, không tính là thơ sai luật
-- [ ] Ghi mọi bài thơ ra `do-tho/`, kèm cách, thể, vòng đạt và lỗi, để bạn đọc chấm độ hay. Thư mục này nằm trong `.gitignore`
+- [ ] Đo riêng từng model bằng `chiModel`, để kết quả không lẫn model. Mặc định là `gemini-3.5-flash-lite`, có tùy chọn chọn model khác. Lượt gọi lỗi thì đếm riêng, không tính là thơ sai luật
+- [ ] Đo `gemini-3.5-flash-lite` trước. Model mạnh nào chạy ổn khi thử lại bằng `kiem-tra-key` thì mới so thêm, với cách viết tốt nhất. Mỗi model này chỉ có 5 lượt mỗi phút và 20 lượt mỗi ngày, nên chắc chắn được khoảng 6 lần chạy mỗi ngày, và phải nghỉ theo mức 5 lượt mỗi phút (D-41)
+- [ ] Ghi mọi bài thơ ra `do-tho/`, kèm model, cách, thể, vòng đạt và lỗi, để bạn đọc chấm độ hay. Thư mục này nằm trong `.gitignore`
 - [ ] Với cách c, đếm số bài có `van` đứng trước `cau` và số bài dùng đúng tiếng đã chọn
 - [ ] Không chạy trong CI, không nằm trong `npm test`
 
@@ -657,7 +670,7 @@
 
 **Điểm cần bạn quyết:**
 - **Trước khi đo (đã chốt 2026-12-29):** mức “cao hơn” của cách b và c là `MEDIUM`. Hai vòng sửa của cả ba cách cũng dùng `MEDIUM`.
-- **Sau khi đo:** chọn cách a, b hay c, ghi vào `docs/decisions.md`. Không có mặc định, G1-24 chờ quyết định này.
+- **Sau khi đo:** chọn cách a, b hay c, và thơ có nên chạy nhóm mạnh trước không, ghi vào `docs/decisions.md`. Không có mặc định, G1-24 chờ quyết định này.
 - Nếu ở cách tốt nhất, sau sửa vẫn dưới 80% lần chạy lục bát có ít nhất 1 bài đạt thì dừng để bàn cách chỉnh prompt hoặc đổi model. Mặc định: không làm tiếp G1-24 khi chưa bàn.
 
 ## Task G1-17: Đọc dần và chọn bản
@@ -711,7 +724,7 @@
 
 ## Task G1-18: API văn xuôi
 
-**Description:** `POST /api/loi-chuc` trả NDJSON theo bảng sự kiện trong plan. Route mỏng, luật nằm ở `src/lib`. Dạng dữ liệu để trong `su-kien.ts` cho cả hai phía.
+**Description:** `POST /api/loi-chuc` trả NDJSON theo bảng sự kiện trong plan. Route mỏng, luật nằm ở `src/lib`. Dạng dữ liệu để trong `su-kien.ts` cho cả hai phía. Gọi `goiAi` với `nhom: ["nhanh"]` (D-42).
 
 **Skill**: `api-and-interface-design`, `security-and-hardening`
 
@@ -886,7 +899,7 @@
 
 **Acceptance criteria:**
 - [ ] Chạy đúng cách và mức suy nghĩ đã ghi trong `docs/decisions.md` sau G1-16. Chưa có quyết định thì chưa làm việc này
-- [ ] Mọi bài đều qua `kiemLoiChuc` và luật thơ, kể cả bài vừa ghép câu, và bài AI viết phải đủ 4 câu. Tối đa 2 vòng sửa, 3 lượt gọi, tổng không quá 40 giây. Sau 15 giây chưa nhận được chữ nào thì sang dự phòng (D-37), lượt đó vẫn tính vào 3 lượt
+- [ ] Mọi bài đều qua `kiemLoiChuc` và luật thơ, kể cả bài vừa ghép câu, và bài AI viết phải đủ 4 câu. Tối đa 2 vòng sửa, 3 lượt gọi, tổng không quá 40 giây. Gọi `goiAi` với `nhom: ["nhanh", "manh"]` (D-41), trừ khi G1-16 cho kết quả khác. Sau 15 giây chưa nhận được chữ nào thì sang model kế (D-37), lượt đó vẫn tính vào 3 lượt. Lượt bị 429 thì không tính (D-39)
 - [ ] Tứ tuyệt hỏng thì trả `goiY: "luc-bat"`. Lục bát hỏng thì trả văn xuôi với `the` là `van-xuoi`
 - [ ] **Bài sai luật không bao giờ được gửi với `the` là `luc-bat` hoặc `tu-tuyet`**
 

@@ -28,8 +28,8 @@ AI viết 6 bài, code chấm. Bài đạt hiện ngay. Bài sai thì xin AI nhi
 - Miền Nam: mai vàng, bánh tét; tránh chuối, cam, lê. Miền Bắc: đào, bánh chưng. Miền Trung: mai, bánh tét; tránh đu đủ.
 
 ## Gói miễn phí
-- Gemini: model chính và dự phòng đọc từ `.env.local`. Hạn mức xem trong AI Studio, khoảng 500 lượt mỗi ngày và 15 lượt mỗi phút. Không gắn thẻ thanh toán vào dự án Google Cloud.
-- Thứ tự khi lỗi hoặc hết lượt: model chính → model dự phòng → câu viết sẵn.
+- Gemini: hai danh sách model, nhanh và mạnh, đọc từ biến môi trường. Hạn mức xem trong AI Studio: mỗi model nhanh khoảng 500 lượt mỗi ngày và 15 lượt mỗi phút, mỗi model mạnh khoảng 20 lượt mỗi ngày và 5 lượt mỗi phút. Không gắn thẻ thanh toán vào dự án Google Cloud.
+- Thứ tự khi lỗi hoặc hết lượt: model nhanh kế tiếp → nhóm mạnh (chỉ với thơ) → câu viết sẵn (D-41, D-42).
 - Hạn mức reset 15:00 giờ Việt Nam, nên đêm giao thừa và sáng mùng 1 xài chung. Có nút “Viết sẵn cho giao thừa”: lưu thiệp trên máy để gửi sau.
 - Link mời `?m=...` mới gọi được AI. Không có mã vẫn xem thiệp và dùng câu có sẵn.
 - Điều khoản gói miễn phí của Gemini: không gửi thông tin cá nhân hay nhạy cảm, và app không hướng tới người dưới 18 tuổi. Vì vậy: tên người nhận không gửi đi, dưới ô kể chuyện có dòng “Đừng ghi tên thật, số điện thoại hay chuyện quá riêng”, và lần đầu dùng AI phải xác nhận đủ 18 tuổi. Người dưới 18 dùng câu có sẵn.

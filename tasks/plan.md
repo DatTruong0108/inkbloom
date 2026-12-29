@@ -40,11 +40,11 @@ Trang tĩnh "/" (hiện được khi chưa có JS)
      │
      └─ Viết lời chúc ────► POST /api/loi-chuc
         (KHÔNG có tên         1. zod, mã mời, dò chuyện nặng (trúng thì dừng, không gọi AI)
-         người nhận)          2. promptLoiChuc() ──────────────────────────► model chính
+         người nhận)          2. promptLoiChuc() ──────────────────────────► model nhanh
                               3. đọc JSON dần từng bản ◄──────────────────── (stream)
                               4. kiemLoiChuc / lucBat / tuTuyet
         ◄── NDJSON ────────── 5. bản nào đạt thì gửi ngay bản đó
-     thay {ten} tại máy       6. chậm hoặc lỗi ► model dự phòng ► câu viết sẵn
+     thay {ten} tại máy       6. chậm hoặc lỗi ► model kế tiếp ► câu viết sẵn
      │
      └─ Tạo thiệp ─► maHoa() ─► link /thiep/[ma] ─► trang xem, phong bao
                                 └─ /thiep/[ma]/anh ─► PNG, cache một năm
@@ -78,7 +78,7 @@ Lỗi trước khi bắt đầu trả JSON thường `{ error: { code, message }
 | Thiếu so với `YEU-CAU-PLAN.md` | `docs/tham-khao/`, `scripts/kho.mjs`, lệnh `npm run kho`, trường `idDap` trong `cam-nang.json`. Có đủ trong `Downloads/inkbloom.zip` |
 | Chưa có | CI, Prettier, đo độ phủ, Playwright, `vercel.json`, `public/nen/` |
 | Môi trường chạy | Máy đang dùng Node 26.5, CI yêu cầu Node 22. Chưa có `.nvmrc` |
-| Biến môi trường | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODEL_DU_PHONG`, `MA_MOI`. Chưa có `.env.local` |
+| Biến môi trường | `GEMINI_API_KEY`, `GEMINI_MODEL_NHANH`, `GEMINI_MODEL_MANH`, `MA_MOI` (D-38) |
 | Nhánh | `main`, sạch. Repo công khai, `main` chưa được bảo vệ |
 | Tài khoản | Đã có Google AI Studio và Vercel (góp ý vòng 2). Chưa có Cloudflare, không cần |
 
@@ -466,7 +466,7 @@ Việc 35, 36, 37 là rà soát: lỗi nào cần sửa quá 5 file thì tách t
 
 | Mã | Rủi ro | Mức | Cách giảm |
 | --- | --- | --- | --- |
-| R-01 | **Hết hạn mức Gemini đêm giao thừa.** Đã xem trong AI Studio ngày 2026-12-29: mỗi model 500 lượt mỗi ngày và 15 lượt mỗi phút, hai model cộng lại 1.000 lượt mỗi ngày. Reset lúc 15:00 giờ Việt Nam, nên đêm giao thừa 5/2/2027 và sáng mùng 1 dùng chung. Hạn mức tính theo dự án, tạo thêm key không tăng. Google có thể đổi con số, nên xem lại trước khi ra mắt | **Cao** | “Viết sẵn cho giao thừa” (31). Model dự phòng rồi tới câu viết sẵn (15, 18). Ghi rõ `attempts: 1` và đếm request trong test (D-06). Thơ tối đa 3 lượt mỗi lần bấm (D-32). Đo thơ ở G1-16 tốn tới 180 lượt trong ngày, nên không chạy sát Tết. Giả lập quá tải (37). Bạn xem hạn mức thật ở chốt chặn A |
+| R-01 | **Hết hạn mức Gemini đêm giao thừa.** Đã xem trong AI Studio ngày 2026-12-29: mỗi model 500 lượt mỗi ngày và 15 lượt mỗi phút, hai model Lite cộng lại 1.000 lượt mỗi ngày. Thêm 4 model mạnh, mỗi model 20 lượt mỗi ngày và 5 lượt mỗi phút, nhưng hay chậm hoặc quá tải (D-41). Reset lúc 15:00 giờ Việt Nam, nên đêm giao thừa 5/2/2027 và sáng mùng 1 dùng chung. Hạn mức tính theo dự án, tạo thêm key không tăng. Google có thể đổi con số, nên xem lại trước khi ra mắt | **Cao** | “Viết sẵn cho giao thừa” (31). Model dự phòng rồi tới câu viết sẵn (15, 18). Ghi rõ `attempts: 1` và đếm request trong test (D-06). Thơ tối đa 3 lượt mỗi lần bấm (D-32). Đo thơ ở G1-16 tốn tới 180 lượt trong ngày, nên không chạy sát Tết. Giả lập quá tải (37). Bạn xem hạn mức thật ở chốt chặn A |
 | R-02 | **Zalo chặn tải ảnh.** Đã xảy ra trên iPhone 17 Pro Max, iOS 27.2.1 (2026-12-29): nhấn giữ và tải thẳng đều không được, mở bằng Safari thì lưu được. Android chưa thử | **Cao** | Trong Zalo trên iPhone, đường chính là “Mở bằng Safari” kèm hướng dẫn, và copy link (29). Bảng chia sẻ của điện thoại trong Zalo **chưa thử**, chạy được thì thành đường chính |
 | R-03 | **Thơ AI ít bài đạt luật**, nhất là tứ tuyệt | **Cao** | Ghép câu (41). Đo sớm ba cách rồi chọn (16). Nếu ở cách tốt nhất, sau sửa, dưới 80% lượt lục bát có ít nhất 1 bài đạt thì dừng để bàn trước khi làm 24. Luôn có đường lui sang văn xuôi |
 | R-04 | **Câu chưa duyệt kịp.** Hiện 6 trong 9 nhóm chưa có câu nào | **Cao** | Chốt chặn tự động (13). Bạn duyệt nhóm “Dùng cho ai cũng được” trước chốt chặn B. [TẠM HOÃN] Nhóm “Nhà có tang”. Không kịp thì các nhóm liên quan vẫn ở “Sắp có” |

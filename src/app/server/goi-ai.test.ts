@@ -1,11 +1,14 @@
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { inspect } from "node:util";
-import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { goiAi, LoiGoiAi, ThinkingLevel, type YeuCauAi } from "./goi-ai";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { ThinkingLevel, type LoiGoiAi as KieuLoi, type YeuCauAi } from "./goi-ai";
 
 const CHINH = "gemini-3.5-flash-lite";
 const DU_PHONG = "gemini-3.1-flash-lite";
+const FLASH = "gemini-3.8-flash";
+const HYDROGEN = "gemini-4-hydrogen";
+const MODEL_LA = "gemini-chua-co-trong-bang";
 const PROMPT = "chuyện riêng của người gửi";
 const CHU_AI = "chữ AI vừa viết";
 const KEY = "khoa-gia";
@@ -45,37 +48,45 @@ const loi =
   (res) =>
     res.writeHead(ma, { "Content-Type": "application/json" }).end(JSON.stringify({ error: { code: ma, message: `${PROMPT} ${KEY}`, ...them } }));
 
+// Danh sách model đang tạm nghỉ nằm trong module, nên mỗi test nạp lại module để không ảnh hưởng nhau.
+let goiAi: typeof import("./goi-ai").goiAi;
+let LoiGoiAi: typeof import("./goi-ai").LoiGoiAi;
 const chay = async (them: Partial<YeuCauAi> = {}) => {
   const ra: string[] = [];
   let chu = "";
   let hong: unknown;
   try {
-    for await (const s of goiAi({ prompt: PROMPT, dang: DANG, han: { tong: 4000 }, huy: new AbortController().signal, ...them })) {
+    for await (const s of goiAi({ nhom: ["nhanh", "manh"], prompt: PROMPT, dang: DANG, han: { tong: 4000 }, huy: new AbortController().signal, ...them })) {
       if (s.loai === "bat-dau") {
         ra.push(s.model);
         chu = "";
-      } else chu += s.chu;
+      } else if (s.loai === "chu") chu += s.chu;
+      else hetLuot.push(s.model);
     }
   } catch (e) {
     hong = e;
   }
-  return { batDau: ra, chu, hong: hong as LoiGoiAi | undefined };
+  return { batDau: ra, chu, hong: hong as KieuLoi | undefined };
 };
 
 let log: string[] = [];
+let hetLuot: string[] = [];
 beforeAll(() => new Promise<void>((xong) => server.listen(0, "127.0.0.1", xong)));
 afterAll(() => {
   server.closeAllConnections();
   server.close();
 });
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
+  ({ goiAi, LoiGoiAi } = await import("./goi-ai"));
   nhan = [];
   log = [];
-  traLoi = { [CHINH]: tot, [DU_PHONG]: tot };
+  hetLuot = [];
+  traLoi = { [CHINH]: tot, [DU_PHONG]: tot, [FLASH]: tot, [HYDROGEN]: tot, [MODEL_LA]: tot };
   vi.stubEnv("GOOGLE_GEMINI_BASE_URL", `http://127.0.0.1:${(server.address() as AddressInfo).port}`);
   vi.stubEnv("GEMINI_API_KEY", KEY);
-  vi.stubEnv("GEMINI_MODEL", CHINH);
-  vi.stubEnv("GEMINI_MODEL_DU_PHONG", DU_PHONG);
+  vi.stubEnv("GEMINI_MODEL_NHANH", `${CHINH},${DU_PHONG}`);
+  vi.stubEnv("GEMINI_MODEL_MANH", "");
   for (const kieu of ["log", "info", "warn", "error", "debug"] as const) vi.spyOn(console, kieu).mockImplementation((...a) => void log.push(a.join(" ")));
 });
 afterEach(() => {
@@ -95,27 +106,189 @@ test("văn xuôi: gửi JSON Schema, không gửi mức suy nghĩ hay giới h�
   expect(JSON.stringify(nhan[0].than.contents)).toContain(PROMPT);
 });
 
-test("mức suy nghĩ theo từng model, model ngoài bảng thì bỏ và chỉ tốn 1 request", async () => {
-  traLoi[CHINH] = loi(500);
-  const r = await chay({ mucSuyNghi: { chinh: ThinkingLevel.MEDIUM, duPhong: ThinkingLevel.HIGH } });
+test("mức suy nghĩ chọn riêng từng model, model ngoài bảng thì bỏ và chỉ tốn 1 request", async () => {
+  vi.stubEnv("GEMINI_MODEL_NHANH", `${CHINH},${DU_PHONG},${MODEL_LA}`);
+  traLoi[CHINH] = traLoi[DU_PHONG] = loi(500);
+  const r = await chay({ mucSuyNghi: (m) => (m === CHINH ? ThinkingLevel.MEDIUM : ThinkingLevel.HIGH) });
   expect(r.hong).toBeUndefined();
-  expect(model()).toEqual([CHINH, DU_PHONG]);
+  expect(model()).toEqual([CHINH, DU_PHONG, MODEL_LA]);
   expect(nhan[0].than.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "MEDIUM" });
-  expect(nhan[1].than.generationConfig).toEqual({ responseMimeType: "application/json", responseJsonSchema: DANG });
+  expect(nhan[1].than.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "HIGH" });
+  expect(nhan[2].than.generationConfig).toEqual({ responseMimeType: "application/json", responseJsonSchema: DANG });
 });
 
-test("mức của model chính không lan sang dự phòng", async () => {
-  vi.stubEnv("GEMINI_MODEL", DU_PHONG);
-  vi.stubEnv("GEMINI_MODEL_DU_PHONG", CHINH);
-  traLoi[DU_PHONG] = loi(500);
-  await chay({ mucSuyNghi: { chinh: ThinkingLevel.MEDIUM } });
-  expect(nhan.map((n) => n.than.generationConfig.thinkingConfig)).toEqual([undefined, undefined]);
+test("mức chọn cho một model không lan sang model khác", async () => {
+  traLoi[CHINH] = loi(500);
+  await chay({ mucSuyNghi: (m) => (m === CHINH ? ThinkingLevel.MEDIUM : undefined) });
+  expect(nhan.map((n) => n.than.generationConfig.thinkingConfig)).toEqual([{ thinkingLevel: "MEDIUM" }, undefined]);
 });
 
-test("mức model không nhận thì bỏ", async () => {
-  await chay({ mucSuyNghi: { chinh: ThinkingLevel.XHIGH } });
+test("mức model không nhận thì bỏ, nhóm mạnh về mức thấp", async () => {
+  await chay({ mucSuyNghi: () => ThinkingLevel.XHIGH });
   expect(model()).toEqual([CHINH]);
   expect(nhan[0].than.generationConfig).not.toHaveProperty("thinkingConfig");
+  await chay({ chiModel: FLASH, mucSuyNghi: () => ThinkingLevel.MINIMAL });
+  expect(nhan[1].than.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "LOW" });
+});
+
+test("không chọn mức thì nhóm mạnh suy nghĩ ở mức thấp", async () => {
+  for (const m of [FLASH, "gemini-3.6-flash", "gemini-helium", HYDROGEN]) {
+    traLoi[m] = tot;
+    await chay({ chiModel: m });
+  }
+  expect(nhan.map((n) => n.than.generationConfig.thinkingConfig)).toEqual(Array(4).fill({ thinkingLevel: "LOW" }));
+});
+
+test.each<[YeuCauAi["nhom"], string[]]>([
+  [
+    ["nhanh", "manh"],
+    [CHINH, DU_PHONG, FLASH, HYDROGEN],
+  ],
+  [
+    ["manh", "nhanh"],
+    [FLASH, HYDROGEN, CHINH, DU_PHONG],
+  ],
+  [["nhanh"], [CHINH, DU_PHONG]],
+])("nhóm %j chạy đúng thứ tự, không gọi nhóm ngoài danh sách", async (nhom, thuTu) => {
+  vi.stubEnv("GEMINI_MODEL_MANH", `${FLASH},${HYDROGEN}`);
+  for (const m of thuTu) traLoi[m] = loi(500);
+  expect((await chay({ nhom })).hong).toMatchObject({ ma: "AI_HONG", model: thuTu.at(-1) });
+  expect(model()).toEqual(thuTu);
+});
+
+test("danh sách bỏ khoảng trắng, mục trống và model trùng", async () => {
+  vi.stubEnv("GEMINI_MODEL_NHANH", ` ${CHINH} ,, ${CHINH},`);
+  vi.stubEnv("GEMINI_MODEL_MANH", `${CHINH}, ${FLASH} `);
+  traLoi[CHINH] = traLoi[FLASH] = loi(500);
+  await chay();
+  expect(model()).toEqual([CHINH, FLASH]);
+});
+
+test("một nhóm trống thì vẫn chạy nhóm kia", async () => {
+  vi.stubEnv("GEMINI_MODEL_NHANH", "");
+  vi.stubEnv("GEMINI_MODEL_MANH", FLASH);
+  expect((await chay()).batDau).toEqual([FLASH]);
+});
+
+describe("tạm nghỉ sau khi 429", () => {
+  const PHUT = 60_000;
+  let lech = 0;
+  beforeEach(() => {
+    lech = 0;
+    const that = Date.now.bind(Date);
+    vi.spyOn(Date, "now").mockImplementation(() => that() + lech);
+    traLoi[CHINH] = loi(429);
+  });
+  const goi = async () => {
+    nhan = [];
+    await chay();
+    return model();
+  };
+
+  test("lần đầu nghỉ 1 phút, nghỉ xong vẫn 429 thì nghỉ 15 phút", async () => {
+    expect(await goi()).toEqual([CHINH, DU_PHONG]);
+    lech = 0.9 * PHUT;
+    expect(await goi()).toEqual([DU_PHONG]);
+    lech = 1.1 * PHUT;
+    expect(await goi()).toEqual([CHINH, DU_PHONG]);
+    lech = 15 * PHUT;
+    expect(await goi()).toEqual([DU_PHONG]);
+    lech = 16.5 * PHUT;
+    expect(await goi()).toEqual([CHINH, DU_PHONG]);
+  });
+
+  test("chạy lại được thì lần 429 sau chỉ nghỉ 1 phút", async () => {
+    await goi();
+    lech = 1.1 * PHUT;
+    traLoi[CHINH] = tot;
+    expect(await goi()).toEqual([CHINH]);
+    traLoi[CHINH] = loi(429);
+    await goi();
+    lech = 2.3 * PHUT;
+    expect(await goi()).toEqual([CHINH, DU_PHONG]);
+  });
+
+  test("hai người cùng bị 429 một lúc thì vẫn chỉ nghỉ 1 phút", async () => {
+    await Promise.all([chay(), chay()]);
+    expect(model().filter((m) => m === CHINH)).toHaveLength(2);
+    lech = 1.1 * PHUT;
+    expect(await goi()).toEqual([CHINH, DU_PHONG]);
+  });
+
+  test("lượt bắt đầu trước lần 429 mà chạy xong sau thì không xóa thời gian nghỉ", async () => {
+    traLoi[CHINH] = (res) => void setTimeout(() => tot(res), 500);
+    const chayTruoc = chay();
+    await vi.waitFor(() => expect(model()).toEqual([CHINH]));
+    traLoi[CHINH] = loi(429);
+    await chay();
+    expect((await chayTruoc).batDau).toEqual([CHINH]);
+    expect(await goi()).toEqual([DU_PHONG]);
+  });
+
+  test("vẫn có lượt chạy được sau kỳ nghỉ trước thì 429 chỉ nghỉ 1 phút, bị lại mới nghỉ 15 phút", async () => {
+    await goi();
+    lech = 1.1 * PHUT;
+    nhan = [];
+    traLoi[CHINH] = (res) => void setTimeout(() => tot(res), 500);
+    const chayTruoc = chay();
+    await vi.waitFor(() => expect(model()).toEqual([CHINH]));
+    traLoi[CHINH] = loi(429);
+    await chay();
+    expect((await chayTruoc).batDau).toEqual([CHINH]);
+    expect(await goi()).toEqual([DU_PHONG]);
+    lech = 2.3 * PHUT;
+    expect(await goi()).toEqual([CHINH, DU_PHONG]);
+    lech = 10 * PHUT;
+    expect(await goi()).toEqual([DU_PHONG]);
+  });
+
+  test("model kế vừa bị request khác làm hết lượt thì bỏ qua", async () => {
+    vi.stubEnv("GEMINI_MODEL_MANH", FLASH);
+    traLoi[CHINH] = (res) => void setTimeout(() => loi(500)(res), 500);
+    traLoi[DU_PHONG] = loi(429);
+    const dangCho = chay();
+    await chay({ chiModel: DU_PHONG });
+    expect((await dangCho).batDau).toEqual([CHINH, FLASH]);
+    expect(model().filter((m) => m === DU_PHONG)).toHaveLength(1);
+  });
+
+  test("mọi model đang nghỉ thì báo hết lượt ngay, không gửi request", async () => {
+    traLoi[DU_PHONG] = loi(429);
+    await goi();
+    nhan = [];
+    expect((await chay()).hong).toMatchObject({ ma: "HET_LUOT" });
+    expect(nhan).toEqual([]);
+  });
+
+  test("lỗi khác 429 thì không nghỉ", async () => {
+    traLoi[CHINH] = loi(500);
+    await goi();
+    expect(await goi()).toEqual([CHINH, DU_PHONG]);
+  });
+
+  test("chiModel không xét đang nghỉ", async () => {
+    await goi();
+    nhan = [];
+    await chay({ chiModel: CHINH });
+    expect(model()).toEqual([CHINH]);
+  });
+});
+
+test("chỉ đổi vì chậm một lần, model sau được chạy tới hạn tổng", async () => {
+  vi.stubEnv("GEMINI_MODEL_MANH", FLASH);
+  traLoi[CHINH] = traLoi[DU_PHONG] = treo;
+  const r = await chay({ han: { doiModel: 300, tong: 1200 } });
+  expect(r.hong).toMatchObject({ ma: "QUA_HAN", model: DU_PHONG });
+  expect(model()).toEqual([CHINH, DU_PHONG]);
+});
+
+test("429 không tính là đổi vì chậm", async () => {
+  vi.stubEnv("GEMINI_MODEL_MANH", FLASH);
+  traLoi[CHINH] = loi(429);
+  traLoi[DU_PHONG] = treo;
+  const r = await chay({ han: { doiModel: 300, tong: 4000 } });
+  expect(r).toMatchObject({ batDau: [CHINH, DU_PHONG, FLASH], hong: undefined });
+  expect(hetLuot).toEqual([CHINH]);
 });
 
 test("luôn 429: đúng 1 request mỗi model, báo hết lượt", async () => {
@@ -123,6 +296,7 @@ test("luôn 429: đúng 1 request mỗi model, báo hết lượt", async () => 
   const r = await chay();
   expect(model()).toEqual([CHINH, DU_PHONG]);
   expect(r.hong).toMatchObject({ ma: "HET_LUOT", http: 429, model: DU_PHONG });
+  expect(hetLuot).toEqual([CHINH, DU_PHONG]);
 });
 
 test("SDK không tự gửi thêm request để viết tiếp khi câu trả lời kèm continuationToken", async () => {
@@ -198,7 +372,15 @@ test("hạn tổng tính chung cho cả hai model", async () => {
 
 test("không có dự phòng thì hạn đổi model không cắt model chính", async () => {
   traLoi[CHINH] = (res) => void setTimeout(() => tot(res), 600);
-  expect((await chay({ duPhong: false, han: { doiModel: 300, tong: 4000 } })).hong).toBeUndefined();
+  expect((await chay({ chiModel: CHINH, han: { doiModel: 300, tong: 4000 } })).hong).toBeUndefined();
+});
+
+test("model kế vừa bị request khác làm hết lượt thì hạn đổi model không cắt model đang chạy", async () => {
+  traLoi[CHINH] = (res) => void setTimeout(() => tot(res), 600);
+  traLoi[DU_PHONG] = loi(429);
+  const dangCho = chay({ han: { doiModel: 300, tong: 4000 } });
+  await chay({ chiModel: DU_PHONG });
+  expect(await dangCho).toEqual({ batDau: [CHINH], chu: '{"ban":["a"]}', hong: undefined });
 });
 
 test("người dùng rời trang: hủy request, không gọi dự phòng", async () => {
@@ -231,14 +413,15 @@ test("đã hủy từ trước thì không gửi request nào", async () => {
 
 test("nơi gọi ngừng đọc giữa chừng thì request bị hủy", async () => {
   traLoi[CHINH] = viet1ManhRoiTreo;
-  for await (const s of goiAi({ prompt: PROMPT, dang: DANG, han: { tong: 4000 }, huy: new AbortController().signal })) if (s.loai === "chu") break;
+  for await (const s of goiAi({ nhom: ["nhanh", "manh"], prompt: PROMPT, dang: DANG, han: { tong: 4000 }, huy: new AbortController().signal }))
+    if (s.loai === "chu") break;
   await nhan[0].dut;
   expect(model()).toEqual([CHINH]);
 });
 
 test.each([
   ["GEMINI_API_KEY", "THIEU_KEY"],
-  ["GEMINI_MODEL", "THIEU_MODEL"],
+  ["GEMINI_MODEL_NHANH", "THIEU_MODEL"], // nhóm mạnh trong test vốn đang trống
 ])("%s trống thì báo %s, không gửi request", async (bien, ma) => {
   for (const giaTri of ["", "  ", undefined]) {
     vi.stubEnv(bien, giaTri);
@@ -247,21 +430,18 @@ test.each([
   expect(nhan).toEqual([]);
 });
 
-test.each([
-  ["trống", ""],
-  ["chưa đặt", undefined],
-  ["trùng model chính", ` ${CHINH} `],
-])("GEMINI_MODEL_DU_PHONG %s thì coi như không có", async (_, giaTri) => {
-  vi.stubEnv("GEMINI_MODEL_DU_PHONG", giaTri);
+test("nhóm chỉ còn một model thì hỏng là báo lỗi luôn", async () => {
+  vi.stubEnv("GEMINI_MODEL_NHANH", CHINH);
+  vi.stubEnv("GEMINI_MODEL_MANH", undefined);
   traLoi[CHINH] = loi(500);
   expect((await chay()).hong).toMatchObject({ ma: "AI_HONG", http: 500 });
   expect(model()).toEqual([CHINH]);
 });
 
-test("duPhong: false thì chỉ gọi model chính", async () => {
-  traLoi[CHINH] = loi(500);
-  await chay({ duPhong: false });
-  expect(model()).toEqual([CHINH]);
+test("chiModel thì chỉ gọi đúng model đó", async () => {
+  traLoi[FLASH] = loi(500);
+  expect((await chay({ chiModel: FLASH })).hong).toMatchObject({ ma: "AI_HONG", model: FLASH });
+  expect(model()).toEqual([FLASH]);
 });
 
 test.each<[string, number, TraLoi]>([
