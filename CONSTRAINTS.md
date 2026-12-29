@@ -1,0 +1,63 @@
+# Ngưỡng chất lượng
+
+Xem lại lần cuối: 2026-12-29, lập từ `docs/YEU-CAU-PLAN.md` mục 3 và 5. Chủ dự án giữ file này.
+
+Đọc trước khi viết code. Code chưa đạt thì sửa code, không nới ngưỡng. Muốn nới phải hỏi chủ dự án, kèm số đo.
+
+## Sàn, luôn áp dụng
+
+Kiểm bằng `node scripts/kiem-san.mjs`, đã nằm trong `npm run check:fast`. So mọi thay đổi với `main`, kể cả phần chưa commit.
+
+- Không tắt công cụ kiểm: `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `prettier-ignore`, `v8 ignore` và tương tự
+- Không bỏ qua, xóa hay bớt test: `.skip`, `.only`, `.todo`, xóa file test, bớt `expect`
+- Không để code dở: hàm chưa làm, `catch` rỗng, `TODO` không ghi lý do. Có lý do thì viết `TODO(lý do):`
+- Không để lộ key hay mã mời: trong code, tài liệu, test, hoặc file `.env*`
+- Không nới file này để cho qua
+
+## Đang chặn
+
+| Mục | Ngưỡng | Lệnh kiểm | Chạy lúc | Vì sao |
+| --- | --- | --- | --- | --- |
+| Kiểu dữ liệu | Tối đa 0 lỗi, strict | `npm run typecheck` | `check:fast` | Bắt lỗi trước khi chạy |
+| Lint | Tối đa 0 lỗi và cảnh báo | `npm run lint -- --max-warnings=0` | `check:fast` | Luật của Next và React do bên ngoài viết, cảnh báo để lại thì không ai đọc |
+| Format | Tối đa 0 file lệch | `npx prettier --check .` | `check:fast` | Diff chỉ còn thay đổi thật |
+| Sàn | Tối đa 0 vi phạm | `node scripts/kiem-san.mjs` | `check:fast` | Chặn cách đi tắt cho xanh |
+| Unit test | Tối đa 0 test hỏng | `npm test` | `check:task` | Giữ luật thơ, từ kiêng, xưng hô, link thiệp |
+| Build production | Build xong, không lỗi | `npm run build` | `check:full` | Vercel dùng đúng lệnh này |
+
+`check:fast` chạy sau mỗi lần sửa. `check:task` chạy khi xong một việc. `check:full` chạy cuối giai đoạn và trong CI. Kiểm hỏng thì dừng, không chỉ cảnh báo.
+
+## Đã chốt ngưỡng, chờ cổng
+
+Các dòng này **chưa được kiểm tự động**. Làm xong việc ghi ở cột “Cổng” thì chuyển dòng lên bảng trên, giữ nguyên tên mục, kèm lệnh kiểm.
+
+| Mục | Ngưỡng | Công cụ dự kiến | Cổng | Vì sao |
+| --- | --- | --- | --- | --- |
+| Độ phủ `src/lib` | Từ 90% | Vitest, V8 | G1-04 | Luật thơ và từ kiêng nằm ở đây, sai là hiện chữ sai cho người dùng |
+| Quét key trong lịch sử git | Tối đa 0 key | gitleaks, luôn che giá trị | G1-05 | Repo công khai |
+| Lỗ hổng trong gói | Tối đa 0 lỗi mức cao trở lên | `npm audit` | G1-05 | Mức thấp hơn phần lớn là nhiễu |
+| Tiếp cận theo axe | Tối đa 0 lỗi | axe, chạy trong Playwright | G1-06 | Người lớn tuổi cũng dùng app |
+| Lighthouse Performance | Từ 95 | Lighthouse mobile, trung vị nhiều lần đo | G1-07 | Phần lớn mở trong Zalo, máy tầm trung, mạng 4G |
+| Lighthouse Accessibility | Từ 95 | Lighthouse mobile | G1-07 | Như trên |
+| Lighthouse Best Practices | Từ 95 | Lighthouse mobile | G1-07 | Như trên |
+| LCP | Tối đa 2,0 giây | Lighthouse mobile | G1-07 | Người mở link trong Zalo thoát nhanh nếu trang trống |
+| CLS | Tối đa 0,05 | Lighthouse mobile | G1-07 | Tránh nhảy chữ khi font tải xong |
+| TBT | Tối đa 150 ms | Lighthouse mobile | G1-07 | Thay cho INP khi đo trong lab |
+| JavaScript lần đầu | Tối đa 175 KB gzip, không tính polyfill | `npm run do:js` | G1-07 | React và Next đã chiếm phần lớn, giữ chỗ còn lại cho app |
+| Cảnh ông đồ | Tối đa 12 KB nén | `npm run do:canh` | G1-22 | Phải tải xong trước khi người dùng cần |
+| INP trên máy thật | Tối đa 200 ms | Đo tay bằng Chrome DevTools | G1-36 | Không dùng analytics nên không đo tự động được |
+
+## Số đo hiện tại, chưa chặn
+
+| Số đo | Hôm nay | Hướng |
+| --- | --- | --- |
+| JavaScript của trang tạm | 140,1 KB gzip | theo dõi, ngưỡng ở bảng trên |
+
+Đo ngày 2026-12-29 trên bản build production của trang tạm. Đo lại ở G1-07.
+
+## Ngoại lệ
+
+Chỉ chủ dự án được thêm. Mã bắt đầu bằng `N`, phải có người duyệt và ngày hết hạn. Thêm dòng mới thì phần sàn báo đỏ cho tới khi dòng đó có trên `main`.
+
+| Mã | Luật | File | Lý do | Người duyệt | Hết hạn |
+| --- | --- | --- | --- | --- | --- |
