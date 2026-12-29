@@ -1,6 +1,6 @@
 // npm run check:fast            typecheck, lint, format, phần sàn của CONSTRAINTS.md
 // npm run check:task            thêm unit test. Thêm tên để chỉ chạy file test đó: npm run check:task -- goi-ai
-// npm run check:full            thêm độ phủ src/lib và build
+// npm run check:full            thêm độ phủ src/lib, build và e2e
 import { spawn } from "node:child_process";
 import { globSync, realpathSync } from "node:fs";
 
@@ -44,4 +44,7 @@ if (muc !== "fast") {
   const phu = muc === "full" && !file.length ? ["--coverage"] : [];
   dungNeuHong([await chay(["test", ...phu, ...file].join(" "), "node_modules/vitest/vitest.mjs", "run", ...phu, ...file)]);
 }
-if (muc === "full") dungNeuHong([await chay("build", "node_modules/next/dist/bin/next", "build")]);
+if (muc === "full") {
+  dungNeuHong([await chay("build", "node_modules/next/dist/bin/next", "build")]);
+  dungNeuHong([await chay("e2e", "scripts/e2e.mjs")]);
+}

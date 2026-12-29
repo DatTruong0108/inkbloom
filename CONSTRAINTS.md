@@ -27,6 +27,8 @@ Kiểm bằng `node scripts/kiem-san.mjs`, đã nằm trong `npm run check:fast`
 | Build production | Build xong, không lỗi | `npm run build` | `check:full` | Vercel dùng đúng lệnh này |
 | Quét key trong lịch sử git | Tối đa 0 key | `gitleaks git --redact --no-banner .` | CI | Repo công khai, xóa file rồi key vẫn còn trong lịch sử |
 | Lỗ hổng trong gói | Tối đa 0 lỗi mức cao trở lên | `npm audit --audit-level=high` | CI | Mức thấp hơn phần lớn là nhiễu |
+| Tiếp cận theo axe | Tối đa 0 lỗi, gồm cả nhóm khuyến nghị | `npm run e2e` | `check:full`, CI | Người lớn tuổi cũng dùng app |
+| Giao diện trên Chromium và WebKit | Tối đa 0 test hỏng ở 360, 390 và 1280px | `npm run e2e` | `check:full`, CI | Người dùng mở trên cả iPhone lẫn Android |
 
 `check:fast` chạy sau mỗi lần sửa. `check:task` chạy khi xong một việc. `check:full` chạy cuối giai đoạn và trong CI. Kiểm hỏng thì dừng, không chỉ cảnh báo.
 
@@ -36,7 +38,6 @@ Các dòng này **chưa được kiểm tự động**. Làm xong việc ghi ở
 
 | Mục | Ngưỡng | Công cụ dự kiến | Cổng | Vì sao |
 | --- | --- | --- | --- | --- |
-| Tiếp cận theo axe | Tối đa 0 lỗi | axe, chạy trong Playwright | G1-06 | Người lớn tuổi cũng dùng app |
 | Lighthouse Performance | Từ 95 | Lighthouse mobile, trung vị nhiều lần đo | G1-07 | Phần lớn mở trong Zalo, máy tầm trung, mạng 4G |
 | Lighthouse Accessibility | Từ 95 | Lighthouse mobile | G1-07 | Như trên |
 | Lighthouse Best Practices | Từ 95 | Lighthouse mobile | G1-07 | Như trên |

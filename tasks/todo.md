@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. G1-05 xong, chờ bạn khóa nhánh `main`. Việc kế tiếp là G1-06.
+**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. Xong G1-05, G1-06. Việc kế tiếp là G1-07.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -199,7 +199,7 @@
 
 - **Đã kiểm trên máy:** chạy đủ mọi bước trong WSL Ubuntu với Node 22.24 và npm 10.9, tất cả xanh, cộng lại chưa tới 30 giây. Lỗi kiểu làm typecheck và build đỏ. Key đã xóa khỏi code vẫn bị bắt trong lịch sử, báo cáo không chứa giá trị key. `actionlint` sạch.
 - **Đã kiểm trên GitHub:** PR #1 xanh cả 7 mục, khoảng 1 phút. PR #2 cố ý sai kiểu: Typecheck đỏ, Build bị bỏ qua, “CI passed” đỏ. Đã đóng PR #2 và xóa nhánh thử.
-- **Còn chờ bạn:** khóa nhánh `main` theo các bước ở trên.
+- **Đã khóa nhánh `main`** với mục bắt buộc `CI passed`. PR #1 đã merge.
 - **`npm ci --ignore-scripts`:** gói cài đặt không được tự chạy script trong CI. Build và test không cần script nào.
 - **Phiên bản gitleaks** ghi tay trong workflow, Dependabot không tự nâng.
 - **File ngoài danh sách:** `CONSTRAINTS.md` (hai dòng chuyển sang “Đang chặn”), `docs/decisions.md` (D-24, D-25).
@@ -212,13 +212,13 @@
 **Skill**: `browser-testing-with-devtools`, `accessibility-engineering`
 
 **Acceptance criteria:**
-- [ ] Chạy trên Chromium và WebKit ở 360, 390 và 1280px
-- [ ] Có hàm dùng chung: kiểm axe, kiểm không cuộn ngang, chặn mọi request ra ngoài máy
-- [ ] Trong CI chạy song song theo trình duyệt, hỏng thì lưu trace và ảnh chụp
+- [x] Chạy trên Chromium và WebKit ở 360, 390 và 1280px
+- [x] Có hàm dùng chung: kiểm axe, kiểm không cuộn ngang, chặn mọi request ra ngoài máy
+- [x] Trong CI chạy song song theo trình duyệt, hỏng thì lưu trace và ảnh chụp
 
 **Verification:**
-- [ ] `npm run e2e` xanh trên máy và trong CI
-- [ ] Manual check (đột biến): thêm một khối rộng 500px → test cuộn ngang đỏ ở 360px; hoàn tác
+- [ ] `npm run e2e` xanh trên máy và trong CI (đã xanh trên máy, CI chờ lần push kế tiếp)
+- [x] Manual check (đột biến): thêm một khối rộng 500px → test cuộn ngang đỏ ở 360px; hoàn tác
 
 **Dependencies:** G1-05
 
@@ -226,6 +226,17 @@
 - `playwright.config.ts`, `e2e/trang-chu.spec.ts`, `e2e/ho-tro.ts`, `.github/workflows/ci.yml`, `package.json`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Đã kiểm:** 24/24 test xanh trên Chromium và WebKit, ba cỡ màn hình, khoảng 20 giây kể cả build. Khối 500px làm test cuộn ngang đỏ ở 360 và 390px. Gọi mạng ngoài, lỗi JavaScript, chữ mờ, ảnh thiếu `alt` đều làm test đỏ trên cả hai trình duyệt.
+- **Đã thử đường chạy của CI** trên Linux với Node 22.24: WebKit 12/12 xanh. Chromium trên Linux chưa thử, chờ lần push kế tiếp.
+- **Không chạy cả bộ e2e bên trong WSL của máy này:** mạng WSL để chế độ `mirrored`, dò cổng đóng bị treo. `npm run e2e` từ Windows không bị ảnh hưởng.
+- **Không gọi Gemini thật:** test ép `GEMINI_API_KEY` và `MA_MOI` về rỗng, kể cả khi máy có `.env.local`.
+- **WebKit trên Windows** bị Smart App Control chặn, nên chạy trong WSL (D-27). Đã cài thư viện cho WebKit vào Ubuntu của WSL.
+- **File ngoài danh sách:** `scripts/e2e.mjs`, `scripts/kiem.mjs`, `vitest.config.mts` (không chạy nhầm file e2e), các file bỏ qua báo cáo, `CONSTRAINTS.md`, `docs/decisions.md`, `README.md`, `CLAUDE.md`.
+- **Cách push từ nay:** commit ở máy, push một lần khi hết giai đoạn A.
+- **Cho các việc giao diện:** import `test`, `expect` từ `e2e/ho-tro.ts`. Test có gọi AI thì chặn `/api/loi-chuc` bằng `page.route`.
 
 ## Task G1-07: Ngưỡng tốc độ và dung lượng
 
