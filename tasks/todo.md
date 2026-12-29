@@ -2,7 +2,7 @@
 
 **Kế hoạch tổng:** [plan.md](plan.md). Nguồn sự thật nghiệp vụ: `docs/KE-HOACH.md`. Yêu cầu kỹ thuật: `docs/YEU-CAU-PLAN.md`. Quyết định: `docs/decisions.md` (tạo ở G1-02).
 
-**Trạng thái:** đã duyệt 2026-12-29. Xong G1-01 đến G1-04. G1-05 xong, chờ bạn khóa nhánh `main`. Việc kế tiếp là G1-06.
+**Trạng thái:** đã duyệt 2026-12-29. Xong phần code của giai đoạn A (G1-01 đến G1-08). Chờ merge để kiểm trên link thật, và chờ chốt chặn A.
 
 **Lệnh chung:** test `npm test` (một file: `npx vitest run <file>`), typecheck `npm run typecheck`, lint `npm run lint`, build `npm run build`, dev `npm run dev`. Từ G1-03 có thêm `check:fast`, `check:task`, `check:full`. Từ G1-06 có `npm run e2e`.
 
@@ -199,9 +199,9 @@
 
 - **Đã kiểm trên máy:** chạy đủ mọi bước trong WSL Ubuntu với Node 22.24 và npm 10.9, tất cả xanh, cộng lại chưa tới 30 giây. Lỗi kiểu làm typecheck và build đỏ. Key đã xóa khỏi code vẫn bị bắt trong lịch sử, báo cáo không chứa giá trị key. `actionlint` sạch.
 - **Đã kiểm trên GitHub:** PR #1 xanh cả 7 mục, khoảng 1 phút. PR #2 cố ý sai kiểu: Typecheck đỏ, Build bị bỏ qua, “CI passed” đỏ. Đã đóng PR #2 và xóa nhánh thử.
-- **Còn chờ bạn:** khóa nhánh `main` theo các bước ở trên.
+- **Đã khóa nhánh `main`** với mục bắt buộc `CI passed`. PR #1 đã merge.
 - **`npm ci --ignore-scripts`:** gói cài đặt không được tự chạy script trong CI. Build và test không cần script nào.
-- **Phiên bản gitleaks** ghi tay trong workflow, Dependabot không tự nâng.
+- **Phiên bản gitleaks và các action** ghi tay trong workflow. Đã bỏ `.github/dependabot.yml` ngày 2026-12-29 (D-29), nên không còn tự nâng.
 - **File ngoài danh sách:** `CONSTRAINTS.md` (hai dòng chuyển sang “Đang chặn”), `docs/decisions.md` (D-24, D-25).
 - **Cho G1-06, 07:** thêm job mới vào `needs` của `ci-dat`, không cần sửa ruleset.
 
@@ -212,13 +212,13 @@
 **Skill**: `browser-testing-with-devtools`, `accessibility-engineering`
 
 **Acceptance criteria:**
-- [ ] Chạy trên Chromium và WebKit ở 360, 390 và 1280px
-- [ ] Có hàm dùng chung: kiểm axe, kiểm không cuộn ngang, chặn mọi request ra ngoài máy
-- [ ] Trong CI chạy song song theo trình duyệt, hỏng thì lưu trace và ảnh chụp
+- [x] Chạy trên Chromium và WebKit ở 360, 390 và 1280px
+- [x] Có hàm dùng chung: kiểm axe, kiểm không cuộn ngang, chặn mọi request ra ngoài máy
+- [x] Trong CI chạy song song theo trình duyệt, hỏng thì lưu trace và ảnh chụp
 
 **Verification:**
-- [ ] `npm run e2e` xanh trên máy và trong CI
-- [ ] Manual check (đột biến): thêm một khối rộng 500px → test cuộn ngang đỏ ở 360px; hoàn tác
+- [x] `npm run e2e` xanh trên máy và trong CI
+- [x] Manual check (đột biến): thêm một khối rộng 500px → test cuộn ngang đỏ ở 360px; hoàn tác
 
 **Dependencies:** G1-05
 
@@ -227,6 +227,17 @@
 
 **Estimated scope:** Medium
 
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Đã kiểm:** 24/24 test xanh trên Chromium và WebKit, ba cỡ màn hình, khoảng 20 giây kể cả build. Khối 500px làm test cuộn ngang đỏ ở 360 và 390px. Gọi mạng ngoài, lỗi JavaScript, chữ mờ, ảnh thiếu `alt` đều làm test đỏ trên cả hai trình duyệt.
+- **Đã thử đường chạy của CI** trên Linux với Node 22.24: WebKit 12/12 xanh. Chromium trên Linux chưa thử, chờ lần push kế tiếp.
+- **Không chạy cả bộ e2e bên trong WSL của máy này:** mạng WSL để chế độ `mirrored`, dò cổng đóng bị treo. `npm run e2e` từ Windows không bị ảnh hưởng.
+- **Không gọi Gemini thật:** test ép `GEMINI_API_KEY` và `MA_MOI` về rỗng, kể cả khi máy có `.env.local`.
+- **WebKit trên Windows** bị Smart App Control chặn, nên chạy trong WSL (D-27). Đã cài thư viện cho WebKit vào Ubuntu của WSL.
+- **File ngoài danh sách:** `scripts/e2e.mjs`, `scripts/kiem.mjs`, `vitest.config.mts` (không chạy nhầm file e2e), các file bỏ qua báo cáo, `CONSTRAINTS.md`, `docs/decisions.md`, `README.md`, `CLAUDE.md`.
+- **Cách push từ nay:** commit ở máy, push một lần khi hết giai đoạn A.
+- **Cho các việc giao diện:** import `test`, `expect` từ `e2e/ho-tro.ts`. Test có gọi AI thì chặn `/api/loi-chuc` bằng `page.route`.
+
 ## Task G1-07: Ngưỡng tốc độ và dung lượng
 
 **Description:** Biến bảng ngưỡng ở mục 3 `YEU-CAU-PLAN.md` thành cửa chặn. Cách đo JavaScript: gzip từng file script trong HTML trang chủ, bỏ file `nomodule`. Mốc hiện tại 140,1 KB.
@@ -234,14 +245,14 @@
 **Skill**: `constraint-driven-development`, `performance-optimization`
 
 **Acceptance criteria:**
-- [ ] CI đỏ khi: Performance, Accessibility hoặc Best Practices dưới 95; LCP trên 2,0 giây; CLS trên 0,05; TBT trên 150 ms; JavaScript trên 175 KB
-- [ ] Lighthouse chạy 3 lần cấu hình mobile, lấy trung vị, lưu báo cáo
-- [ ] Phần chặn merge xong trong khoảng 8 phút
+- [x] CI đỏ khi: Performance, Accessibility hoặc Best Practices dưới 95; LCP trên 2,0 giây; CLS trên 0,05; TBT trên 150 ms; JavaScript trên 175 KB
+- [x] Lighthouse chạy 3 lần cấu hình mobile, lấy trung vị, lưu báo cáo
+- [x] Phần chặn merge xong trong khoảng 8 phút
 
 **Verification:**
-- [ ] `npm run do:js` và `npm run do:lighthouse` in số đo và kết luận
-- [ ] Manual check (đột biến): đặt ngưỡng JavaScript 100 KB → lệnh báo lỗi; hoàn tác
-- [ ] Ghi số đo trên máy của GitHub. Ngưỡng nào không đạt thì báo bạn, không tự hạ
+- [x] `npm run do:js` và `npm run do:lighthouse` in số đo và kết luận
+- [x] Manual check (đột biến): đặt ngưỡng JavaScript 100 KB → lệnh báo lỗi; hoàn tác
+- [x] Ghi số đo trên máy của GitHub. Ngưỡng nào không đạt thì báo bạn, không tự hạ
 
 **Dependencies:** G1-06
 
@@ -249,6 +260,16 @@
 - `lighthouserc.json`, `scripts/do-js.mjs`, `.github/workflows/ci.yml`, `package.json`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Số đo trên máy này, trang tạm:** JavaScript 140,1 KB. Lighthouse 100/100/100, LCP 758 ms, CLS 0,004, TBT 40 ms. Lighthouse cũng thấy đúng 6 file script, khớp với `do:js`.
+- **Đã kiểm:** hạ ngưỡng JavaScript xuống 100 KB thì lệnh báo hỏng. Đặt ngưỡng LCP giữa lần tốt nhất và trung vị thì cổng đỏ, chứng tỏ chấm đúng trung vị; mặc định của LHCI với cùng ngưỡng đó lại xanh.
+- **Trên máy của GitHub (PR #6):** trung vị Performance 100, LCP 763 ms, CLS 0, TBT 89 ms, JavaScript 140,1 KB. Một trong ba lần đo ra Performance 92 và TBT 347 ms, nên lấy trung vị là cần thiết. Cả lượt CI mất 2 phút 33 giây.
+- **`do:lighthouse` chạy `scripts/do-lighthouse.mjs`**, vì LHCI không in số nào khi đạt.
+- **`check:full` giờ mất khoảng 40 giây**, phần lớn là 3 lần đo Lighthouse.
+- **File ngoài danh sách:** `scripts/do-lighthouse.mjs`, `scripts/kiem.mjs`, các file bỏ qua báo cáo, `CONSTRAINTS.md`, `README.md`, `CLAUDE.md`.
+- **Cho G1-09, 27, 32:** thêm trang mới vào `TRANG` trong `scripts/do-js.mjs` và `url` trong `lighthouserc.json`.
 
 ## Task G1-08: Đưa lên Vercel
 
@@ -258,12 +279,12 @@
 
 **Acceptance criteria:**
 - [ ] `vercel.json` đặt vùng `sin1`, hàm chạy đúng vùng đó
-- [ ] Trang có `noindex`, header chặn nhúng khung, đoán kiểu file, và không gửi `?m=` sang trang khác (`Referrer-Policy`). Không dùng `robots.txt` để chặn
-- [ ] Link chính mở được không cần đăng nhập, thiệp mẫu vẽ đúng dấu tiếng Việt
+- [x] Trang có `noindex`, header chặn nhúng khung, đoán kiểu file, và không gửi `?m=` sang trang khác (`Referrer-Policy`). Không dùng `robots.txt` để chặn
+- [x] Link chính mở được không cần đăng nhập, thiệp mẫu vẽ đúng dấu tiếng Việt
 
 **Verification:**
 - [ ] Manual check: `curl -I <link>` thấy header, `x-vercel-id` có `sin1` ở route thiệp
-- [ ] Build succeeds: `npm run build` và bản build trên Vercel
+- [x] Build succeeds: `npm run build` và bản build trên Vercel
 
 **Dependencies:** G1-05
 
@@ -272,15 +293,28 @@
 
 **Estimated scope:** Medium
 
-**Bạn cần làm:** nối repo với Vercel, tự điền 4 biến môi trường trên Vercel, đặt một mã mời mới.
+**Bạn cần làm:** nối repo với Vercel (đã xong 2026-12-29), tự điền 4 biến môi trường trên Vercel, đặt một mã mời mới.
+
+**Ghi chú thực hiện (2026-12-29):**
+
+- **Link chính:** https://inkbloom-ruddy.vercel.app. Mở được không cần đăng nhập, thiệp mẫu đúng dấu tiếng Việt, `?tai=1` có lệnh tải về.
+- **Trước khi sửa:** hàm chạy ở `iad1` (Mỹ), chưa có `noindex` và header bảo vệ.
+- **Đã kiểm trên máy:** 18 test header, `noindex`, mã mời xanh trên cả hai trình duyệt. Đổi `Referrer-Policy` thành `unsafe-url` thì test mã mời đỏ.
+- **Chưa kiểm được:** vùng `sin1` và header trên link thật, vì phải merge vào `main` thì Vercel mới deploy lại.
+- **`noindex` có cả thẻ và header**, vì ảnh thiệp là PNG, không chứa thẻ được.
+- **Trên Vercel hiện Node 22.x kèm dấu cảnh báo:** đúng ý, `engines` trong `package.json` ghi đè mặc định 26.x.
+- **Link xem thử của pull request cần đăng nhập Vercel** (Standard Protection). Thử trên điện thoại thì dùng link chính.
 
 ### Chốt chặn A — Nền tảng
 
 - [ ] CI xanh trên `main`, nhánh `main` đã khóa
-- [ ] Bạn thử thiệp mẫu trong Zalo trên iPhone: nhấn giữ lưu ảnh, mở link `?tai=1` → ghi cách nào được
-- [ ] Bạn thử tương tự trên Android
-- [ ] Bạn chạy `npm run kiem-tra-key`: cả hai model chạy được. Ghi hạn mức mỗi ngày và mỗi phút xem trong AI Studio
-- [ ] Không test nào bị `skip`, `npm run check:full` xanh
+- [x] Bạn thử thiệp mẫu trong Zalo trên iPhone: nhấn giữ lưu ảnh, mở link `?tai=1` → ghi cách nào được
+  - iPhone 17 Pro Max, iOS 27.2.1 (2026-12-29): trong Zalo nhấn giữ **không được**, tải thẳng **không được**. Mở bằng Safari rồi lưu **được**.
+- [ ] Bạn mở `/thu-luu` trong Zalo trên iPhone, thử đủ 6 cách, bấm xác nhận dưới từng cách, rồi gửi lại phần “Chép kết quả”
+- [ ] Bạn thử tương tự trên Android (chưa có máy, thử sau, không chặn giai đoạn B)
+- [x] Bạn chạy `npm run kiem-tra-key`: cả hai model chạy được. Ghi hạn mức mỗi ngày và mỗi phút xem trong AI Studio
+  - Xem ngày 2026-12-29, gói miễn phí: Gemini 3.5 Flash Lite và 3.1 Flash Lite, **mỗi model** 15 lượt/phút, 250.000 token/phút, 500 lượt/ngày. Các model Flash khác chỉ 20 lượt/ngày, không dùng làm dự phòng được.
+- [x] Không test nào bị `skip`, `npm run check:full` xanh
 - [ ] Đã review cả nhánh, không còn lỗi chặn
 
 ---
@@ -884,7 +918,7 @@
 
 ## Task G1-29: Bốn cách lưu thiệp
 
-**Description:** Theo đúng thứ tự trong `KE-HOACH.md`. Dựa vào kết quả thử Zalo ở chốt chặn A.
+**Description:** Theo đúng thứ tự trong `KE-HOACH.md`, nhưng bỏ qua cách không chạy trên máy đang dùng. Kết quả ở chốt chặn A: trong Zalo trên iPhone, tải thẳng và nhấn giữ đều không được, chỉ mở Safari mới lưu được.
 
 **Skill**: `frontend-ui-engineering`, `browser-testing-with-devtools`
 
@@ -892,6 +926,9 @@
 - [ ] Thứ tự: chia sẻ kèm file ảnh, tải qua `?tai=1`, ảnh toàn màn hình để nhấn giữ, copy link kèm “Mở bằng trình duyệt”
 - [ ] File ảnh được tải trước để iPhone không chặn bảng chia sẻ. Người dùng đóng bảng chia sẻ thì không coi là lỗi
 - [ ] Cách nào không dùng được thì ẩn hoặc mời cách kế tiếp. Lúc nào cũng còn ít nhất một cách
+- [ ] Trong Zalo trên iPhone: không đưa ra tải thẳng và nhấn giữ. Bảng chia sẻ không chạy thì mời ngay “Mở bằng Safari”, có hình chỉ chỗ bấm và nút copy link
+- [ ] Link mở trình duyệt ngoài giữ nguyên phần `?m=`, cả trên iPhone lẫn Android. Đóng bảng chia sẻ (`AbortError`) không tính là lỗi
+- [ ] Đã xóa trang thử tạm: `src/app/thu-luu/` và `e2e/thu-luu.spec.ts`
 
 **Verification:**
 - [ ] Tests pass: `npm run e2e -- luu-thiep`, đủ bốn cách trên Chromium và WebKit, có ca máy không hỗ trợ chia sẻ
@@ -1158,6 +1195,7 @@
 - [ ] Nối repo với Vercel, đặt mã mời mới, khóa nhánh `main` — giai đoạn A
 - [ ] Duyệt 20 câu bắt buộc: “Dùng cho ai cũng được” (12) và “Nhà có tang” (8) — trước chốt chặn B, 5/1
 - [x] (2026-12-29: chấp nhận, D-23) Quyết về điều khoản Gemini
+- [ ] Bật Dependabot alerts và Dependabot security updates trong **Settings** của repo — trước khi ra mắt
 - [ ] Duyệt lời nhắn cho chuyện bạo lực hoặc tuyệt vọng — Claude sẽ nhắc khi bắt đầu G1-39
 - [ ] Duyệt phần còn lại: Crush, Ông bà, Ba má, Họ hàng, thơ, cẩm nang — càng nhiều càng tốt trước 27/1
 - [ ] Vẽ nền cắt giấy, ưu tiên 6 tấm đầu có 2 nền trầm — trước 20/1

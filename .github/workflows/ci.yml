@@ -70,8 +70,9 @@ jobs:
           node-version-file: .nvmrc
       - name: Phần sàn của CONSTRAINTS.md
         env:
-          # Khi vào main thì so với main ngay trước đó, còn pull request thì so với main hiện tại.
-          MOC: ${{ github.event.before || 'origin/main' }}
+          # Pull request luôn so với main. Không dùng "before" ở đó: push lần hai thì nó là lần push trước, vi phạm cũ sẽ lọt.
+          # Khi vào main thì so với main ngay trước đó.
+          MOC: ${{ github.event_name == 'push' && github.event.before || 'origin/main' }}
         run: node scripts/kiem-san.mjs --so-voi "$MOC"
       - name: Quét key trong lịch sử git
         if: ${{ !cancelled() }}
@@ -116,10 +117,67 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
 
+  e2e:
+    name: Giao diện trên ${{ matrix.trinh-duyet }}
+    needs: kiem
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        trinh-duyet: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps --only-shell ${{ matrix.trinh-duyet }}
+      - run: npm run e2e -- "--project=${{ matrix.trinh-duyet }}*"
+      - name: Lưu trace và ảnh chụp khi hỏng
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-${{ matrix.trinh-duyet }}
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  toc-do:
+    name: Tốc độ và dung lượng
+    needs: kiem
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run do:js
+      - run: node scripts/do-lighthouse.mjs
+        if: ${{ !cancelled() }}
+      - name: Lưu báo cáo Lighthouse
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse
+          path: bao-cao-lighthouse
+          if-no-files-found: ignore
+          retention-days: 7
+
   ci-dat:
     name: CI passed
     if: always()
-    needs: [kiem, an-toan, build]
+    needs: [kiem, an-toan, build, e2e, toc-do]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:

@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-27. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-30. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -39,3 +39,16 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 | D-24 | **Khóa nhánh `main` chỉ bắt buộc một mục là “CI đạt”.** Job này đợi mọi job khác và hỏng nếu có job nào hỏng hoặc bị bỏ qua | Thêm job ở G1-06, G1-07 thì không phải vào GitHub chỉnh lại | Bắt buộc từng job: đổi tên hay thêm job là phải sửa tay, quên thì hở |
 | D-25 | **`npm audit` chặn từ mức cao.** gitleaks tải thẳng bản phát hành, kiểm mã SHA-256 | Chủ dự án đã duyệt mức này. Không cần thêm action của bên thứ ba | Action gitleaks: thêm một bên được chạy code trong CI |
 | D-26 | **Job tổng hợp đổi tên từ “CI đạt” thành “CI passed”**, thay tên nêu ở D-24. Đổi tên job này thì phải sửa ruleset `Khóa main` cùng lúc | Khớp với mục đang bắt buộc trên GitHub. Lệch tên thì pull request chờ mãi | Sửa ruleset theo tên cũ |
+
+## 2026-12-29: test giao diện (G1-06)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-27 | **Trên Windows, WebKit chạy trong WSL** qua máy chủ trình duyệt của Playwright, vẫn dùng một lệnh `npm run e2e`. Không mở được WebKit thì lệnh báo hỏng, không bỏ qua | Smart App Control chặn DLL chưa ký. Kiểm được Safari ở máy thì đỡ phải push để chờ CI | Tắt Smart App Control: giảm bảo vệ của máy. Chỉ kiểm WebKit trong CI: lỗi lộ muộn |
+
+## 2026-12-29: soát code cuối giai đoạn A
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-28 | **Ngoại lệ trong `CONSTRAINTS.md` chỉ qua được khi chủ dự án tạm tắt ruleset `Khóa main` để merge** | Không phiên làm việc nào tự cấp ngoại lệ cho mình được. Dự kiến hiếm khi cần | Cho script tự đọc bảng để miễn trừ: ai sửa được bảng là tự miễn trừ được |
+| D-29 | **Bot chỉ mở pull request khi có lỗ hổng bảo mật.** Bỏ `.github/dependabot.yml`, bật Dependabot security updates trong phần cài đặt của repo | App chạy một mùa Tết, đuổi theo bản mới lợi ít mà dễ sinh lỗi. `npm audit` trong CI vẫn chặn lỗ hổng từ mức cao | Cập nhật hằng tuần: mỗi pull request kéo theo một lượt CI và một bản xem thử |
