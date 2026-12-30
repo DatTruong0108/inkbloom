@@ -733,14 +733,14 @@
 **Skill**: `test-driven-development`
 
 **Acceptance criteria:**
-- [ ] JSON bị cắt ở bất kỳ ký tự nào, kể cả giữa dấu thoát hoặc chữ có dấu, vẫn lấy đúng các bản đã trọn
-- [ ] Bản có lỗi `kiemLoiChuc`, trùng ý, hoặc là bản thứ hai có câu quen thì bị bỏ
-- [ ] Dừng ở 3 bản
+- [x] JSON bị cắt ở bất kỳ ký tự nào, kể cả giữa dấu thoát hoặc chữ có dấu, vẫn lấy đúng các bản đã trọn
+- [x] Bản có lỗi `kiemLoiChuc`, trùng ý, hoặc là bản thứ hai có câu quen thì bị bỏ
+- [x] Dừng ở 3 bản
 - [ ] [TẠM HOÃN] Nhà có tang có thêm hàm kiểm riêng: loại câu chúc mừng, câu quen, lời đùa, tiếng cười, pháo hoa, lì xì, tài lộc. Cả 8 câu nhóm tang trong kho phải qua được, kể cả “Không cần vui vội đâu”
 
 **Verification:**
-- [ ] Tests pass: `npm run test:phu`, có test cắt JSON ở mọi vị trí
-- [ ] Manual check (đột biến): bỏ kiểm câu quen → test đỏ; hoàn tác
+- [x] Tests pass: `npm run test:phu`, có test cắt JSON ở mọi vị trí
+- [x] Manual check (đột biến): bỏ kiểm câu quen → test đỏ; hoàn tác
 
 **Dependencies:** G1-03
 
@@ -748,6 +748,13 @@
 - `src/lib/doc-dan.ts`, `src/lib/chon-ban.ts`, `src/lib/kiem-tra.ts`, `src/lib/lib.test.ts`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-30):**
+- **Cách dùng cho G1-18:** `const doc = taoBoDoc("ban")`, mỗi mảnh chữ gọi `doc(manh)` để lấy các bản vừa trọn, rồi đưa vào `chon.nhan(ban)`. Trả `null` là bản bị bỏ. `chon.du()` là đủ 3 bản.
+- **Gặp `bat-dau` thì tạo bộ đọc mới nhưng giữ nguyên bộ chọn**, vì model sau viết lại từ đầu còn các bản đã hiện thì vẫn ở đó.
+- **Trùng ý tính theo bản ngắn hơn** (chủ dự án duyệt): quá nửa số cụm hai tiếng của nó có trong bản kia thì bỏ. Đúng một nửa thì giữ.
+- **Đọc được cả mảng bài thơ** bằng `taoBoDoc("bai")`, để G1-24 hiện bài đạt sớm hơn.
+- **Đột biến:** bỏ kiểm câu quen, bỏ `kiemLoiChuc`, bỏ so trùng ý, bỏ xử lý dấu thoát đều có test đỏ. Đã hoàn tác.
 
 ## Task G1-39: Dò chuyện bạo lực hoặc tuyệt vọng
 

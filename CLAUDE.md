@@ -29,6 +29,7 @@ Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer
 - `src/lib/xung-ho.ts`: vùng miền, 19 kiểu người nhận, `dien()` thay mã `{t} {g}`
 - `src/lib/kiem-tra.ts`: từ kiêng, xưng hô, câu quen, đếm từ, mức nhạy cảm
 - `src/lib/prompt.ts`: prompt lời chúc, prompt thơ viết ý trước, bài mẫu, bốc công thức
+- `src/lib/doc-dan.ts`: lấy từng bản từ JSON đang chảy về. `chon-ban.ts`: giữ hay bỏ từng bản văn xuôi, tối đa 3 bản
 - `src/lib/vong-tho.ts`: vòng viết và sửa thơ, tối đa 3 lượt gọi. `ghep-cau.ts`: tìm câu sai, prompt xin phương án, ghép câu rồi chấm lại. `khung-van.ts`: kho vần và khung vần
 - `src/app/server/goi-tho.ts`: nối vòng thơ với `goi-ai.ts`
 - `src/lib/kho.ts` + `src/data/*.json`: câu viết sẵn. Production chỉ dùng câu có `duyet: true`

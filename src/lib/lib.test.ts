@@ -7,6 +7,8 @@ import { CAU_MOI, CHUYEN_TOI_DA, LUA_CHON_MAC_DINH, docLuaChon, docPhien, noiCau
 import { giaiMa, maHoa, type Thiep } from "./thiep";
 import { type YeuCau, bocCongThuc, luatKieng, promptLoiChuc } from "./prompt";
 import { promptPhuongAn } from "./ghep-cau";
+import { taoBoChon, trungY } from "./chon-ban";
+import { taoBoDoc } from "./doc-dan";
 
 const nam = { vung: "nam", toi: "con", goi: "cô Ba" } as const;
 
@@ -332,5 +334,101 @@ describe("lựa chọn nhớ trên máy", () => {
     expect(noiCauMoi("Cô vui tính!\n", CAU_MOI[1], nam)).toBe("Cô vui tính! Nhớ nhất lần ");
     expect(noiCauMoi("a".repeat(585), CAU_MOI[1], nam)).toHaveLength(600);
     expect(noiCauMoi("a".repeat(586), CAU_MOI[1], nam)).toBeNull();
+  });
+});
+
+describe("đọc dần JSON của AI", () => {
+  const BAN = ['Chúc cô Ba "khỏe re"', "Nồi bún\nngon \\ lắm 🎉", "có ] } , { [ bên trong", "", "Cuối"];
+  // Đủ kiểu viết: có dấu, dấu thoát, mã \\u, xuống dòng giữa các phần tử.
+  const JSON_AI = JSON.stringify({ truoc: ["ban", { ban: ["không lấy"] }], ban: BAN, sau: ["không lấy"] }, null, 2).replace("ngon", "ng\\u006fn");
+
+  test("cắt đôi ở mọi vị trí vẫn ra đủ, đúng thứ tự, không lặp", () => {
+    for (let i = 0; i <= JSON_AI.length; i++) {
+      const doc = taoBoDoc("ban");
+      expect([i, ...doc(JSON_AI.slice(0, i)), ...doc(JSON_AI.slice(i))]).toEqual([i, ...BAN]);
+    }
+  });
+  test("đọc từng ký tự một: bản nào viết xong thì ra ngay lúc đó", () => {
+    const doc = taoBoDoc("ban");
+    const ra: [string, unknown][] = [];
+    for (const [i, k] of [...JSON_AI].entries()) for (const b of doc(k)) ra.push([[...JSON_AI][i], b]);
+    expect(ra).toEqual(BAN.map((b) => ['"', b])); // ra đúng lúc gặp dấu nháy đóng
+  });
+  test("bị cắt cụt ở bất kỳ đâu thì chỉ ra các bản đã trọn", () => {
+    for (let i = 0; i <= JSON_AI.length; i++) {
+      const ra = taoBoDoc("ban")(JSON_AI.slice(0, i));
+      expect(ra).toEqual(BAN.slice(0, ra.length));
+    }
+    expect(taoBoDoc("ban")('{"ban":["xong","dở dang')).toEqual(["xong"]);
+  });
+  test("phần tử là object, như bài thơ, cũng đọc được", () => {
+    const bai = [{ cau: ["a", "b]}"], van: { c1: "x" } }, { cau: [] }];
+    const chu = JSON.stringify({ bai });
+    for (let i = 0; i <= chu.length; i++) {
+      const doc = taoBoDoc("bai");
+      expect([...doc(chu.slice(0, i)), ...doc(chu.slice(i))]).toEqual(bai);
+    }
+  });
+  test("phần tử hỏng hoặc số, null thì không làm mất bản sau", () => {
+    expect(taoBoDoc("ban")('{"ban":[1, null,"\\x hỏng", {"a":}, "còn"]}')).toEqual([1, null, "còn"]);
+  });
+  test("chữ lạ, thiếu khóa, mảng rỗng thì không ra gì và không báo lỗi", () => {
+    for (const chu of ["", "xin lỗi, tôi không viết được", "[]", '{"ban":[]}', '{"ban":"chữ"}', '{"khac":["a"]}', "]]}}"])
+      expect([chu, taoBoDoc("ban")(chu)]).toEqual([chu, []]);
+  });
+});
+
+describe("chọn bản", () => {
+  const MOT = "Con chúc cô Ba nồi bún lúc nào cũng thơm nức cả xóm";
+  const HAI = "Tết này con về sớm phụ cô rửa rau, dọn nhà cho kịp giao thừa";
+  const BA = "Mong cô ngủ ngon, bớt thức khuya canh nồi nước lèo";
+  const chon = () => taoBoChon({ xungHo: nam, chuyen: "Cô hay nấu bún" });
+
+  test("giữ theo thứ tự nhận, đủ 3 bản thì dừng", () => {
+    const c = chon();
+    expect([MOT, HAI].map((b) => c.nhan(b))).toEqual([MOT, HAI]);
+    expect(c.du()).toBe(false);
+    expect(c.nhan(`  ${BA}\n`)).toBe(BA);
+    expect(c.du()).toBe(true);
+    expect(c.nhan("Chúc cô năm mới bán đắt hàng")).toBeNull();
+    expect(c.daChon()).toEqual([MOT, HAI, BA]);
+  });
+  test("bỏ bản có lỗi kiemLoiChuc, bản trống và phần tử không phải chữ", () => {
+    const c = chon();
+    for (const b of ["Chúc cô không gặp xui", "Cháu chúc cô mạnh khỏe", "Chúc {g} vui", "", "  ", null, 5, { chu: MOT }]) expect(c.nhan(b)).toBeNull();
+    expect(c.nhan(MOT)).toBe(MOT);
+  });
+  test("được nhắc chuyện nhạy cảm khi người dùng đã kể", () => {
+    const b = "Con chúc cô vui ngày cưới chị Hai";
+    expect(chon().nhan(b)).toBeNull();
+    expect(taoBoChon({ xungHo: nam, chuyen: "Cô sắp lo đám cưới cho chị Hai" }).nhan(b)).toBe(b);
+  });
+  test("chỉ giữ một bản có câu quen", () => {
+    const c = chon();
+    const quen = ["Con chúc cô vạn sự như ý, bún bán hết veo", "Năm Mùi tới rồi, phát tài phát lộc nghen cô ơi"];
+    expect(c.nhan(quen[0])).toBe(quen[0]);
+    expect(c.nhan(quen[1])).toBeNull();
+    expect(c.nhan(HAI)).toBe(HAI);
+  });
+  test("bản bị bỏ không ảnh hưởng tới bản sau", () => {
+    const c = chon();
+    expect(c.nhan("Con chúc cô vạn sự như ý, đừng gặp xui")).toBeNull();
+    const quen = "Con chúc cô vạn sự như ý, bún bán hết veo";
+    expect(c.nhan(quen)).toBe(quen);
+  });
+  test("bỏ bản trùng quá nửa số cụm hai tiếng với bản đã giữ", () => {
+    const c = chon();
+    c.nhan(MOT);
+    expect(c.nhan("Con chúc cô Ba nồi bún lúc nào cũng đông khách")).toBeNull();
+    expect(c.nhan(HAI)).toBe(HAI);
+  });
+  test("trùng ý: đúng một nửa thì chưa tính, không kể hoa thường và dấu câu, tính theo bản ngắn hơn", () => {
+    expect(trungY("một hai ba", "một hai bốn")).toBe(false); // 1/2 cụm
+    expect(trungY("một hai ba bốn", "một hai ba năm")).toBe(true); // 2/3 cụm
+    expect(trungY("Một, hai ba!", "một HAI ba")).toBe(true);
+    expect(trungY(BA, `${MOT}. ${BA}. ${HAI}`)).toBe(true);
+    expect(trungY(MOT, HAI)).toBe(false);
+    expect(trungY("Chúc", "chúc!")).toBe(true); // không đủ hai tiếng thì so cả câu
+    expect(trungY("Chúc", "Mong")).toBe(false);
   });
 });
