@@ -118,14 +118,17 @@ jobs:
       - run: npm run build
 
   e2e:
-    name: Giao diện trên ${{ matrix.trinh-duyet }}
+    name: Giao diện trên ${{ matrix.ten }}
     needs: kiem
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
-        trinh-duyet: [chromium, webkit]
+        include:
+          - { ten: chromium, trinh-duyet: chromium, project: "chromium*" }
+          - { ten: webkit, trinh-duyet: webkit, project: "webkit*" }
+          - { ten: xem-thu, trinh-duyet: chromium, project: xem-thu } # trang chỉ có ở dev
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -136,12 +139,12 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps --only-shell ${{ matrix.trinh-duyet }}
-      - run: npm run e2e -- "--project=${{ matrix.trinh-duyet }}*"
+      - run: npm run e2e -- "--project=${{ matrix.project }}"
       - name: Lưu trace và ảnh chụp khi hỏng
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-${{ matrix.trinh-duyet }}
+          name: e2e-${{ matrix.ten }}
           path: |
             playwright-report
             test-results

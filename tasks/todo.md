@@ -832,23 +832,33 @@
 **Skill**: `accessibility-engineering`
 
 **Acceptance criteria:**
-- [ ] Chờ dưới 200 ms thì không hiện. Đã hiện thì giữ ít nhất 500 ms, nhưng kết quả vẫn ra ngay, cảnh thu lại ở nền
-- [ ] Dừng chuyển động khi khuất màn hình hoặc chuyển ứng dụng. Trạng thái chỉ được đọc khi đổi, không lặp
-- [ ] Trang `/xem-thu` có mọi hiệu ứng và các nút: giảm chuyển động, sáng tối. Bản production trả 404 và không có file của trang này
+- [x] Chờ dưới 200 ms thì không hiện. Đã hiện thì giữ ít nhất 500 ms, nhưng kết quả vẫn ra ngay, cảnh thu lại ở nền
+- [x] Dừng chuyển động khi khuất màn hình hoặc chuyển ứng dụng. Trạng thái chỉ được đọc khi đổi, không lặp
+- [x] Trang `/xem-thu` có mọi hiệu ứng và các nút: giảm chuyển động, sáng tối. Bản production trả 404 và không có file của trang này
 - [ ] [TẠM HOÃN] Trang `/xem-thu` có thêm nút nhà có tang
 
 **Verification:**
-- [ ] Playwright có project `xem-thu` chạy bằng `next dev` ở cổng riêng, chỉ nhận test trong `e2e/xem-thu/`. Các project cũ vẫn chạy trên bản build production và bỏ qua thư mục này. Có cả trong CI
-- [ ] Tests pass: `npm run check:task -- cho`, dùng đồng hồ giả ở 199, 201, 499 và 501 ms
-- [ ] Manual check: sau `npm run build`, tìm “xem-thu” trong `.next` không có trang nào
+- [x] Playwright có project `xem-thu` chạy bằng `next dev` ở cổng riêng, chỉ nhận test trong `e2e/xem-thu/`. Các project cũ vẫn chạy trên bản build production và bỏ qua thư mục này. Có cả trong CI
+- [x] Tests pass: `npm run check:task -- cho`, dùng đồng hồ giả ở 199, 201, 499 và 501 ms
+- [x] Manual check: sau `npm run build`, tìm “xem-thu” trong `.next` không có trang nào
 
 **Dependencies:** G1-09
 
 **Files likely touched:**
 - `src/app/features/cho/KhungCho.tsx`, `use-cho.ts`, `use-cho.test.ts`
-- `src/app/xem-thu/page.dev.tsx`, `next.config.ts`, `playwright.config.ts`
+- `src/app/xem-thu/page.dev.tsx`, `XemThu.tsx`, `next.config.ts`, `playwright.config.ts`, `scripts/e2e.mjs`, `ci.yml`, `e2e/xem-thu/khung-cho.spec.ts`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-30):**
+- **Cách dùng ở G1-19:** luôn đặt `<KhungCho dangCho chu />` trong trang, chỉ đổi `dangCho`. Hiện kết quả ngay bên dưới, không cần chờ khung chờ tắt.
+- **Khung chờ thu lại nằm sau kết quả** (`-z-10`). Khối cha có màu nền thì phải thêm `isolate`, không thì khung bị nền che mất.
+- **Hiệu ứng mới** chỉ dùng animation CSS thì tự dừng khi khuất. Thêm một dòng vào `HIEU_UNG` trong `XemThu.tsx` là có đủ nút thử.
+- **Thử bằng điện thoại:** `next.config.ts` cho phép địa chỉ mạng nội bộ của máy, chỉ khi chạy dev. Đã thử qua địa chỉ Wi-Fi bằng trình duyệt giả lập điện thoại, chưa thử trên máy thật.
+- **`npm run e2e` cần tắt `npm run dev` trước**, vì Next không cho mở hai bản dev. Chạy riêng một file không thuộc `e2e/xem-thu` thì không cần tắt.
+- **Đột biến:** bỏ dừng khi khuất, để khung chờ đẩy kết quả xuống: đều có test đỏ. Đã hoàn tác.
+- **Lỗi có sẵn đã sửa:** mở `/` ở dev thì Next báo “Could not validate `instant`”. Do `page.tsx` nạp bảng thử `BieuMauThu` từ phía server. Nay nạp trong `ChonBieuMau.tsx` ở phía trình duyệt, `e2e/xem-thu/trang-dev.spec.ts` canh lỗi này. Bản production không bị ảnh hưởng.
+- **Chưa nghe bằng trình đọc màn hình thật.** Test chỉ xác nhận dòng trạng thái không bị ghi lặp.
 
 ## Task G1-19: Nối giao diện với AI
 

@@ -41,6 +41,13 @@ body {
   font-family: var(--chu-vn), var(--chu-latin), system-ui, sans-serif;
 }
 
+/* KhungCho gắn data-dung khi cảnh chờ bị khuất hoặc người dùng chuyển ứng dụng. */
+[data-dung] *,
+[data-dung] *::before,
+[data-dung] *::after {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -13,6 +13,7 @@ Mở terminal ở thư mục dự án rồi chép lệnh. Muốn dừng lệnh �
 | Mở app trên máy | [`npm run dev`](#dev) | Có, khi phần AI được nối vào app |
 | Kiểm code | [`npm run check:task`](#check) | Không |
 | Test giao diện | [`npm run e2e`](#e2e) | Không |
+| Xem thử hiệu ứng chờ | [`npm run dev`, mở `/xem-thu`](#xem-thu) | Không |
 | Đo dung lượng, tốc độ | [`npm run do:js`, `npm run do:lighthouse`](#do) | Không |
 
 ## Trước khi chạy lệnh có gọi Gemini
@@ -219,8 +220,26 @@ Bảng tách riêng bài AI viết nguyên và bài đã ghép câu. Bài ghép 
 | `npm run e2e` | Mọi trình duyệt và cỡ màn hình |
 | `npm run e2e -- khung` | Chỉ file test có tên đó |
 | `npm run e2e -- --project=chromium-360` | Chỉ một cỡ màn hình |
+| `npm run e2e -- --project=xem-thu` | Chỉ trang xem thử hiệu ứng |
+
+**Tắt `npm run dev` của dự án này trước khi chạy** `npm run e2e`, `npm run check:full` hoặc project `xem-thu`. Chạy riêng một file như `npm run e2e -- trang-chu` thì không cần, trừ khi tên đó khớp file trong `e2e/xem-thu`. Next không cho mở hai bản dev trong cùng thư mục, nên test sẽ báo `Another next dev server is already running`.
 
 Lần đầu phải cài trình duyệt, xem [README](../README.md).
+
+---
+
+<a id="xem-thu"></a>
+
+## Xem thử hiệu ứng chờ
+
+Chạy `npm run dev` rồi mở http://localhost:3000/xem-thu. Trang này chỉ có ở dev, bản thật trả 404.
+
+**Mở trên điện thoại:** điện thoại và máy tính cùng một Wi-Fi. Khi `npm run dev` chạy, terminal in dòng `Network: http://192.168...`. Mở địa chỉ đó trên điện thoại, thêm `/xem-thu` ở cuối.
+
+| Thấy | Nghĩa là | Làm gì |
+| --- | --- | --- |
+| Điện thoại không mở được trang | Tường lửa Windows chặn, hoặc khác Wi-Fi | Cho phép Node.js trong mạng riêng (Private) |
+| Trang hiện nhưng bấm nút không chạy | Máy tính vừa đổi Wi-Fi | Tắt rồi chạy lại `npm run dev` |
 
 ---
 
