@@ -867,27 +867,39 @@
 **Skill**: `frontend-ui-engineering`, `security-and-hardening`
 
 **Acceptance criteria:**
-- [ ] Trình duyệt tự dò bằng `laChuyenNang` trước khi hiện **bất kỳ** câu nào, kể cả câu viết sẵn, chuyện dưới 10 từ (lúc nút còn khóa) và lúc mất mạng. Trúng thì hiện `<LoiNhan />` (D-48)
-- [ ] Chuyện có người mất (`coNguoiMat`) mà phải dùng câu viết sẵn ở trình duyệt thì chỉ lấy câu giọng ấm áp
-- [ ] Thẻ hiện dần theo từng bản. Bấm hai lần chỉ có một request. Rời trang hoặc chuyển tab thì hủy
-- [ ] Lần đầu dùng AI hỏi đủ 18 tuổi. Không xác nhận hoặc không có mã mời thì dùng câu viết sẵn, không báo lỗi
-- [ ] Mở link mời, chuyển tab, tải lại: địa chỉ trang chủ vẫn còn `?m=`. Mở địa chỉ đó ở trình duyệt chưa có dữ liệu thì AI vẫn dùng được
+- [x] Trình duyệt tự dò bằng `laChuyenNang` trước khi hiện **bất kỳ** câu nào, kể cả câu viết sẵn, chuyện dưới 10 từ (lúc nút còn khóa) và lúc mất mạng. Trúng thì hiện `<LoiNhan />` (D-48)
+- [x] Chuyện có người mất (`coNguoiMat`) mà phải dùng câu viết sẵn ở trình duyệt thì chỉ lấy câu giọng ấm áp
+- [x] Thẻ hiện dần theo từng bản. Bấm hai lần chỉ có một request. Rời trang hoặc chuyển tab thì hủy
+- [x] Không có mã mời thì dùng câu viết sẵn, không báo lỗi. Phần hỏi đủ 18 tuổi đã bỏ (D-49)
+- [x] Mở link mời, chuyển tab, tải lại: địa chỉ trang chủ vẫn còn `?m=`. Mở địa chỉ đó ở trình duyệt chưa có dữ liệu thì AI vẫn dùng được
 - [ ] [TẠM HOÃN] Nhà có tang: thẻ và chữ chờ là lời hỏi thăm, không hiệu ứng vui
-- [ ] Chuyện nặng: hiện lời nhắn, không có thẻ nào, giữ nguyên chuyện để sửa lại
-- [ ] Quá 10 giây hiện nút “Lấy câu viết sẵn”. Mất mạng giữa chừng thì giữ bản đã có và bù cho đủ 3
+- [x] Chuyện nặng: hiện lời nhắn, không có thẻ nào, giữ nguyên chuyện để sửa lại
+- [x] Quá 10 giây hiện nút “Lấy câu viết sẵn”. Mất mạng giữa chừng thì giữ bản đã có và bù cho đủ 3
 
 **Verification:**
-- [ ] Tests pass: `npm run e2e -- ai`. Test đọc toàn bộ request và khẳng định **không có tên người nhận**. Có ca chuyện nặng
+- [x] Tests pass: `npm run e2e -- ai`. Test đọc toàn bộ request và khẳng định **không có tên người nhận**. Có ca chuyện nặng
 - [ ] [TẠM HOÃN] Tests pass: `npm run e2e -- ai` có ca nhà có tang
 - [ ] Manual check: với key thật, bản đầu tiên trong khoảng 4 giây, ghi số đo
 
 **Dependencies:** G1-12, G1-18, G1-21
 
 **Files likely touched:**
-- `src/app/features/loi-chuc/use-loi-chuc.ts`, `XacNhanTuoi.tsx`, `KetQua.tsx`, `BieuMau.tsx`
+- `src/app/features/loi-chuc/use-loi-chuc.ts`, `KetQua.tsx`, `BieuMau.tsx`
 - `e2e/ai.spec.ts`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-30):**
+- **Ghép hai nguồn:** `use-loi-chuc.ts` giữ bản từ API, `use-cau-san.ts` giữ câu lấy sẵn. Lượt AI kết thúc mà chưa đủ 3 bản, vì bất kỳ lý do gì, thì bù bằng câu lấy sẵn.
+- **Chọn thơ thì chưa gọi AI**, vẫn dùng câu viết sẵn như cũ. G1-25 mở phần này trong hàm `bamViet` của `BieuMau.tsx`.
+- **Tên người nhận** được che trong chuyện và trong ô xưng hô bằng `src/lib/ten-nguoi.ts` (D-50). G1-20 dùng lại `giauTen` cho danh sách tránh.
+- **Mã mời:** `GiuMaMoi.tsx` gắn lại `?m=` khi địa chỉ trang chủ mất mã, kể cả khi bấm tab “Lời chúc” lúc đang ở trang chủ.
+- **Câu nặng bị sót đã thêm:** “cũng nhậu say rồi đánh tui”, “uống say là đánh má”. Gặp khi viết test cho việc này.
+- **Đột biến:** bỏ che tên, bỏ chặn bấm hai lần, bỏ hủy khi rời trang, vẫn vẽ thẻ khi chuyện nặng, bỏ lọc câu ấm áp, bỏ gắn lại mã mời: đều có test đỏ. Đã hoàn tác.
+- **`code-reviewer` tìm và sửa 4 lỗi:** tên lọt qua ô xưng hô, che tên làm mất dấu chuyện có người mất, con trỏ bị giật khi đang gõ, bấm lại không đưa tới kết quả.
+- **Đang sửa chuyện trong lúc chờ** thì thẻ đầu tiên không kéo con trỏ đi. Bấm xong mà không đụng vào biểu mẫu thì vẫn được đưa tới kết quả.
+- **Còn hai chỗ hở hiếm gặp, cần thêm trường vào `su-kien.ts`:** (1) bạn thân có chuyện người mất, mà tên người nhận trùng chữ trong câu như “Năm”, thì prompt vẫn dặn hài hước dù giọng đã là ấm áp. (2) Gemini chặn vì an toàn mà server trả chưa đủ 3 bản, thì trình duyệt bù theo giọng đã chọn.
+- **Chủ dự án đã thử với key thật và chạy được.** Chưa ghi số giây tới bản đầu tiên, đo ở chốt chặn C. Chưa thử bằng trình đọc màn hình thật.
 
 ## Task G1-20: Sửa chữ, gạch cụm, viết lại
 

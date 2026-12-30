@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-export default function TheLoiChuc({ chu }: { chu: string }) {
+export default function TheLoiChuc({ chu, nhan }: { chu: string; nhan?: string }) {
   const o = useRef<HTMLParagraphElement>(null);
   const [bao, setBao] = useState("");
 
@@ -17,6 +17,7 @@ export default function TheLoiChuc({ chu }: { chu: string }) {
 
   return (
     <li className="grid gap-3 rounded-lg border-2 border-ke p-4">
+      {nhan && <p className="text-sm text-mo">{nhan}</p>}
       <p ref={o} className="text-lg leading-relaxed wrap-anywhere whitespace-pre-line" data-testid="loi-chuc">
         {chu}
       </p>

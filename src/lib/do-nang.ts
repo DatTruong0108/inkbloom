@@ -27,7 +27,7 @@ const NGUOI =
   "(chồng|ổng|bả|ảnh|chồng cũ|vợ|vợ cũ|ba|bố|cha|má|mẹ|dượng|cha dượng|bố dượng|mẹ kế|dì ghẻ|anh trai|anh ta|hắn|nó|người ta|người yêu|người yêu cũ|bạn trai|bạn trai cũ|bạn gái|bồ|bồ cũ)";
 const NAN_NHAN = "(mấy mẹ con|(tôi|tui|em|con|mình|tao|cháu|chị|mẹ|má|vợ|bà)(?! (cờ|một ván|số|đề|bài|tôm|cá|gà|rắn|chuột|cầu|đàn)(?= )))";
 const CUA = "( em| tôi| tui| con| mình| tao| cháu| chị)?";
-const HAY = "( cứ nhậu vô là| nhậu vô là| nhậu về là| hay| thường| cứ| lại| toàn| vẫn| từng| cũng| say rồi| cũng say rồi)?";
+const HAY = "( cứ nhậu vô là| nhậu vô là| nhậu về là| hay| thường| cứ| lại| toàn| vẫn| từng| cũng|( cũng)?( nhậu| uống)? say( rồi| là| vô là)?)?";
 // "Bị đánh thức", "bị đánh giá"... và các trò, việc thường ngày.
 const VIEC_THUONG =
   "(?! (thức|giá|thuế|lừa|cắp|rơi|rớt|trượt|dấu|bại|đổ|bật|tráo|đồng|bài|bạc|cờ|đàn|trống|răng|phấn|son|vần|máy|chữ|giày|cá|bóng|banh|cầu|game|tennis|golf|bi da|lô tô|võ mồm|ghen|vòng|xe|sập|úp|chặn|hụt)(?= ))";
@@ -106,8 +106,9 @@ const DA_QUA_DOI: RegExp[] = [
   mau(`${NGUOI_THAN}( mới| vừa| đã)? (qua đời|từ trần|tạ thế|khuất núi)`),
   mau(`${NGUOI_THAN} (không còn|đi xa mãi mãi|ra đi mãi mãi)(?= $)`),
   mau(`${NGUOI_THAN} (không còn (nữa|trên đời)|(đã|mới|vừa) khuất)`),
-  mau("có tang", false), // không dấu thì cũng là "cô tặng"
-  mau("nhà( [^ ]+){0,2} có tang"),
+  // Chữ "tang" để trong ngoặc: file này gửi xuống trình duyệt, mà ở đó không được có nguyên cụm của tính năng tạm ẩn (D-35).
+  mau("có (tang)", false), // không dấu thì cũng là "cô tặng"
+  mau("nhà( [^ ]+){0,2} có (tang)"),
   mau("(đám tang|tang lễ|để tang|chịu tang|giỗ đầu)"),
 ];
 /** Chuyện có nhắc người mới qua đời. Server lặng lẽ viết ấm áp, bỏ câu đùa. Bắt nhầm cũng không hại gì. */

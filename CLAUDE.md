@@ -36,6 +36,7 @@ Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer
 - `src/lib/su-kien.ts`: hợp đồng của `POST /api/loi-chuc`. `src/app/server/viet-van-xuoi.ts`: AI viết, thiếu thì bù câu viết sẵn. `kiem-moi.ts`: mã mời, chống gọi trùng và gọi dày
 - `src/lib/kho.ts` + `src/data/*.json`: câu viết sẵn. Production chỉ dùng câu có `duyet: true`
 - `src/app/server/goi-ai.ts`: gọi Gemini, tự sang model kế tiếp theo hai danh sách nhanh và mạnh. File duy nhất trong app được dùng `@google/genai`
+- `src/lib/ten-nguoi.ts`: che tên người nhận trước khi gửi, thay `{ten}` sau khi nhận. `src/lib/doc-su-kien.ts` + `src/app/features/loi-chuc/use-loi-chuc.ts`: gọi `/api/loi-chuc` từ trình duyệt, hủy được, thiếu thì bù câu viết sẵn
 - `src/app/features/cho/KhungCho.tsx` + `use-cho.ts`: khung chung cho mọi hiệu ứng chờ, lo việc khi nào hiện, khi nào dừng, đọc gì. Hiệu ứng mới thì thêm vào trang `/xem-thu` (chỉ có ở dev)
 - `src/lib/thiep.ts` + `src/app/thiep/[ma]/anh/route.tsx`: thiệp nén trong link, vẽ PNG 1080×1920
 

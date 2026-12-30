@@ -1,15 +1,22 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { coNguoiMat } from "@/lib/do-nang";
 import { TOI_THIEU_TU, demTu } from "@/lib/kiem-tra";
 import { LUA_CHON_MAC_DINH, type LuaChon, type Phien, PHIEN_MAC_DINH, veNhomMo, xungHoSan } from "@/lib/lua-chon";
-import { NGUOI_NHAN } from "@/lib/xung-ho";
+import { giauTen, giauTenTrongXungHo } from "@/lib/ten-nguoi";
+import { NGUOI_NHAN, type XungHo } from "@/lib/xung-ho";
+import LoiNhan from "../../components/LoiNhan";
 import ChonGiong from "./ChonGiong";
 import ChonNguoi from "./ChonNguoi";
 import KeChuyen from "./KeChuyen";
 import KetQua from "./KetQua";
+import { docMaMoi } from "./ma-moi";
 import { useCauSan } from "./use-cau-san";
-import { KHOA_LUA_CHON, KHOA_PHIEN, nhanBieuMau, useLuaChon, usePhien } from "./use-lua-chon";
+import { useChuyenNang } from "./use-chuyen-nang";
+import { useLoiChuc } from "./use-loi-chuc";
+import { KHOA_LUA_CHON, KHOA_PHIEN, nhanBieuMau, useLuaChon, usePhien, useTungBaoNang } from "./use-lua-chon";
 
 // HTML dựng sẵn chỉ có giá trị mặc định. Máy đã nhớ lựa chọn khác thì giấu các ô tới khi nạp xong, để không nhấp nháy.
 // Sau 3 giây thì hiện lại, phòng khi JavaScript của trang tải hỏng.
@@ -38,7 +45,70 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
   const san = xungHoSan(nguoi, vung);
   // Đang gõ dở mà ô còn trống thì tạm dùng cách gọi trong bảng.
   const xungHo = { vung, toi: chon.toi.trim() || san.toi, goi: chon.goi.trim() || san.goi };
-  const { bam, ...ketQua } = useCauSan({ nguoi, nhom: NGUOI_NHAN.find((n) => n.id === nguoi)!.nhom, the, giong, sanSang: daNap });
+  const { chuyen } = phien;
+  // Chuyện nhắc người mới mất thì chỉ lấy câu ấm áp, không đùa. Không nói gì với người dùng về việc này.
+  const nguoiMat = useMemo(() => coNguoiMat(chuyen), [chuyen]);
+  const [tungBaoNang, datTungBaoNang] = useTungBaoNang();
+  const chiAmAp = nguoiMat || tungBaoNang;
+  const kieuSan = chiAmAp ? ({ the: "van-xuoi", giong: "am-ap" } as const) : { the, giong };
+  const { bam, an, mau, ...conLai } = useCauSan({ nguoi, nhom: NGUOI_NHAN.find((n) => n.id === nguoi)!.nhom, ...kieuSan, sanSang: daNap });
+  const cauSan = { ...conLai, mau: chiAmAp && mau ? mau.filter((c) => c.giong === "am-ap") : mau };
+
+  const { viet, dung, boKetQua, chuyenNang: chuyenAiBaoNang, ...ai } = useLoiChuc([nguoi, giong, the].join("|"), () => bam(xungHo));
+  const [xungHoLucViet, datXungHoLucViet] = useState<XungHo>(xungHo);
+
+  const { nang, hienLoiNhan, hienNgay } = useChuyenNang(chuyen);
+  const coLoiNhan = hienLoiNhan || chuyenAiBaoNang !== null;
+  const loiNhan = useRef<HTMLDivElement>(null);
+  // Vừa thành chuyện nặng thì bỏ lượt AI đang viết.
+  useEffect(() => {
+    if (nang) dung();
+  }, [nang, dung]);
+  // AI báo nặng khi người dùng đang nhìn xuống chỗ chờ, nên phải đưa họ lên lời nhắn.
+  const daDuaToi = useRef<string | null>(null);
+  useEffect(() => {
+    if (chuyenAiBaoNang !== null && chuyenAiBaoNang !== daDuaToi.current) loiNhan.current!.focus();
+    daDuaToi.current = chuyenAiBaoNang;
+    if (chuyenAiBaoNang !== null) datTungBaoNang(true);
+  }, [chuyenAiBaoNang, datTungBaoNang]);
+  // Bấm xong mà người dùng quay lại sửa ô chữ thì thẻ hiện ra không được kéo con trỏ đi.
+  const dangSua = useRef(false);
+  const ghiDangSua = () => {
+    dangSua.current = true;
+  };
+
+  const bamViet = () => {
+    dangSua.current = false;
+    if (nang || chuyen === chuyenAiBaoNang) {
+      if (nang) flushSync(hienNgay);
+      loiNhan.current!.focus();
+      return;
+    }
+    if (ai.dangViet) return;
+    const ma = docMaMoi();
+    // Thơ do AI viết có ở G1-25. Không có mã mời thì server cũng từ chối, khỏi gọi.
+    if (the !== "van-xuoi" || !ma) {
+      boKetQua();
+      bam(xungHo);
+      return;
+    }
+    an();
+    datXungHoLucViet(xungHo);
+    // Gửi giọng của kieuSan: tên “Năm” làm “mất năm ngoái” thành “mất {ten} ngoái”, server không còn nhận ra chuyện có người mất.
+    void viet(
+      {
+        ma,
+        nguoi,
+        vung,
+        toi: xungHo.toi,
+        goi: giauTenTrongXungHo(xungHo.goi, phien.ten, san.goi),
+        giong: kieuSan.giong,
+        the,
+        chuyen: giauTen(chuyen, phien.ten),
+      },
+      chuyen,
+    );
+  };
 
   const doiChon = (moi: LuaChon) => {
     datChon(moi);
@@ -80,25 +150,41 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
       <form
         ref={form}
         aria-label="Viết lời chúc"
+        onFocus={ghiDangSua}
+        onInput={ghiDangSua}
         onSubmit={(e) => {
           e.preventDefault();
-          bam(xungHo);
+          bamViet();
         }}
         className="mx-auto grid max-w-2xl gap-6 px-5 py-6 in-data-cho-nap:invisible"
       >
         <ChonNguoi chon={chon} doi={doiChon} nhomMo={nhomMo} />
         <KeChuyen phien={phien} doi={doiPhien} xungHo={chon} />
+        {/* Vùng này luôn có sẵn, để trình đọc màn hình đọc lời nhắn khi nó hiện ra. */}
+        <div role="status" ref={loiNhan} tabIndex={-1} className="scroll-my-24 outline-none empty:absolute">
+          {coLoiNhan && <LoiNhan />}
+        </div>
         <ChonGiong chon={chon} doi={doiChon} />
         <button
           type="submit"
-          disabled={demTu(phien.chuyen) < TOI_THIEU_TU}
+          disabled={demTu(chuyen) < TOI_THIEU_TU}
+          aria-disabled={ai.dangViet || undefined}
           aria-describedby="dem-tu"
           className="min-h-12 rounded-lg bg-dieu px-5 text-lg font-bold text-tren-dieu outline-offset-2 focus-visible:outline-3 focus-visible:outline-do disabled:bg-ke disabled:text-mo"
         >
-          Viết lời chúc
+          {ai.dangViet ? "Đang viết…" : "Viết lời chúc"}
         </button>
       </form>
-      <KetQua {...ketQua} kieu={{ the, giong }} xungHo={xungHo} />
+      <KetQua
+        {...ai}
+        dangSua={dangSua}
+        giau={nang || chuyenAiBaoNang !== null}
+        san={cauSan}
+        kieu={{ the, giong: kieuSan.giong }}
+        xungHo={xungHo}
+        ten={phien.ten}
+        xungHoLucViet={xungHoLucViet}
+      />
     </>
   );
 }

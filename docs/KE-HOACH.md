@@ -32,7 +32,7 @@ AI viết 6 bài, code chấm. Bài đạt hiện ngay. Bài sai thì xin AI nhi
 - Thứ tự khi lỗi hoặc hết lượt: model nhanh kế tiếp → nhóm mạnh (chỉ với thơ) → câu viết sẵn (D-41, D-42).
 - Hạn mức reset 15:00 giờ Việt Nam, nên đêm giao thừa và sáng mùng 1 xài chung. Có nút “Viết sẵn cho giao thừa”: lưu thiệp trên máy để gửi sau.
 - Link mời `?m=...` mới gọi được AI. Không có mã vẫn xem thiệp và dùng câu có sẵn.
-- Điều khoản gói miễn phí của Gemini: không gửi thông tin cá nhân hay nhạy cảm, và app không hướng tới người dưới 18 tuổi. Vì vậy: tên người nhận không gửi đi, dưới ô kể chuyện có dòng “Đừng ghi tên thật, số điện thoại hay chuyện quá riêng”, và lần đầu dùng AI phải xác nhận đủ 18 tuổi. Người dưới 18 dùng câu có sẵn.
+- Điều khoản gói miễn phí của Gemini: không gửi thông tin cá nhân hay nhạy cảm, và app không hướng tới người dưới 18 tuổi. Vì vậy: tên người nhận không gửi đi, dưới ô kể chuyện có dòng “Đừng ghi tên thật, số điện thoại hay chuyện quá riêng”. Không hỏi tuổi trước khi dùng AI, xem D-49.
 
 ## Để sau
 Vẽ ảnh riêng bằng Cloudflare Workers AI (FLUX.2 klein 4B), vì chưa có tài khoản Cloudflare.

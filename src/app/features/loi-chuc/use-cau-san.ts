@@ -19,7 +19,9 @@ type TrangThai = {
   soLanHien: number;
 };
 type ViecLam =
-  { loai: "doi"; khoa: string } | ({ khoa: string; kieu: KieuCau } & ({ loai: "ve"; mau: MauCau[] } | { loai: "hong" } | { loai: "bam"; xungHo: XungHo }));
+  | { loai: "doi"; khoa: string }
+  | { loai: "an" }
+  | ({ khoa: string; kieu: KieuCau } & ({ loai: "ve"; mau: MauCau[] } | { loai: "hong" } | { loai: "bam"; xungHo: XungHo }));
 
 const moi = (khoa: string): TrangThai => ({ khoa, mau: [], daVe: false, hong: false, daThay: [], cho: null, hien: null, soLanHien: 0 });
 
@@ -36,6 +38,7 @@ function hienThe(s: TrangThai, kieu: KieuCau, xungHo: XungHo): TrangThai {
 
 function chuyen(s: TrangThai, v: ViecLam): TrangThai {
   if (v.loai === "doi") return moi(v.khoa);
+  if (v.loai === "an") return s.hien || s.cho ? { ...s, hien: null, cho: null } : s;
   if (v.khoa !== s.khoa) return s; // chuyện của lựa chọn cũ
   if (v.loai === "hong") return { ...s, hong: true };
   if (v.loai === "bam") return s.daVe ? hienThe(s, v.kieu, v.xungHo) : { ...s, cho: v.xungHo, hong: false };
@@ -77,5 +80,7 @@ export function useCauSan({ nguoi, nhom, the, giong, sanSang }: KieuCau & { nguo
     if (s.hong) setLanThu((n) => n + 1);
     gui({ khoa, kieu: { the, giong }, loai: "bam", xungHo });
   };
-  return { mau: s.hien, soLanHien: s.soLanHien, dangCho: s.cho !== null && !s.hong, hong: s.cho !== null && s.hong, bam };
+  /** Cất thẻ đang hiện để chờ AI viết. Câu đã thấy vẫn được nhớ. */
+  const an = () => gui({ loai: "an" });
+  return { an, mau: s.hien, soLanHien: s.soLanHien, dangCho: s.cho !== null && !s.hong, hong: s.cho !== null && s.hong, bam };
 }

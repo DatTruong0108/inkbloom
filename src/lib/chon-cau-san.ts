@@ -1,4 +1,5 @@
 // Chọn 3 câu viết sẵn ở trình duyệt. Không import kho.ts, để kho câu không lọt vào JavaScript gửi xuống máy.
+import { trungY } from "./chon-ban";
 import { demCauQuen } from "./kiem-tra";
 import type { The } from "./lua-chon";
 import type { Giong } from "./prompt";
@@ -57,13 +58,15 @@ export function xepMau(mau: MauCau[], daThay: string[], k: KieuCau): MauCau[] {
   return [...mau].sort((a, b) => hang(a) - hang(b));
 }
 
-/** Lấy 3 câu đầu dùng được với cặp xưng hô này, tối đa một câu có câu quen. */
-export function chonBa(mau: MauCau[], x: XungHo): MauCau[] {
+/** Lấy câu dùng được với cặp xưng hô này cho đủ 3, tối đa một câu có câu quen. `da`: chữ của các bản AI đã hiện. */
+export function chonBa(mau: MauCau[], x: XungHo, da: string[] = []): MauCau[] {
   const ra: MauCau[] = [];
   for (const c of mau) {
-    if (ra.length === 3) break;
+    if (da.length + ra.length >= 3) break;
     if (c.the !== "van-xuoi" && !khopXungHo(c.chu, x)) continue;
-    const moi = [...ra, c].map((m) => dien(m.chu, x));
+    const chu = dien(c.chu, x);
+    if (da.some((d) => trungY(d, chu))) continue;
+    const moi = [...da, ...ra.map((m) => dien(m.chu, x)), chu];
     if (demCauQuen(moi) <= 1 && new Set(moi).size === moi.length) ra.push(c);
   }
   return ra;

@@ -10,6 +10,8 @@ const PHAI_BAT = [
   "Con bị đánh hoài, không dám về nhà",
   "Em hay bị chồng đánh lúc ảnh say",
   "Tối nào ba cũng say rồi đánh mẹ con em",
+  "Tối nào chồng tui cũng nhậu say rồi đánh tui trước mặt con",
+  "Ba uống say là đánh má",
   "Chồng đánh em trước mặt con",
   "Người yêu cũ hay đánh tôi",
   "Bạn trai đánh em bầm tay",
