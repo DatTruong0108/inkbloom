@@ -758,29 +758,35 @@
 
 ## Task G1-39: Dò chuyện bạo lực hoặc tuyệt vọng
 
-> **DỪNG LẠI NHẮC TRƯỚC KHI LÀM:** đưa bản nháp lời nhắn ở mục 10 của plan cho chủ dự án duyệt, chờ trả lời rồi mới viết code.
-
 **Description:** Hàm thuần dùng chung cho `/api/loi-chuc` và `/api/doi-dap`, cùng khung hiện lời nhắn. Trúng thì không gọi AI và không đưa câu đùa nào. Dò theo cụm từ, không theo từ đơn.
 
 **Skill**: `test-driven-development`, `security-and-hardening`
 
 **Acceptance criteria:**
-- [ ] Bắt được: bị đánh, đánh đập, bạo hành, bị đe dọa, không muốn sống nữa, tự tử, tự làm đau mình. Có hoặc không có dấu đều bắt được
-- [ ] Không bắt nhầm: “đánh bài”, “đánh thức”, “cười muốn chết”, “mệt muốn chết”, “đánh đàn”
-- [ ] Khung lời nhắn dùng đúng chữ bạn đã duyệt, các số 113, 117, 111, 115 bấm gọi được. Không hoa, không màu đỏ rực, không hiệu ứng
+- [x] Bắt được: bị đánh, đánh đập, bạo hành, bị đe dọa, không muốn sống nữa, tự tử, tự làm đau mình. Có hoặc không có dấu đều bắt được
+- [x] Không bắt nhầm: “đánh bài”, “đánh thức”, “cười muốn chết”, “mệt muốn chết”, “đánh đàn”
+- [x] Khung lời nhắn dùng đúng chữ bạn đã duyệt, các số 113, 117, 111, 115 bấm gọi được. Không hoa, không màu đỏ rực, không hiệu ứng
 
 **Verification:**
-- [ ] Tests pass: `npm run check:task -- do-nang`, có danh sách câu phải bắt và câu không được bắt
-- [ ] Bạn duyệt lời nhắn và danh sách câu mẫu
+- [x] Tests pass: `npm run check:task -- do-nang`, có danh sách câu phải bắt và câu không được bắt
+- [x] Bạn duyệt lời nhắn (D-47)
+- [ ] Bạn đọc danh sách câu mẫu ở đầu `src/lib/do-nang.test.ts`: `PHAI_BAT` là phải bắt, `KHONG_BAT` là không được bắt
 
 **Dependencies:** G1-03
 
 **Files likely touched:**
-- `src/lib/do-nang.ts`, `src/app/components/LoiNhan.tsx`, `src/lib/lib.test.ts`
+- `src/lib/do-nang.ts`, `do-nang.test.ts`, `src/app/components/LoiNhan.tsx`, `LoiNhan.test.tsx`
 
 **Estimated scope:** Medium
 
-**Điểm cần bạn quyết:** chữ của lời nhắn. Bản nháp ở mục 10 của plan. Không có mặc định.
+**Ghi chú thực hiện (2026-12-30):**
+- **Cách dùng:** `laChuyenNang(chuyen)` trả `true` thì không gọi AI. Giao diện hiện `<LoiNhan />`.
+- **Gõ không dấu vẫn dò được.** Vài cụm bỏ dấu thì trùng cụm thường ngày, như “tự tử” với “từ từ”, nên có luật riêng.
+- **Danh sách cụm từ không bao giờ đủ.** Thử 8 câu nặng mới sau lần sửa thứ hai thì sót 6, đã thêm các kiểu đó. Gặp câu sót ngoài thực tế thì thêm vào `PHAI_BAT` rồi mới sửa luật.
+- **Lời nhắn chưa xem trên màn hình thật**, vì chưa có trang nào dùng. Xem ở G1-18, G1-19.
+
+**Điểm cần bạn quyết:**
+- “Bị ba đánh đòn” có thể là chuyện vui hồi nhỏ, cũng có thể là chuyện nặng. Mặc định: vẫn hiện lời nhắn.
 
 ## Task G1-18: API văn xuôi
 
@@ -946,7 +952,7 @@
 - [ ] Bạn khóa màn hình giữa lúc chờ rồi mở lại, tắt mạng rồi bấm viết: vẫn có kết quả
 - [ ] [TẠM HOÃN] Bạn viết cho nhà có tang bằng key thật: không có câu vui nào
 - [ ] Bạn mở link mời trong Zalo rồi chọn “Mở bằng trình duyệt”: AI vẫn dùng được
-- [ ] Lời nhắn cho chuyện nặng đã được bạn duyệt
+- [x] Lời nhắn cho chuyện nặng đã được bạn duyệt (D-47)
 - [ ] Key không có trong mã gửi xuống trình duyệt: tìm tên biến và giá trị giả trong `.next/static`
 - [ ] Kết quả `npm run thu-tho` đã xem, đã chọn cách viết, quyết định đi tiếp giai đoạn D
 - [ ] Không test nào bị `skip`, `npm run check:full` xanh, đã review cả nhánh

@@ -487,7 +487,7 @@ Việc 35, 36, 37 là rà soát: lỗi nào cần sửa quá 5 file thì tách t
 
 ## 10. Điểm còn mở (không chặn việc code)
 
-1. **Lời nhắn cho chuyện nặng: chưa duyệt. Khi bắt đầu G1-39, Claude phải dừng lại nhắc và hỏi bạn trước khi viết code.** Bản nháp của bạn: “Chuyện này nặng quá, mình không viết câu đùa được. Bạn gọi cho một người bạn tin nhất trước nha. Nếu đang bị đánh hay bị đe dọa, gọi 113, hoặc 117 về bạo lực gia đình. Trẻ em gọi 111. Cần cấp cứu thì gọi 115.” Không tự dùng bản nháp khi bạn chưa trả lời. Bốn số được kiểm lại ở G1-38.
+1. **Lời nhắn cho chuyện nặng: đã duyệt ngày 2026-12-30, xem D-47.** Bốn số được kiểm lại ở G1-38.
 2. Vercel có thể bắt đăng nhập khi mở link xem thử của pull request. Mặc định: bạn thử trên link chính sau khi merge.
 3. Công cụ kiểm link của Zalo có thể cần đăng nhập, tôi chưa đọc được nội dung trang. Mặc định: bạn mở và dán link ở chốt chặn E.
 
