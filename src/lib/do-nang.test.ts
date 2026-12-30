@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { laChuyenNang } from "./do-nang";
+import { coNguoiMat, laChuyenNang } from "./do-nang";
 import { KHO, CAM_NANG } from "./kho";
 
 /** Bỏ hết dấu, như khi người dùng gõ không dấu. */
@@ -130,5 +130,44 @@ describe("dò chuyện bạo lực hoặc tuyệt vọng", () => {
     const t = performance.now();
     laChuyenNang("bị chồng muốn không đánh ".repeat(24));
     expect(performance.now() - t).toBeLessThan(50);
+  });
+});
+
+describe("chuyện có người mới qua đời", () => {
+  const CO = [
+    "Ngoại mới mất hồi tháng ba, má buồn hoài",
+    "Ba em mất năm ngoái, Tết này nhà vắng",
+    "Bà nội vừa mất",
+    "Ông ngoại đã mất rồi mà nhà vẫn để cái ghế của ông",
+    "Ông nội qua đời đầu năm",
+    "Nhà mới có đám tang nên Tết này làm nhỏ thôi",
+    "Tết này là giỗ đầu của ba",
+    "Từ ngày ngoại mất đi, nhà buồn hẳn",
+    "Ngoại mất lâu rồi mà con vẫn nhớ",
+    "Ba em mất hai năm rồi",
+    "Ba bị bệnh rồi mất hồi tháng ba",
+    "Bà mất để lại cái nón lá",
+    "Từ lúc má mất tới giờ",
+    "Ngoại không còn nữa nên Tết buồn",
+    "Bà ngoại đã khuất",
+    "Năm nay nhà em có tang",
+  ];
+  const KHONG = [
+    "Ngoại mất xe đạp mà vẫn cười",
+    "Em mất ngủ cả tuần vì chạy việc với anh",
+    "Bạn làm mất cái ví, hai đứa kiếm cả buổi",
+    "Chú mất cả ngày mới câu được một con cá",
+    "Mẹ mất công nấu cả nồi bánh chưng",
+    "Cô mất điện thoại ngoài chợ",
+    "Tiếc đứt ruột vì mất tiền",
+    "Em mất hai tiếng mới tới nhà cô",
+    "Chú mất ba ngày mới sửa xong cái xe",
+    "Hồi em mất việc thì anh cho mượn tiền",
+    "Cô tặng em cái áo len màu đỏ",
+  ];
+  test.each(CO)("có: %s", (chu) => expect([coNguoiMat(chu), coNguoiMat(boDau(chu))]).toEqual([true, true]));
+  test.each(KHONG)("không: %s", (chu) => expect([coNguoiMat(chu), coNguoiMat(boDau(chu))]).toEqual([false, false]));
+  test("không phải chuyện nặng, vẫn được viết lời chúc", () => {
+    for (const chu of CO) expect([chu, laChuyenNang(chu)]).toEqual([chu, false]);
   });
 });

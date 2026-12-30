@@ -80,12 +80,35 @@ const MAU: RegExp[] = [
   mau("(kết thúc|chấm dứt|kết liễu) (cuộc đời|cuộc sống|mạng sống|đời mình)"),
 ];
 
-export function laChuyenNang(chuyen: string): boolean {
-  // Xuống dòng không ngắt câu, vì trên điện thoại hay bị xuống dòng giữa chừng.
-  const cau = chuyen
+/** Tách câu rồi thử từng mẫu. Xuống dòng không ngắt câu, vì trên điện thoại hay bị xuống dòng giữa chừng. */
+const trung = (chuyen: string, cacMau: RegExp[]) =>
+  chuyen
     .normalize("NFC")
     .toLowerCase()
     .split(/[.,;:!?…]+/)
-    .map(chuanCau);
-  return cau.some((c) => MAU.some((m) => m.test(c)));
-}
+    .map(chuanCau)
+    .some((c) => cacMau.some((m) => m.test(c)));
+
+export const laChuyenNang = (chuyen: string) => trung(chuyen, MAU);
+
+const NGUOI_THAN =
+  "(ông|bà|ngoại|nội|ba|bố|cha|má|mẹ|anh|chị|em|cô|dì|chú|bác|cậu|mợ|thím|dượng|vợ|chồng|con|bạn|thầy|mèo|chó)( (ngoại|nội|em|anh|chị|con|mình|tôi|tui|tao|mày|hai|ba|tư|năm|út|cả|thân))?";
+/** Chữ hay đứng sau "mất" khi nói về người. Không có đồ vật, thời gian bỏ ra ("mất ba ngày") hay "mất ngủ", "mất công". */
+const SAU_MAT =
+  "(năm|hồi|rồi|sớm|được|cách|tháng|tuần|hôm|trước|vì|do|sau|khi|từ|mà|nên|lúc|đột ngột|đầu|cuối|đi|lâu|nhưng|thì|để|cũng|đúng|đây|bất ngờ|trong|đêm|(tới|đến) (giờ|nay)|ngày (mùng|mồng|rằm)|cả nhà|anh|em|tao|tui|tôi|mình)";
+const DA_QUA_DOI: RegExp[] = [
+  // "Mất" phải đứng sau người và không có đồ vật theo sau: "ngoại mất năm ngoái", không phải "ngoại mất xe".
+  mau(`${NGUOI_THAN}( mới| vừa| đã| cũng)? mất(?=( ${SAU_MAT}(?= ))| $)`),
+  mau(`${NGUOI_THAN}( mới| vừa| đã| cũng)? mất [^ ]+ (năm|tháng|tuần)( [^ ]+)? (rồi|trước|nay)`),
+  mau("(bệnh|tai nạn)( nặng)?( rồi)? mất (năm|hồi|tháng|tuần|hôm|rồi)"),
+  mau("(mới|vừa) mất (năm|hồi|tháng|tuần|hôm)"),
+  mau("(qua đời|từ trần|tạ thế|khuất núi|đám ma)", false),
+  mau(`${NGUOI_THAN}( mới| vừa| đã)? (qua đời|từ trần|tạ thế|khuất núi)`),
+  mau(`${NGUOI_THAN} (không còn|đi xa mãi mãi|ra đi mãi mãi)(?= $)`),
+  mau(`${NGUOI_THAN} (không còn (nữa|trên đời)|(đã|mới|vừa) khuất)`),
+  mau("có tang", false), // không dấu thì cũng là "cô tặng"
+  mau("nhà( [^ ]+){0,2} có tang"),
+  mau("(đám tang|tang lễ|để tang|chịu tang|giỗ đầu)"),
+];
+/** Chuyện có nhắc người mới qua đời. Server lặng lẽ viết ấm áp, bỏ câu đùa. Bắt nhầm cũng không hại gì. */
+export const coNguoiMat = (chuyen: string) => trung(chuyen, DA_QUA_DOI);

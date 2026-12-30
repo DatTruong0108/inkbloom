@@ -62,6 +62,10 @@ export type YeuCau = {
   nhaCoTang: boolean;
   tranh: string[];
   the: "van-xuoi" | "luc-bat" | "tu-tuyet";
+  /** Người nhận là bạn thân (D-31). */
+  banThan?: boolean;
+  /** Chuyện kể có nhắc người mới qua đời. Ưu tiên hơn `banThan`. */
+  nguoiMat?: boolean;
 };
 
 export const LUAT_THO = {
@@ -185,6 +189,11 @@ export function promptLoiChuc(y: YeuCau, c: CongThuc): string {
     y.the === "van-xuoi" ? "Nếu cần gọi tên người nhận thì viết đúng mã {ten}, app sẽ tự thay." : "Không gọi tên riêng của người nhận.",
     y.nhaCoTang ? "Nhà người nhận đang có chuyện buồn: không đùa, không chúc mừng, chỉ hỏi thăm và mong bình an." : "",
     luatCumTranh(y.tranh),
+    y.nguoiMat
+      ? "Trong chuyện có người đã đi xa: viết ấm áp, nhẹ nhàng, không đùa, không trêu, không nhắc thẳng chuyện mất mát."
+      : y.banThan
+        ? "Đây là bạn thân: viết thân thiết, hài hước như nhắn cho đứa bạn chí cốt, trêu nhẹ được. Không sến, không trang trọng, dù giọng bên dưới là gì."
+        : "",
     ...(y.the === "luc-bat" ? luatXungHo(y.xungHo) : []),
   ].filter(Boolean);
   return `Bạn viết lời chúc Tết Đinh Mùi 2027 bằng tiếng Việt tự nhiên, như người thật nhắn tin.
@@ -199,6 +208,6 @@ ${y.chuyen.replaceAll('"""', "")}
 Luật:
 ${luat.map((l) => "- " + l).join("\n")}
 
-${y.nhaCoTang ? "Giọng: nhẹ nhàng, ngắn." : `Công thức lần này: hình ảnh = ${c.hinh}; cách mở = ${c.cachMo}; giọng = ${GIONG[y.giong]}.`}
+${y.nhaCoTang || y.nguoiMat ? "Giọng: nhẹ nhàng, ngắn." : `Công thức lần này: hình ảnh = ${c.hinh}; cách mở = ${c.cachMo}; giọng = ${GIONG[y.giong]}.`}
 ${y.the === "van-xuoi" ? "Viết 5 bản khác hẳn nhau về ý, mỗi bản dưới 60 chữ." : `Viết ${SO_BAI_THO} bài thơ khác nhau về ý.\n${LUAT_THO[y.the]}`}`;
 }

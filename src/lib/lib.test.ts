@@ -251,6 +251,14 @@ describe("prompt", () => {
     expect(p).toContain("đang có chuyện buồn");
     expect(p).not.toMatch(/dí dỏm|hũ mứt gừng|đếm ba điều/);
   });
+  test("bạn thân: luôn dặn hài hước, không sến. Có người mất thì bỏ dặn đó, không công thức vui", () => {
+    const ban = promptLoiChuc({ ...y, giong: "xua", banThan: true }, c);
+    expect(ban).toMatch(/thân thiết, hài hước[^]*Không sến, không trang trọng/);
+    expect(promptLoiChuc(y, c)).not.toContain("Đây là bạn thân");
+    const mat = promptLoiChuc({ ...y, banThan: true, nguoiMat: true }, c);
+    expect(mat).toContain("không đùa, không trêu");
+    expect(mat).not.toMatch(/Đây là bạn thân|dí dỏm|hũ mứt gừng|đếm ba điều|tang lễ/);
+  });
   test("kiêng theo vùng", () => {
     const p = (vung: "bac" | "trung" | "nam") => promptLoiChuc({ ...y, xungHo: { ...nam, vung } }, c);
     expect(p("nam")).toContain("Không nhắc chuối, cam, lê");

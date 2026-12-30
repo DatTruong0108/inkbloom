@@ -39,7 +39,7 @@ Trang tĩnh "/" (hiện được khi chưa có JS)
      │                         trình duyệt tự gọi dien(), giữ sẵn trong máy
      │
      └─ Viết lời chúc ────► POST /api/loi-chuc
-        (KHÔNG có tên         1. zod, mã mời, dò chuyện nặng (trúng thì dừng, không gọi AI)
+        (KHÔNG có tên         1. zod, dò chuyện nặng (trúng thì dừng, không gọi AI), mã mời
          người nhận)          2. promptLoiChuc() ──────────────────────────► model nhanh
                               3. đọc JSON dần từng bản ◄──────────────────── (stream)
                               4. kiemLoiChuc / lucBat / tuTuyet
@@ -64,7 +64,7 @@ Trang tĩnh "/" (hiện được khi chưa có JS)
 | `loi-nhan` | không kèm chữ, trình duyệt có sẵn lời nhắn đã duyệt | Chuyện bạo lực hoặc tuyệt vọng, thay cho mọi bản |
 | `xong` | `nguon`, có thể kèm `goiY: "luc-bat"` | Kết thúc |
 
-Lỗi trước khi bắt đầu trả JSON thường `{ error: { code, message } }`: 400 dữ liệu sai, 403 sai mã mời, 429 gọi quá dày. Trình duyệt gặp lỗi nào cũng chuyển sang câu viết sẵn.
+Lỗi trước khi bắt đầu trả JSON thường `{ error: { code, message } }`: 400 dữ liệu sai, 403 sai mã mời, 409 gửi trùng, 429 gọi quá dày. Trình duyệt gặp lỗi nào cũng chuyển sang câu viết sẵn.
 
 ---
 

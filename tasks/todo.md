@@ -795,27 +795,35 @@
 **Skill**: `api-and-interface-design`, `security-and-hardening`
 
 **Acceptance criteria:**
-- [ ] Prompt cho bạn thân giữ giọng thân thiết, hài hước, không sến, dù chọn giọng nào (D-31)
-- [ ] Bản đạt được gửi ngay, không chờ bản sau. Thiếu thì bù câu viết sẵn cho đủ 3, `nguon` ghi đúng `ai` hoặc `san`
-- [ ] zod chặn: chuyện dưới 10 từ hoặc trên 600 ký tự, xưng hô trên 30 ký tự, nhóm lạ, trường lạ (kể cả tên người nhận)
-- [ ] Chuyện nặng (G1-39) trả sự kiện `loi-nhan`, số lượt gọi AI là 0
-- [ ] Chuyện người dùng kể có nhắc người mới qua đời thì server lặng lẽ ép giọng ấm áp và loại câu đùa. Giao diện không hiện gì khác, không nhắc chữ “tang”. Có test
+- [x] Prompt cho bạn thân giữ giọng thân thiết, hài hước, không sến, dù chọn giọng nào (D-31)
+- [x] Bản đạt được gửi ngay, không chờ bản sau. Thiếu thì bù câu viết sẵn cho đủ 3, `nguon` ghi đúng `ai` hoặc `san`
+- [x] zod chặn: chuyện dưới 10 từ hoặc trên 600 ký tự, xưng hô trên 30 ký tự, nhóm lạ, trường lạ (kể cả tên người nhận)
+- [x] Chuyện nặng (G1-39) trả sự kiện `loi-nhan`, số lượt gọi AI là 0. Dò trước cả độ dài và mã mời. AI báo `nang` là `co` thì cũng trả `loi-nhan` (D-48)
+- [x] Quá 10 lần mỗi phút trên một địa chỉ mạng thì trả 429, chỉ nhớ trong từng máy chủ
+- [x] Chuyện người dùng kể có nhắc người mới qua đời thì server lặng lẽ ép giọng ấm áp và loại câu đùa. Giao diện không hiện gì khác, không nhắc chữ “tang”. Có test
 - [ ] [TẠM HOÃN] Nhà có tang: luôn là văn xuôi dù yêu cầu ghi thể thơ, mọi bản qua hàm kiểm nhà có tang, thiếu thì chỉ bù bằng câu nhóm tang
-- [ ] Mã mời so ở server, sai trả 403. `MA_MOI` trống, toàn khoảng trắng hoặc chưa đặt thì từ chối mọi yêu cầu gọi AI, kể cả khi mã gửi lên cũng trống. Mã yêu cầu trùng không gọi AI lần hai. Quá 15 giây thì kết thúc bằng câu viết sẵn
-- [ ] Rời trang thì lượt gọi Gemini dừng cả trên Vercel: bật `supportsCancellation` trong `vercel.json` cho route gọi AI, truyền `request.signal` vào `goiAi`. Tài liệu: https://vercel.com/docs/functions/functions-api-reference
+- [x] Mã mời so ở server, sai trả 403. `MA_MOI` trống, toàn khoảng trắng hoặc chưa đặt thì từ chối mọi yêu cầu gọi AI, kể cả khi mã gửi lên cũng trống. Mã yêu cầu trùng không gọi AI lần hai. Quá 15 giây thì kết thúc bằng câu viết sẵn
+- [x] Rời trang thì lượt gọi Gemini dừng cả trên Vercel: bật `supportsCancellation` trong `vercel.json` cho route gọi AI, truyền `request.signal` vào `goiAi`. Tài liệu: https://vercel.com/docs/functions/functions-api-reference
 
 **Verification:**
-- [ ] Tests pass: `npm run check:task -- loi-chuc` — JSON hỏng, từ kiêng, sai xưng hô, 429, quá giờ, thiếu key, sai mã mời, `MA_MOI` trống, gọi trùng, chuyện nặng
+- [x] Tests pass: `npm run check:task -- loi-chuc` — JSON hỏng, từ kiêng, sai xưng hô, 429, quá giờ, thiếu key, sai mã mời, `MA_MOI` trống, gọi trùng, chuyện nặng
 - [ ] [TẠM HOÃN] Tests pass: nhà có tang, AI giả lập trả toàn câu vui → ra đủ 3 câu nhóm tang, không câu vui nào lọt
 - [ ] Manual check: trên link Vercel thật, so thời gian chạy của hàm trong trang Logs giữa một lượt rời trang sớm và một lượt để chạy hết. Lượt rời sớm phải ngắn hơn rõ rệt. Không dựa vào log `DA_HUY`, vì Vercel có thể tắt hàm trước khi kịp ghi, và không viết thêm code chỉ để giữ dòng log này
-- [ ] Manual check (đột biến): bỏ qua `kiemLoiChuc` trong route → test đỏ; hoàn tác
+- [x] Manual check (đột biến): bỏ qua `kiemLoiChuc` trong route → test đỏ; hoàn tác
 
 **Dependencies:** G1-15, G1-17, G1-39
 
 **Files likely touched:**
-- `src/app/api/loi-chuc/route.ts`, `route.test.ts`, `src/app/server/kiem-moi.ts`, `src/lib/su-kien.ts`, `vercel.json`
+- `src/app/api/loi-chuc/route.ts`, `route.test.ts`, `src/app/server/viet-van-xuoi.ts`, `kiem-moi.ts`, `src/lib/su-kien.ts`, `vercel.json`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-30):**
+- **Dòng cuối luôn là `xong` hoặc `loi-nhan`.** Thiếu cả hai là đứt giữa chừng, trình duyệt tự lấy câu viết sẵn. `loi-nhan` thay cho mọi bản đã hiện.
+- **Lỗi thật đã sửa:** hàm trả về xong thì Node có thể dọn `Request`, làm mất tín hiệu hủy, Gemini vẫn chạy. Vì vậy `traDong` giữ `req` sống tới khi viết xong.
+- **Thử trên bản build với máy chủ Gemini giả:** từng bản ra dần, rời trang thì request tới Gemini đứt ngay. Trên Vercel thì chưa thử.
+- **Đột biến:** bỏ `kiemLoiChuc`, dò nặng sau mã mời, bỏ lớp dò AI, `MA_MOI` trống vẫn so, chuyện buồn vẫn lấy câu đùa, bỏ hai đường hủy: đều có test đỏ. Đã hoàn tác.
+- **Chưa gọi Gemini thật với prompt mới.** Bạn thử ở chốt chặn C.
 
 ## Task G1-21: Khung chờ và trang xem thử
 
@@ -849,6 +857,8 @@
 **Skill**: `frontend-ui-engineering`, `security-and-hardening`
 
 **Acceptance criteria:**
+- [ ] Trình duyệt tự dò bằng `laChuyenNang` trước khi hiện **bất kỳ** câu nào, kể cả câu viết sẵn, chuyện dưới 10 từ (lúc nút còn khóa) và lúc mất mạng. Trúng thì hiện `<LoiNhan />` (D-48)
+- [ ] Chuyện có người mất (`coNguoiMat`) mà phải dùng câu viết sẵn ở trình duyệt thì chỉ lấy câu giọng ấm áp
 - [ ] Thẻ hiện dần theo từng bản. Bấm hai lần chỉ có một request. Rời trang hoặc chuyển tab thì hủy
 - [ ] Lần đầu dùng AI hỏi đủ 18 tuổi. Không xác nhận hoặc không có mã mời thì dùng câu viết sẵn, không báo lỗi
 - [ ] Mở link mời, chuyển tab, tải lại: địa chỉ trang chủ vẫn còn `?m=`. Mở địa chỉ đó ở trình duyệt chưa có dữ liệu thì AI vẫn dùng được

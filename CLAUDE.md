@@ -33,6 +33,7 @@ Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer
 - `src/lib/doc-dan.ts`: lấy từng bản từ JSON đang chảy về. `chon-ban.ts`: giữ hay bỏ từng bản văn xuôi, tối đa 3 bản
 - `src/lib/vong-tho.ts`: vòng viết và sửa thơ, tối đa 3 lượt gọi. `ghep-cau.ts`: tìm câu sai, prompt xin phương án, ghép câu rồi chấm lại. `khung-van.ts`: kho vần và khung vần
 - `src/app/server/goi-tho.ts`: nối vòng thơ với `goi-ai.ts`
+- `src/lib/su-kien.ts`: hợp đồng của `POST /api/loi-chuc`. `src/app/server/viet-van-xuoi.ts`: AI viết, thiếu thì bù câu viết sẵn. `kiem-moi.ts`: mã mời, chống gọi trùng và gọi dày
 - `src/lib/kho.ts` + `src/data/*.json`: câu viết sẵn. Production chỉ dùng câu có `duyet: true`
 - `src/app/server/goi-ai.ts`: gọi Gemini, tự sang model kế tiếp theo hai danh sách nhanh và mạnh. File duy nhất trong app được dùng `@google/genai`
 - `src/lib/thiep.ts` + `src/app/thiep/[ma]/anh/route.tsx`: thiệp nén trong link, vẽ PNG 1080×1920

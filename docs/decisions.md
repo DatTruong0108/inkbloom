@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-48. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-49. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -121,3 +121,4 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 | Mã | Quyết định | Lý do | Đã loại |
 | --- | --- | --- | --- |
 | D-47 | **Chủ dự án duyệt lời nhắn:** “Chuyện này nặng quá, mình thương bạn lắm. Khoan nói chuyện chúc Tết nha. Bạn gọi cho một người bạn tin nhất trước nha. Nếu đang bị đánh hay bị đe dọa, gọi 113, hoặc 117 về bạo lực gia đình. Trẻ em gọi 111. Cần cấp cứu thì gọi 115. Bạn không phải chịu chuyện này một mình đâu. Lúc này khó lắm, nhưng vẫn có người muốn nghe và giúp bạn. Đừng bao giờ đánh mất hy vọng vào cuộc sống này nhé!” Dò bằng danh sách cụm từ trong `src/lib/do-nang.ts`, phân vân thì chọn bắt nhầm | Bỏ sót là gửi câu đùa cho người đang gặp nạn. Bắt nhầm chỉ là hiện lời nhắn không cần thiết | Dò từ đơn: “đánh bài”, “mệt muốn chết” đều bị bắt |
+| D-48 | **Chuyện nặng được dò trước cả độ dài và mã mời, và có thêm lớp dò thứ hai do AI.** AI phải trả lời `nang` trước khi viết bản đầu tiên, `co` thì hiện lời nhắn. Gemini chặn vì an toàn thì chỉ bù câu giọng ấm áp. Bổ sung D-20 | Người gặp nạn thường viết ngắn, có khi không có mã mời. Trả lỗi thì app lại hiện câu đùa viết sẵn. Danh sách cụm từ không bao giờ đủ, còn hỏi AI trong cùng lượt gọi thì không tốn thêm lượt | Chỉ dựa vào AI: hết lượt thì không ai dò |
