@@ -26,7 +26,9 @@ Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer
 - `src/lib/tho.ts`: kiểm luật lục bát, tứ tuyệt
 - `src/lib/xung-ho.ts`: vùng miền, 19 kiểu người nhận, `dien()` thay mã `{t} {g}`
 - `src/lib/kiem-tra.ts`: từ kiêng, xưng hô, câu quen, đếm từ, mức nhạy cảm
-- `src/lib/prompt.ts`: prompt lời chúc, prompt sửa thơ, bốc công thức
+- `src/lib/prompt.ts`: prompt lời chúc, bốc công thức
+- `src/lib/vong-tho.ts`: vòng viết và sửa thơ, tối đa 3 lượt gọi. `ghep-cau.ts`: tìm câu sai, prompt xin phương án, ghép câu rồi chấm lại. `khung-van.ts`: kho vần và khung vần
+- `src/app/server/goi-tho.ts`: nối vòng thơ với `goi-ai.ts`
 - `src/lib/kho.ts` + `src/data/*.json`: câu viết sẵn. Production chỉ dùng câu có `duyet: true`
 - `src/app/server/goi-ai.ts`: gọi Gemini, tự sang model kế tiếp theo hai danh sách nhanh và mạnh. File duy nhất trong app được dùng `@google/genai`
 - `src/lib/thiep.ts` + `src/app/thiep/[ma]/anh/route.tsx`: thiệp nén trong link, vẽ PNG 1080×1920

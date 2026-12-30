@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-38. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-44. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -101,3 +101,9 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 | D-40 | **Mỗi môi trường một key, app không tự đổi key.** Vercel dùng key của tài khoản thứ hai cho người dùng thật, máy phát triển dùng key còn lại | Đo thơ không ăn vào lượt của người dùng. Điều khoản Google APIs mục 2.d cấm lách giới hạn | Hết lượt key này thì sang key kia: nhiều khả năng vi phạm mục 2.d |
 | D-41 | **Thơ cũng chạy nhóm nhanh trước, nhóm mạnh chỉ để dự phòng.** Thứ tự nhóm mạnh: `gemini-helium`, `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-4-hydrogen`. Bỏ `gemini-3-flash-preview`. Thay cho thứ tự của thơ ở D-38 | Gọi thật ngày 2026-12-29: hai model Lite mất 1,1 và 1,2 giây. Helium mất 37 giây, 3.8 Flash và 4 Hydrogen quá 40 giây, 3.6 Flash báo 503 quá tải, 3 Flash Preview báo 404 ở API `v1`. Mới đo một thời điểm, xem lại ở G1-16 | Giữ nhóm mạnh trước: model treo thì người dùng chờ phí 15 giây |
 | D-42 | **Văn xuôi chỉ chạy nhóm nhanh.** Cả hai model Lite hết lượt thì hiện câu viết sẵn ngay. Thay cho phần văn xuôi ở D-38. Nhóm mạnh còn 4 model, khoảng 80 lượt mỗi ngày, để dành cho thơ | Văn xuôi chỉ chờ tối đa 15 giây, còn model mạnh nhanh nhất mất 37 giây khi đo. Người dùng dễ chờ đủ 15 giây rồi vẫn nhận câu viết sẵn | Thử nhóm mạnh trước khi dùng câu viết sẵn |
+
+## 2026-12-29: vòng sửa thơ (G1-41)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-43 | **Lượt viết thơ dùng cả hai nhóm model, vòng sửa chỉ dùng nhóm nhanh.** Mức suy nghĩ `MEDIUM` chỉ gửi cho hai model Lite, nhóm mạnh giữ `LOW`. Thơ không dùng mã `{ten}`. Bổ sung D-38 và D-41. Mức suy nghĩ là tạm cho giai đoạn phát triển, chủ dự án mua gói cao hơn thì xem lại | Thơ chỉ có 40 giây, còn nhóm mạnh mất ít nhất 37 giây khi đo. Tên thật có thể nhiều tiếng và khác thanh, thay vào `{ten}` là thơ sai luật | Vòng sửa cũng dùng nhóm mạnh: chờ hết giờ mà không ra bài |

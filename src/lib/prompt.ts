@@ -63,7 +63,7 @@ export type YeuCau = {
   the: "van-xuoi" | "luc-bat" | "tu-tuyet";
 };
 
-const LUAT_THO = {
+export const LUAT_THO = {
   "luc-bat": `Thể lục bát, 4 câu (6-8-6-8 tiếng).
 - Câu 6: tiếng 2 bằng, 4 trắc, 6 bằng. Câu 8: tiếng 2 bằng, 4 trắc, 6 bằng, 8 bằng; tiếng 6 và 8 khác dấu (một ngang, một huyền).
 - Vần: tiếng 6 câu 6 vần với tiếng 6 câu 8; tiếng 8 câu 8 vần với tiếng 6 câu 6 kế tiếp.
@@ -82,16 +82,26 @@ Chuyện cũ mang ra cười một trận
 Sang năm lại hẹn bữa cơm dài`,
 };
 
+// Hai hàm dưới dùng chung cho lượt viết và lượt sửa thơ. Không có gì phải tránh thì trả chuỗi rỗng.
+export const luatKieng = (vung: XungHo["vung"]) => [
+  "Không dùng: chết, mất, xui, rủi, tang, đứt, gãy, vỡ, bể, lìa, nợ, nghèo, thua, tàn, rụng.",
+  vung === "nam" ? "Không nhắc chuối, cam, lê." : vung === "trung" ? "Không nhắc đu đủ. Viết trung tính, không dùng chi, mô, răng, rứa." : "",
+];
+export const luatCumTranh = (tranh: string[]) =>
+  tranh.length ? `Người gửi không thích các cụm: ${tranh.map((t) => `"${t}"`).join(", ")}. Tránh cả cách nói tương tự.` : "";
+
+export const SO_BAI_THO = 6;
+
 export function promptLoiChuc(y: YeuCau, c: CongThuc): string {
   const { toi, goi, vung } = y.xungHo;
   const luat = [
     "Bám vào chuyện được kể. Không bịa thêm kỷ niệm. Không nhắc cưới xin, con cái, cân nặng, lương, tuổi nếu chuyện không nói tới.",
     `Câu chúc quen (${CAU_QUEN.slice(0, 3).join(", ")}...) chỉ xuất hiện ở tối đa 1 bản, và phải ghép hoặc biến tấu với chuyện được kể.`,
-    "Không dùng: chết, mất, xui, rủi, tang, đứt, gãy, vỡ, bể, lìa, nợ, nghèo, thua, tàn, rụng.",
-    vung === "nam" ? "Không nhắc chuối, cam, lê." : vung === "trung" ? "Không nhắc đu đủ. Viết trung tính, không dùng chi, mô, răng, rứa." : "",
-    "Nếu cần gọi tên người nhận thì viết đúng mã {ten}, app sẽ tự thay.",
+    ...luatKieng(vung),
+    // Tên thật có thể nhiều tiếng và khác thanh, thay vào là thơ sai luật.
+    y.the === "van-xuoi" ? "Nếu cần gọi tên người nhận thì viết đúng mã {ten}, app sẽ tự thay." : "Không gọi tên riêng của người nhận.",
     y.nhaCoTang ? "Nhà người nhận đang có chuyện buồn: không đùa, không chúc mừng, chỉ hỏi thăm và mong bình an." : "",
-    y.tranh.length ? `Người gửi không thích các cụm: ${y.tranh.map((t) => `"${t}"`).join(", ")}. Tránh cả cách nói tương tự.` : "",
+    luatCumTranh(y.tranh),
   ].filter(Boolean);
   return `Bạn viết lời chúc Tết Đinh Mùi 2027 bằng tiếng Việt tự nhiên, như người thật nhắn tin.
 
@@ -106,9 +116,5 @@ Luật:
 ${luat.map((l) => "- " + l).join("\n")}
 
 ${y.nhaCoTang ? "Giọng: nhẹ nhàng, ngắn." : `Công thức lần này: hình ảnh = ${c.hinh}; cách mở = ${c.cachMo}; giọng = ${GIONG[y.giong]}.`}
-${y.the === "van-xuoi" ? "Viết 5 bản khác hẳn nhau về ý, mỗi bản dưới 60 chữ." : `Viết 4 bài thơ khác nhau về ý.\n${LUAT_THO[y.the]}\nMỗi câu thơ một dòng.`}`;
+${y.the === "van-xuoi" ? "Viết 5 bản khác hẳn nhau về ý, mỗi bản dưới 60 chữ." : `Viết ${SO_BAI_THO} bài thơ khác nhau về ý.\n${LUAT_THO[y.the]}`}`;
 }
-
-/** Nhờ AI sửa bài thơ sai luật, kèm lỗi cụ thể do code tìm ra. */
-export const promptSuaTho = (bai: string, loi: string[], the: "luc-bat" | "tu-tuyet") =>
-  `Sửa bài thơ sau cho đúng luật, giữ nguyên ý và cách xưng hô.\n\n${bai}\n\nLỗi cần sửa:\n${loi.map((l) => "- " + l).join("\n")}\n\n${LUAT_THO[the]}`;

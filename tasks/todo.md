@@ -596,38 +596,48 @@
 **Acceptance criteria:**
 
 *Vòng sửa*
-- [ ] Lượt đầu xin 6 bài. Mỗi vòng sửa đúng 1 lượt gọi, tối đa 2 vòng. Cả lần bấm tối đa 3 lượt, tính cả lượt gọi model kế tiếp. Lượt bị 429 không tính (D-39). Gặp `bat-dau` vượt mức thì dừng đọc ngay, lúc đó request chưa gửi
-- [ ] Mỗi vòng gửi tối đa 3 bài ít lỗi nhất, xin 6 phương án cho mỗi câu sai. Đủ 3 bài đạt thì dừng ngay, không gọi thêm
-- [ ] `ghepCau` chấm cả bài bằng luật thơ lẫn `kiemLoiChuc`, ưu tiên giữ nhiều câu gốc nhất. Không cách ghép nào đạt thì bài đó vẫn là hỏng
-- [ ] Vòng 2 chọn lại 3 bài ít lỗi nhất trong các bài còn hỏng. Bài đã sửa ở vòng 1 thì dùng cả phương án cũ lẫn mới, nên nâng mức cắt trong `ghepCau` từ 8 lên 12 phương án mỗi câu
-- [ ] Lượt đầu nhận được cả prompt thường lẫn khung vần, và mức suy nghĩ, để G1-16 so ba cách. Prompt thường cần dạng JSON riêng không có `van`
+- [x] Lượt đầu xin 6 bài. Mỗi vòng sửa đúng 1 lượt gọi, tối đa 2 vòng. Cả lần bấm tối đa 3 lượt, tính cả lượt gọi model kế tiếp. Lượt bị 429 không tính (D-39). Gặp `bat-dau` vượt mức thì dừng đọc ngay, lúc đó request chưa gửi
+- [x] Mỗi vòng gửi tối đa 3 bài ít lỗi nhất, xin 6 phương án cho mỗi câu sai. Đủ 3 bài đạt thì dừng ngay, không gọi thêm
+- [x] `ghepCau` chấm cả bài bằng luật thơ lẫn `kiemLoiChuc`, ưu tiên giữ nhiều câu gốc nhất. Không cách ghép nào đạt thì bài đó vẫn là hỏng
+- [x] Vòng 2 chọn lại 3 bài ít lỗi nhất trong các bài còn hỏng. Bài đã sửa ở vòng 1 thì dùng cả phương án cũ lẫn mới, nên nâng mức cắt trong `ghepCau` từ 8 lên 12 phương án mỗi câu
+- [x] Lượt đầu nhận được cả prompt thường lẫn khung vần, và mức suy nghĩ, để G1-16 so ba cách. Prompt thường cần dạng JSON riêng không có `van`
 
 *Prompt và dữ liệu trả về*
-- [ ] Prompt xin phương án gộp được 3 bài trong một lượt, kèm luật thơ, cặp xưng hô và từ kiêng. `promptPhuongAn` trong zip chỉ nhận 1 bài và chưa có các phần này
-- [ ] JSON trả về ghi rõ số bài và số câu. Ghép theo số đó, không theo thứ tự. AI trả thiếu, thừa, đảo thứ tự hoặc số lạ đều không làm nhầm bài. Prompt đếm từ 1, `ghepCau` đếm từ 0
-- [ ] `promptLoiChuc` đổi “Viết 4 bài thơ” thành 6, và bỏ “Mỗi câu thơ một dòng” vì mỗi câu là một phần tử JSON. Phần văn xuôi không đổi
-- [ ] Xóa `promptSuaTho`, vì ghép câu đã thay (chủ dự án duyệt 2026-12-29). Test của nó trong `lib.test.ts` chuyển thành test cho prompt xin phương án: có câu gốc, từng lỗi, đúng luật của thể. Không bớt `expect` trong file, vì `CONSTRAINTS.md` cấm và `check:fast` sẽ báo. Sửa dòng nhắc “prompt sửa thơ” trong `CLAUDE.md` và ghi thêm các file mới
+- [x] Prompt xin phương án gộp được 3 bài trong một lượt, kèm luật thơ, cặp xưng hô và từ kiêng. `promptPhuongAn` trong zip chỉ nhận 1 bài và chưa có các phần này
+- [x] JSON trả về ghi rõ số bài và số câu. Ghép theo số đó, không theo thứ tự. AI trả thiếu, thừa, đảo thứ tự hoặc số lạ đều không làm nhầm bài. Prompt đếm từ 1, `ghepCau` đếm từ 0
+- [x] `promptLoiChuc` đổi “Viết 4 bài thơ” thành 6, và bỏ “Mỗi câu thơ một dòng” vì mỗi câu là một phần tử JSON. Phần văn xuôi không đổi
+- [x] Xóa `promptSuaTho`, vì ghép câu đã thay (chủ dự án duyệt 2026-12-29). Test của nó trong `lib.test.ts` chuyển thành test cho prompt xin phương án: có câu gốc, từng lỗi, đúng luật của thể. Không bớt `expect` trong file, vì `CONSTRAINTS.md` cấm và `check:fast` sẽ báo. Sửa dòng nhắc “prompt sửa thơ” trong `CLAUDE.md` và ghi thêm các file mới
 
 *Chỗ hở của code mẫu, đã chạy thử ngày 2026-12-29*
-- [ ] Tứ tuyệt sai vần ở câu 4 thì xin phương án cho câu 2 và 4. `cauCanSua` hiện trả câu 3 và 4, trong khi câu 4 vần với câu 2
-- [ ] Bài có câu sai số tiếng thì xin phương án cho cả 4 câu và xếp sau các bài khác. `tuTuyet` dừng ở lỗi số tiếng, `lucBat` bỏ qua câu đó, nên lỗi còn lại bị che và bài trông ít lỗi hơn thật
-- [ ] Bài đúng luật thơ nhưng dính `kiemLoiChuc` thì chấm từng câu để tìm câu có lỗi. Không tìm ra câu nào thì xin cả 4. `cauCanSua` hiện trả danh sách rỗng
-- [ ] Bài không đủ đúng 4 câu, hoặc một câu có xuống dòng, thì loại trước khi sửa. `lucBat` chấp nhận cả bài 2 câu và 6 câu
+- [x] Tứ tuyệt sai vần ở câu 4 thì xin phương án cho câu 2 và 4. `cauCanSua` hiện trả câu 3 và 4, trong khi câu 4 vần với câu 2
+- [x] Bài có câu sai số tiếng thì xin phương án cho cả 4 câu và xếp sau các bài khác. `tuTuyet` dừng ở lỗi số tiếng, `lucBat` bỏ qua câu đó, nên lỗi còn lại bị che và bài trông ít lỗi hơn thật
+- [x] Bài đúng luật thơ nhưng dính `kiemLoiChuc` thì chấm từng câu để tìm câu có lỗi. Không tìm ra câu nào thì xin cả 4. `cauCanSua` hiện trả danh sách rỗng
+- [x] Bài không đủ đúng 4 câu, hoặc một câu có xuống dòng, thì loại trước khi sửa. `lucBat` chấp nhận cả bài 2 câu và 6 câu
+- [x] Phương án có xuống dòng bị loại, nếu không bài ghép thành 6 câu vẫn lọt luật lục bát
+- [x] Thơ không dùng mã `{ten}`, vòng sửa chỉ gọi nhóm nhanh, `MEDIUM` chỉ gửi cho hai model Lite (D-43)
 
 **Verification:**
-- [ ] Tests pass: `npm run check:task -- tho-ai` — đạt ngay, đạt ở vòng 1, vòng 2, hỏng hết, model chính lỗi giữa chừng. Mỗi ca đếm số lượt gọi
-- [ ] Tests pass: 6 test có sẵn trong `tho-ai.test.ts` giữ nguyên. Mỗi chỗ hở ở trên có test riêng
-- [ ] Tests pass: ghép 12 phương án cho cả 4 câu, kèm `kiemLoiChuc`, dưới 2 giây
-- [ ] Manual check (đột biến): bỏ bước chấm sau khi ghép → test đỏ; hoàn tác
+- [x] Tests pass: `npm run check:task -- tho-ai` — đạt ngay, đạt ở vòng 1, vòng 2, hỏng hết, model chính lỗi giữa chừng. Mỗi ca đếm số lượt gọi
+- [x] Tests pass: 6 test có sẵn trong `tho-ai.test.ts` giữ nguyên mọi `expect`, chỉ đổi dòng gọi `promptPhuongAn` sang dạng nhiều bài (chủ dự án duyệt 2026-12-29). Mỗi chỗ hở ở trên có test riêng
+- [x] Tests pass: ghép 12 phương án cho cả 4 câu, kèm `kiemLoiChuc`, dưới 2 giây
+- [x] Manual check (đột biến): bỏ bước chấm sau khi ghép → test đỏ; hoàn tác
 
 **Dependencies:** G1-03
 
 **Files likely touched:**
 - `src/lib/vong-tho.ts`, `src/lib/ghep-cau.ts`, `src/lib/khung-van.ts`, `src/lib/tho-ai.test.ts`, `src/lib/prompt.ts`
+- `src/app/server/goi-tho.ts`, `goi-tho.test.ts`: nối vòng thơ với `goiAi`
 - Dọn `promptSuaTho`: `src/lib/lib.test.ts`, `CLAUDE.md`
 - `khung-van.ts` và `ghep-cau.ts` chưa đúng Prettier của dự án: chạy format sau khi chép
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-29):**
+- **Cách dùng cho G1-16 và G1-24:** `vongTho(yeuCau, congThuc, { khungVan, suyNghi }, taoGoiTho({ huy, chiModel }))`. Sự kiện `bai` là bài đạt kèm số vòng, `sua` là các câu đang sửa (đếm từ 1), `xong` có số lượt đã tính, các bài hỏng và lỗi gọi AI nếu có.
+- **Lỗi gọi AI không ném ra ngoài** mà nằm trong `loi` của `xong`, để bài đã đạt không bị mất.
+- **Bài đạt ra sau khi xong từng lượt gọi**, chưa đọc dần trong lúc AI đang viết. Hàm đọc dần có ở G1-17.
+- **Số request thật có thể hơn 3** vì lượt bị 429 không tính. Với 6 model thì tối đa 9.
+- **Đột biến:** bỏ bước chấm luật thơ hoặc `kiemLoiChuc` sau khi ghép, bỏ chặn lượt thứ tư, tính cả lượt 429, bỏ lọc xuống dòng, cho vòng sửa dùng nhóm mạnh: đều có test đỏ. Đã hoàn tác.
 
 ## Task G1-16: Đo tỷ lệ thơ đạt luật
 
