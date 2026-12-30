@@ -80,7 +80,7 @@ const choNghi = (model: string) => {
   const truoc = nghi.get(model)?.den ?? 0;
   nghi.set(model, { luc, den: luc + (truoc ? NGHI_LAN_SAU : NGHI_LAN_DAU), truoc });
 };
-/** Gọi khi một lượt bắt đầu lúc `tu` đã chạy xong. */
+/** Gọi khi một lượt bắt đầu lúc `tu` nhận được chữ đầu tiên. Không đợi chạy xong, vì nơi gọi đủ bản thì ngừng đọc sớm. */
 const chayDuoc = (model: string, tu: number) => {
   const n = nghi.get(model);
   if (!n || !dangNghi(model)) nghi.delete(model);
@@ -135,7 +135,10 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
     const khiHuy = () => dung.abort("DA_HUY");
     if (y.huy.aborted) khiHuy();
     y.huy.addEventListener("abort", khiHuy);
-    const hen = [setTimeout(() => dung.abort("HET_TONG"), y.han.tong - (tu - batDau))];
+    const conHan = y.han.tong - (tu - batDau);
+    // Dừng trước bat-dau, vì nơi gọi đếm lượt theo sự kiện đó.
+    if (conHan <= 0) dung.abort("HET_TONG");
+    const hen = [setTimeout(() => dung.abort("HET_TONG"), conHan)];
     if (conLai.length && !daDoiViCham && y.han.doiModel !== undefined)
       hen.push(
         setTimeout(() => {
@@ -167,13 +170,11 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
         ketThuc = manh.candidates?.[0]?.finishReason ?? ketThuc;
         const chu = layChu(manh);
         if (!chu) continue;
+        if (!coChu) chayDuoc(model, tu);
         coChu = true;
         yield { loai: "chu", chu };
       }
-      if (coChu && ketThuc === FinishReason.STOP) {
-        chayDuoc(model, tu);
-        return;
-      }
+      if (coChu && ketThuc === FinishReason.STOP) return;
       throw new Error("Câu trả lời rỗng hoặc bị cắt");
     } catch (e) {
       const viSao: unknown = dung.signal.reason;

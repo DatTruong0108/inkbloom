@@ -208,6 +208,18 @@ describe("tạm nghỉ sau khi 429", () => {
     expect(await goi()).toEqual([CHINH, DU_PHONG]);
   });
 
+  test("nơi gọi đủ bản rồi ngừng đọc sớm vẫn tính là chạy được, lần 429 sau chỉ nghỉ 1 phút", async () => {
+    await goi();
+    lech = 1.1 * PHUT;
+    traLoi[CHINH] = viet1ManhRoiTreo;
+    for await (const s of goiAi({ nhom: ["nhanh"], prompt: PROMPT, dang: DANG, han: { tong: 4000 }, huy: new AbortController().signal }))
+      if (s.loai === "chu") break;
+    traLoi[CHINH] = loi(429);
+    await goi();
+    lech = 2.3 * PHUT;
+    expect(await goi()).toEqual([CHINH, DU_PHONG]);
+  });
+
   test("hai người cùng bị 429 một lúc thì vẫn chỉ nghỉ 1 phút", async () => {
     await Promise.all([chay(), chay()]);
     expect(model().filter((m) => m === CHINH)).toHaveLength(2);
@@ -409,6 +421,45 @@ test("người dùng rời trang khi dự phòng đang chạy: hủy luôn reque
 test("đã hủy từ trước thì không gửi request nào", async () => {
   expect((await chay({ huy: AbortSignal.abort() })).hong).toMatchObject({ ma: "DA_HUY" });
   expect(nhan).toEqual([]);
+});
+
+test.each([
+  ["lần đầu", 1, []],
+  ["lần hai", 2, [CHINH]],
+])("ngừng đọc ở bat-dau %s thì request của lượt đó không được gửi", async (_, dungO, daGui) => {
+  traLoi[CHINH] = loi(500);
+  let lan = 0;
+  for await (const s of goiAi({ nhom: ["nhanh"], prompt: PROMPT, dang: DANG, han: { tong: 4000 }, huy: new AbortController().signal }))
+    if (s.loai === "bat-dau" && ++lan === dungO) break;
+  await new Promise((xong) => setTimeout(xong, 200)); // chờ xem có request nào tới muộn không
+  expect(lan).toBe(dungO);
+  expect(model()).toEqual(daGui);
+});
+
+test("người dùng rời trang lúc het-luot thì không gọi model kế", async () => {
+  traLoi[CHINH] = loi(429);
+  const huy = new AbortController();
+  const doc = async () => {
+    for await (const s of goiAi({ nhom: ["nhanh"], prompt: PROMPT, dang: DANG, han: { tong: 4000 }, huy: huy.signal })) if (s.loai === "het-luot") huy.abort();
+  };
+  await expect(doc()).rejects.toMatchObject({ ma: "DA_HUY" });
+  expect(model()).toEqual([CHINH]);
+});
+
+test("hết hạn tổng lúc het-luot thì không có thêm bat-dau nào, để lượt thơ không bị đếm dư", async () => {
+  traLoi[CHINH] = loi(429);
+  const cac: string[] = [];
+  const doc = async () => {
+    for await (const s of goiAi({ nhom: ["nhanh"], prompt: PROMPT, dang: DANG, han: { tong: 4000 }, huy: new AbortController().signal })) {
+      cac.push(s.loai);
+      if (s.loai !== "het-luot") continue;
+      const tre = Date.now() + 5000;
+      vi.spyOn(Date, "now").mockImplementation(() => tre);
+    }
+  };
+  await expect(doc()).rejects.toMatchObject({ ma: "QUA_HAN" });
+  expect(cac).toEqual(["bat-dau", "het-luot"]);
+  expect(model()).toEqual([CHINH]);
 });
 
 test("nơi gọi ngừng đọc giữa chừng thì request bị hủy", async () => {
