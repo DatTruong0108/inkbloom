@@ -41,6 +41,15 @@ body {
   font-family: var(--chu-vn), var(--chu-latin), system-ui, sans-serif;
 }
 
+/* BanPhim gắn khi bàn phím ảo đang mở. Chỉ làm vô hình, không bỏ khỏi trang, để trang không nhảy. */
+[data-ban-phim] nav {
+  visibility: hidden;
+}
+/* Chừa chỗ để ô ở cuối trang vẫn cuộn lên khỏi bàn phím được. */
+[data-ban-phim] body {
+  padding-bottom: 50vh;
+}
+
 /* KhungCho gắn data-dung khi cảnh chờ bị khuất hoặc người dùng chuyển ứng dụng. */
 [data-dung] *,
 [data-dung] *::before,

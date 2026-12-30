@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { docTranh } from "@/lib/tach-cum";
 import { type LuaChon, type Phien, docLuaChon, docPhien } from "@/lib/lua-chon";
 
 /** Giá trị nhớ trên máy. Bộ nhớ bị chặn thì vẫn dùng được tới khi đóng trang. */
@@ -47,6 +48,11 @@ const suaPhien = (moi: Partial<Phien>) => phien.dat({ ...phien.doc(), ...moi });
 
 /** Cả hai trả null khi trang chưa đọc được bộ nhớ của máy, lúc đó dùng giá trị mặc định. */
 export const useLuaChon = () => [useSyncExternalStore(luaChon.nghe, luaChon.doc, () => null), luaChon.dat] as const;
+const cumTranh = taoBoNho("cum-tranh", () => localStorage, docTranh);
+const CHUA_CO: string[] = [];
+/** Cụm đã gạch, nhớ lâu dài và dùng chung cho mọi người nhận (D-52). */
+export const useCumTranh = () => [useSyncExternalStore(cumTranh.nghe, cumTranh.doc, () => CHUA_CO), cumTranh.dat] as const;
+
 /** AI từng báo chuyện nặng trong phiên này. Từ đó tới khi đóng trang chỉ đưa câu ấm áp, dù chuyện đã sửa. */
 export const useTungBaoNang = () => [useSyncExternalStore(tungBaoNang.nghe, tungBaoNang.doc, () => false), tungBaoNang.dat] as const;
 export const usePhien = () => [useSyncExternalStore(phien.nghe, phien.doc, () => null), suaPhien] as const;

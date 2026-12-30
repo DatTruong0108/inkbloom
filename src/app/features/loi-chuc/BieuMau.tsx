@@ -5,18 +5,20 @@ import { flushSync } from "react-dom";
 import { coNguoiMat } from "@/lib/do-nang";
 import { TOI_THIEU_TU, demTu } from "@/lib/kiem-tra";
 import { LUA_CHON_MAC_DINH, type LuaChon, type Phien, PHIEN_MAC_DINH, veNhomMo, xungHoSan } from "@/lib/lua-chon";
+import { boTranh, coTrongTranh, cumTranh, themTranh } from "@/lib/tach-cum";
 import { giauTen, giauTenTrongXungHo } from "@/lib/ten-nguoi";
 import { NGUOI_NHAN, type XungHo } from "@/lib/xung-ho";
 import LoiNhan from "../../components/LoiNhan";
 import ChonGiong from "./ChonGiong";
 import ChonNguoi from "./ChonNguoi";
+import CumTranh from "./CumTranh";
 import KeChuyen from "./KeChuyen";
 import KetQua from "./KetQua";
 import { docMaMoi } from "./ma-moi";
 import { useCauSan } from "./use-cau-san";
 import { useChuyenNang } from "./use-chuyen-nang";
 import { useLoiChuc } from "./use-loi-chuc";
-import { KHOA_LUA_CHON, KHOA_PHIEN, nhanBieuMau, useLuaChon, usePhien, useTungBaoNang } from "./use-lua-chon";
+import { KHOA_LUA_CHON, KHOA_PHIEN, nhanBieuMau, useLuaChon, useCumTranh, usePhien, useTungBaoNang } from "./use-lua-chon";
 
 // HTML dựng sẵn chỉ có giá trị mặc định. Máy đã nhớ lựa chọn khác thì giấu các ô tới khi nạp xong, để không nhấp nháy.
 // Sau 3 giây thì hiện lại, phòng khi JavaScript của trang tải hỏng.
@@ -54,7 +56,19 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
   const { bam, an, mau, ...conLai } = useCauSan({ nguoi, nhom: NGUOI_NHAN.find((n) => n.id === nguoi)!.nhom, ...kieuSan, sanSang: daNap });
   const cauSan = { ...conLai, mau: chiAmAp && mau ? mau.filter((c) => c.giong === "am-ap") : mau };
 
-  const { viet, dung, boKetQua, chuyenNang: chuyenAiBaoNang, ...ai } = useLoiChuc([nguoi, giong, the].join("|"), () => bam(xungHo));
+  const [tranh, datTranh] = useCumTranh();
+  const { ten } = phien;
+  // Câu viết sẵn không có tên, nên so bằng chữ thật. Tên che nhầm như “bình {ten}” cũng nhờ vậy mà khớp lại.
+  const bamSan = () => bam({ xungHo, tranh: tranh.map((t) => t.replaceAll("{ten}", ten.trim() || "{ten}")) });
+  const gach = {
+    daGach: (cum: string) => coTrongTranh(tranh, cumTranh(cum, ten)),
+    doi: (cum: string) => {
+      const c = cumTranh(cum, ten);
+      datTranh(coTrongTranh(tranh, c) ? boTranh(tranh, c) : themTranh(tranh, c));
+    },
+  };
+
+  const { viet, dung, boKetQua, chuyenNang: chuyenAiBaoNang, ...ai } = useLoiChuc([nguoi, giong, the].join("|"), bamSan);
   const [xungHoLucViet, datXungHoLucViet] = useState<XungHo>(xungHo);
 
   const { nang, hienLoiNhan, hienNgay } = useChuyenNang(chuyen);
@@ -77,8 +91,12 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
     dangSua.current = true;
   };
 
+  const duTu = demTu(chuyen) >= TOI_THIEU_TU;
   const bamViet = () => {
     dangSua.current = false;
+    // Điện thoại không tự đóng bàn phím khi chạm nút, mà bàn phím thì che chỗ kết quả hiện ra.
+    const o = document.activeElement;
+    if (o instanceof HTMLElement && o.matches("input, textarea")) o.blur();
     if (nang || chuyen === chuyenAiBaoNang) {
       if (nang) flushSync(hienNgay);
       loiNhan.current!.focus();
@@ -89,7 +107,7 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
     // Thơ do AI viết có ở G1-25. Không có mã mời thì server cũng từ chối, khỏi gọi.
     if (the !== "van-xuoi" || !ma) {
       boKetQua();
-      bam(xungHo);
+      bamSan();
       return;
     }
     an();
@@ -101,10 +119,12 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
         nguoi,
         vung,
         toi: xungHo.toi,
-        goi: giauTenTrongXungHo(xungHo.goi, phien.ten, san.goi),
+        goi: giauTenTrongXungHo(xungHo.goi, ten, san.goi),
         giong: kieuSan.giong,
         the,
-        chuyen: giauTen(chuyen, phien.ten),
+        chuyen: giauTen(chuyen, ten),
+        // Cụm gạch từ trước có thể chứa tên vừa điền, nên che lại lần nữa.
+        tranh: tranh.map((t) => cumTranh(t, ten)).filter(Boolean),
       },
       chuyen,
     );
@@ -167,7 +187,7 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
         <ChonGiong chon={chon} doi={doiChon} />
         <button
           type="submit"
-          disabled={demTu(chuyen) < TOI_THIEU_TU}
+          disabled={!duTu}
           aria-disabled={ai.dangViet || undefined}
           aria-describedby="dem-tu"
           className="min-h-12 rounded-lg bg-dieu px-5 text-lg font-bold text-tren-dieu outline-offset-2 focus-visible:outline-3 focus-visible:outline-do disabled:bg-ke disabled:text-mo"
@@ -182,9 +202,13 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
         san={cauSan}
         kieu={{ the, giong: kieuSan.giong }}
         xungHo={xungHo}
-        ten={phien.ten}
+        ten={ten}
         xungHoLucViet={xungHoLucViet}
+        nguoi={nguoi}
+        gach={gach}
+        vietLai={duTu ? bamViet : null}
       />
+      <CumTranh tranh={tranh} dat={datTranh} ten={ten} />
     </>
   );
 }

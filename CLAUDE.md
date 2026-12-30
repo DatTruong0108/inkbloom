@@ -37,6 +37,7 @@ Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer
 - `src/lib/kho.ts` + `src/data/*.json`: câu viết sẵn. Production chỉ dùng câu có `duyet: true`
 - `src/app/server/goi-ai.ts`: gọi Gemini, tự sang model kế tiếp theo hai danh sách nhanh và mạnh. File duy nhất trong app được dùng `@google/genai`
 - `src/lib/ten-nguoi.ts`: che tên người nhận trước khi gửi, thay `{ten}` sau khi nhận. `src/lib/doc-su-kien.ts` + `src/app/features/loi-chuc/use-loi-chuc.ts`: gọi `/api/loi-chuc` từ trình duyệt, hủy được, thiếu thì bù câu viết sẵn
+- `src/lib/tach-cum.ts`: tách lời chúc thành cụm để chạm, danh sách cụm tránh. `src/app/components/BanPhim.tsx`: lo bàn phím ảo
 - `src/app/features/cho/KhungCho.tsx` + `use-cho.ts`: khung chung cho mọi hiệu ứng chờ, lo việc khi nào hiện, khi nào dừng, đọc gì. Hiệu ứng mới thì thêm vào trang `/xem-thu` (chỉ có ở dev)
 - `src/lib/thiep.ts` + `src/app/thiep/[ma]/anh/route.tsx`: thiệp nén trong link, vẽ PNG 1080×1920
 
@@ -51,6 +52,7 @@ Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer
 
 ## Giao diện
 - Điện thoại trước, thử ở 360, 390, 768 và 1280px. Không cuộn ngang. Nút cao ít nhất 44px, ô nhập chữ 16px để iPhone không tự phóng to.
+- App dùng chủ yếu trên điện thoại (D-53). Ô nhập chữ mới: bọc ô và nút đi kèm bằng `data-tren-ban-phim`, thêm ca vào `e2e/ban-phim.spec.ts`. Thử cả màn hình ngang.
 - Màu dùng biến có sẵn: `bg-nen text-muc text-mo text-do bg-mai border-ke`. Nền vàng mai và đỏ giấy điều. Tiêu đề `font-tua` (Phudu chỉ có chữ hoa), nội dung dài dùng font mặc định.
 - Chữ trên app viết tiếng Việt tự nhiên, ngắn, giọng miền Nam nhẹ.
 

@@ -37,24 +37,26 @@ export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (m
         <label htmlFor="chuyen" className="font-bold">
           Kể một chuyện về người này
         </label>
-        <OChu
-          id="chuyen"
-          name="chuyen"
-          ref={o}
-          rows={5}
-          giaTri={chuyen}
-          toiDa={CHUYEN_TOI_DA}
-          aria-describedby="nhac-chuyen dem-tu"
-          doi={(chu) => doi({ chuyen: chu })}
-          className={`${KIEU_O} resize-y py-2.5`}
-        />
-        <p id="nhac-chuyen" className="text-sm text-mo">
-          Đừng ghi tên thật, số điện thoại hay chuyện quá riêng.
-        </p>
-        <p id="dem-tu" className="font-bold">
-          {du ? `${soTu} từ, đủ rồi` : `${soTu}/${TOI_THIEU_TU} từ, cần thêm ${TOI_THIEU_TU - soTu}`}
-          {conLai <= 50 && (conLai ? `. Còn ${conLai} ký tự` : ". Hết chỗ rồi")}
-        </p>
+        <div data-tren-ban-phim className="grid gap-2">
+          <OChu
+            id="chuyen"
+            name="chuyen"
+            ref={o}
+            rows={5}
+            giaTri={chuyen}
+            toiDa={CHUYEN_TOI_DA}
+            aria-describedby="nhac-chuyen dem-tu"
+            doi={(chu) => doi({ chuyen: chu })}
+            className={`${KIEU_O} resize-y py-2.5`}
+          />
+          <p id="nhac-chuyen" className="text-sm text-mo">
+            Đừng ghi tên thật, số điện thoại hay chuyện quá riêng.
+          </p>
+          <p id="dem-tu" className="font-bold">
+            {du ? `${soTu} từ, đủ rồi` : `${soTu}/${TOI_THIEU_TU} từ, cần thêm ${TOI_THIEU_TU - soTu}`}
+            {conLai <= 50 && (conLai ? `. Còn ${conLai} ký tự` : ". Hết chỗ rồi")}
+          </p>
+        </div>
         {/* Trình đọc màn hình chỉ báo một lần khi vừa đủ, không đọc lại sau từng chữ. */}
         <p role="status" className="sr-only">
           {du && "Đủ từ rồi, bấm Viết lời chúc được."}

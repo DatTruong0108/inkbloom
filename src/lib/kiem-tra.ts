@@ -21,6 +21,9 @@ const chuan = (s: string) =>
   " ";
 const co = (vanBan: string, cum: string) => vanBan.includes(` ${cum} `);
 
+/** `chu` có chứa cụm này không, không tính chữ hoa và dấu câu. */
+export const coCum = (chu: string, cum: string) => chuan(chu).includes(chuan(cum));
+
 export const demTu = (s: string) => (s.match(/[\p{L}\p{M}\d]+/gu) ?? []).length;
 export const TOI_THIEU_TU = 10;
 

@@ -908,15 +908,15 @@
 **Skill**: `frontend-ui-engineering`, `test-driven-development`
 
 **Acceptance criteria:**
-- [ ] Chạm hoặc bấm phím vào chữ thì hiện bảng nhỏ “Bạn muốn sửa hay bỏ?”. Đóng được bằng phím Esc, focus quay lại chỗ vừa chạm
-- [ ] **Sửa:** gõ chữ tại chỗ, không gọi AI. Bản sao chép và thiệp dùng chữ đã sửa
+- [x] Chạm hoặc bấm phím vào chữ thì hiện bảng nhỏ “Bạn muốn sửa hay bỏ?”. Đóng được bằng phím Esc, focus quay lại chỗ vừa chạm
+- [x] **Sửa:** gõ chữ tại chỗ, không gọi AI. Bản sao chép và thiệp dùng chữ đã sửa
 - [ ] **Sửa thơ (làm sau G1-25, vì trước đó chưa có thơ trên giao diện):** sửa cả câu, gõ xong thì `lucBat` chấm lại ngay và báo lỗi bằng lời dễ hiểu. Người dùng vẫn giữ được câu sai luật, lúc đó bỏ nhãn “lục bát”
-- [ ] **Bỏ:** gạch cụm, chạm lại để bỏ gạch. Vùng chạm đủ lớn trên điện thoại
-- [ ] Bản mới có cụm đã gạch thì bị server loại, không chỉ nhờ prompt
-- [ ] Xem và xóa được danh sách tránh. Tối đa 20 cụm, mỗi cụm 60 ký tự. Tên người nhận nằm trong cụm thì đổi lại thành `{ten}` trước khi gửi
+- [x] **Bỏ:** gạch cụm, chạm lại để bỏ gạch. Vùng chạm đủ lớn trên điện thoại
+- [x] Bản mới có cụm đã gạch thì bị server loại, không chỉ nhờ prompt
+- [x] Xem và xóa được danh sách tránh. Tối đa 20 cụm, mỗi cụm 60 ký tự. Tên người nhận nằm trong cụm thì đổi lại thành `{ten}` trước khi gửi
 
 **Verification:**
-- [ ] Tests pass: `npm run e2e -- viet-lai` và phần tách cụm trong `lib.test.ts`
+- [x] Tests pass: `npm run e2e -- viet-lai` và phần tách cụm trong `lib.test.ts`
 - [ ] Tests pass: sửa chữ không tạo request nào. Sửa câu thơ thành sai luật thì hiện lỗi và mất nhãn “lục bát”, sửa đúng lại thì nhãn hiện lại
 - [ ] Manual check: trình đọc màn hình đọc được trạng thái “đã gạch”
 
@@ -927,6 +927,14 @@
 - `src/lib/lib.test.ts`, `e2e/viet-lai.spec.ts`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-30):**
+- **Phần thơ để tới G1-25.** Test “sửa chữ không tạo request nào” đã có, còn ca sửa câu thơ sai luật thì chưa.
+- **Bản sửa tay nằm trong `KetQua.tsx`**, chỉ nhớ tới khi đóng trang. G1-28 làm thiệp thì lấy chữ ở đây, đừng lấy bản gốc.
+- **Cụm là `span role="button"`, không phải `<button>`**, vì chữ trong nút không bôi đen được trên iPhone, mà nhấn giữ để chép là đường lui trong Zalo.
+- **Cụm để tránh bỏ phần mở đầu chung**, nên gạch “Em chúc anh một năm điện thoại chỉ reo” thì chỉ nhớ “điện thoại chỉ reo”.
+- **Danh sách tránh chỉ áp dụng cho lần bấm sau.** Thẻ đang hiện không tự biến mất khi gạch.
+- **Bàn phím ảo (D-53):** test giả lập cả hai kiểu, iPhone và Zalo trên Android. Chưa thử trên máy thật.
 
 ## Task G1-22: Cảnh ông đồ mài mực
 

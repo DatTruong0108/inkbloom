@@ -1,5 +1,6 @@
 // Quyết định giữ hay bỏ từng bản văn xuôi AI viết, theo thứ tự nhận được (D-05).
 import { demCauQuen, kiemLoiChuc } from "./kiem-tra";
+import { dinhTranh } from "./tach-cum";
 import type { XungHo } from "./xung-ho";
 
 const SO_BAN = 3;
@@ -21,7 +22,7 @@ export function trungY(a: string, b: string): boolean {
 }
 
 /** Bộ chọn cho một lần bấm. AI đổi model giữa chừng thì vẫn dùng tiếp bộ này, để bản đã hiện không bị lặp. */
-export function taoBoChon({ xungHo, chuyen }: { xungHo: XungHo; chuyen: string }) {
+export function taoBoChon({ xungHo, chuyen, tranh = [] }: { xungHo: XungHo; chuyen: string; tranh?: string[] }) {
   const giu: string[] = [];
   const du = () => giu.length >= SO_BAN;
   return {
@@ -29,7 +30,7 @@ export function taoBoChon({ xungHo, chuyen }: { xungHo: XungHo; chuyen: string }
     nhan(ban: unknown): string | null {
       if (du() || typeof ban !== "string") return null;
       const chu = ban.trim();
-      if (!chu || kiemLoiChuc(chu, xungHo, chuyen).length) return null;
+      if (!chu || kiemLoiChuc(chu, xungHo, chuyen).length || dinhTranh(chu, tranh)) return null;
       if (demCauQuen([...giu, chu]) > 1 || giu.some((g) => trungY(g, chu))) return null;
       giu.push(chu);
       return chu;

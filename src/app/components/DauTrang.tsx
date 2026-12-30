@@ -4,7 +4,7 @@
  */
 export default function DauTrang({ tua, children }: Readonly<{ tua: string[]; children: React.ReactNode }>) {
   return (
-    <header className="bg-mai pt-[env(safe-area-inset-top)] md:pt-0">
+    <header className="-mr-[env(safe-area-inset-right)] -ml-[env(safe-area-inset-left)] bg-mai pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] md:pt-0">
       <div className="mx-auto grid max-w-2xl gap-3 px-5 py-8">
         <h1 className="font-tua text-3xl leading-tight font-extrabold whitespace-nowrap text-do sm:text-4xl md:text-5xl">
           {tua.map((dong) => (

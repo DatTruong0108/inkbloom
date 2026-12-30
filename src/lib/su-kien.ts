@@ -16,6 +16,8 @@ export type YeuCauLoiChuc = {
   giong: Giong;
   the: "van-xuoi";
   chuyen: string;
+  /** Cụm người dùng đã gạch, tên người nhận đã đổi thành {ten}. Bản mới chứa cụm nào thì bị loại. */
+  tranh: string[];
 };
 
 /**

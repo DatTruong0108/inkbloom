@@ -1,9 +1,9 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { type KieuCau, type MauCau, chonBa, ghiChuThieu } from "@/lib/chon-cau-san";
 import { thayTen } from "@/lib/ten-nguoi";
 import { type XungHo, dien } from "@/lib/xung-ho";
 import KhungCho from "../cho/KhungCho";
-import TheLoiChuc from "./TheLoiChuc";
+import TheLoiChuc, { type GachCum } from "./TheLoiChuc";
 import type { Ban } from "./use-loi-chuc";
 
 type Props = {
@@ -24,12 +24,29 @@ type Props = {
   ten: string;
   /** Xưng hô lúc nhờ AI viết. Chữ AI không tự đổi theo khi người dùng sửa sau đó. */
   xungHoLucViet: XungHo;
+  nguoi: string;
+  gach: GachCum;
+  /** null khi chuyện chưa đủ từ. */
+  vietLai: (() => void) | null;
 };
+/** `khoa` gồm lần bấm và mã câu, để biết thẻ này còn nằm trong lần bấm đang hiện hay không. */
+type BanSua = { khoa: string; chu: string };
 
-export default function KetQua({ giau, dangSua, ban, lan, dangViet, cham, layCauSan, san, kieu, xungHo, ten, xungHoLucViet }: Props) {
+export default function KetQua({ giau, dangSua, ban, lan, dangViet, cham, layCauSan, san, kieu, xungHo, ten, xungHoLucViet, nguoi, gach, vietLai }: Props) {
   const tua = useRef<HTMLHeadingElement>(null);
   const khungCho = useRef<HTMLDivElement>(null);
   const daDua = useRef("");
+
+  // Bản sửa tay ở lại qua các lần viết, tới khi đổi người nhận.
+  const [daSua, datDaSua] = useState<{ nguoi: string; ban: BanSua[] }>({ nguoi, ban: [] });
+  if (daSua.nguoi !== nguoi) datDaSua({ nguoi, ban: [] });
+  /** Lưu theo từng chữ gõ, nên bấm viết lại giữa lúc đang sửa cũng không mất. Giống `goc` thì coi như chưa sửa. */
+  const sua = (khoa: string, chu: string, goc?: string) =>
+    datDaSua((s) => {
+      if (chu === goc) return { ...s, ban: s.ban.filter((b) => b.khoa !== khoa) };
+      const co = s.ban.some((b) => b.khoa === khoa);
+      return { ...s, ban: co ? s.ban.map((b) => (b.khoa === khoa ? { khoa, chu } : b)) : [...s.ban, { khoa, chu }] };
+    });
 
   const daDoiXungHo = (["vung", "toi", "goi"] as const).some((k) => xungHo[k] !== xungHoLucViet[k]);
   // Câu viết sẵn còn mã {t} {g} nên luôn theo xưng hô đang chọn. Chữ AI chỉ còn {ten}.
@@ -53,20 +70,27 @@ export default function KetQua({ giau, dangSua, ban, lan, dangViet, cham, layCau
   const dot = nhan.length ? `ai-${lan}` : san.mau ? `san-${san.soLanHien}` : "";
   useEffect(() => {
     const dangGo = dangSua.current && document.activeElement?.matches("input:not([type=radio]), textarea");
-    if (dot && dot !== daDua.current && !dangGo) tua.current?.focus();
+    const dangSuaThe = document.activeElement?.matches("[data-o-sua]");
+    if (dot && dot !== daDua.current && !dangGo && !dangSuaThe) tua.current?.focus();
     daDua.current = dot; // về rỗng cũng phải ghi, vì đổi giọng thì số lần hiện đếm lại từ đầu
   }, [dot, dangSua]);
 
+  const khoaCua = (id: string) => `${dot}|${id}`;
+  const tuTruoc = daSua.ban.filter((b) => !the.some((c) => khoaCua(c.id) === b.khoa));
+
   const choBanDau = dangViet && !nhan.length;
   useEffect(() => {
-    if (choBanDau) khungCho.current?.scrollIntoView({ block: "nearest" });
+    if (!choBanDau) return;
+    khungCho.current?.scrollIntoView({ block: "nearest" });
+    // Bấm “Viết lại” thì nút đó biến mất, đừng để người dùng bàn phím bị rơi về đầu trang.
+    if (document.activeElement === document.body) khungCho.current?.focus({ preventScroll: true });
   }, [choBanDau]);
 
   if (giau) return null;
   return (
     <>
       {/* Giữ chỗ sẵn khi đang chờ, để cảnh hiện ra không đẩy trang. */}
-      <div ref={khungCho} className={`mx-auto max-w-2xl scroll-my-24 px-5 ${choBanDau ? "min-h-56" : ""}`}>
+      <div ref={khungCho} tabIndex={-1} className={`mx-auto max-w-2xl outline-none scroll-my-24 px-5 ${choBanDau ? "min-h-56" : ""}`}>
         <KhungCho dangCho={choBanDau} chu="Ông đồ đang mài mực" />
       </div>
       <p role="status" className="mx-auto max-w-2xl px-5 font-bold not-empty:pb-6">
@@ -74,20 +98,35 @@ export default function KetQua({ giau, dangSua, ban, lan, dangViet, cham, layCau
         {!nhan.length && san.hong && "Chưa lấy được lời chúc. Bạn xem lại mạng rồi bấm lần nữa nha."}
         {!nhan.length && bu?.length === 0 && "Chưa có câu viết sẵn cho người này. Bạn chọn người khác giúp mình nha."}
       </p>
+      {tuTruoc.length > 0 && (
+        <section aria-labelledby="tua-da-sua" className="mx-auto grid max-w-2xl gap-4 px-5 pb-8">
+          <h2 id="tua-da-sua" className="font-tua text-2xl font-extrabold text-do">
+            Lời bạn đã sửa
+          </h2>
+          <ul className="grid gap-4">
+            {tuTruoc.map(({ khoa, chu }) => (
+              <TheLoiChuc key={khoa} chu={chu} nhan="Bạn đã sửa" sua={(moi) => sua(khoa, moi)} gach={gach} />
+            ))}
+          </ul>
+        </section>
+      )}
       {the.length > 0 && (
         <section aria-labelledby="tua-ket-qua" className="mx-auto grid max-w-2xl gap-4 px-5 pb-8">
           <h2 id="tua-ket-qua" ref={tua} tabIndex={-1} className="font-tua text-2xl font-extrabold text-do outline-none">
             Lời chúc cho bạn chọn
           </h2>
           <div className="grid gap-1 text-sm text-mo empty:hidden">
+            <p>Chạm vào chỗ chưa ưng để sửa hoặc bỏ.</p>
             {!coAi && <p>Đây là câu viết sẵn, chưa dựa vào chuyện bạn kể.</p>}
             {ghiChu && <p>{ghiChu}</p>}
             {coAi && daDoiXungHo && <p>Lời này viết theo cách xưng hô cũ. Bấm “Viết lời chúc” lần nữa để đổi.</p>}
           </div>
           <ul className="grid gap-4">
-            {the.map(({ id, laAi, chu }) => (
-              <TheLoiChuc key={id + chu} chu={chu} nhan={coAi && !laAi ? "Câu viết sẵn" : undefined} />
-            ))}
+            {the.map(({ id, laAi, chu }) => {
+              const ban = daSua.ban.find((b) => b.khoa === khoaCua(id));
+              const nhanThe = ban ? "Bạn đã sửa" : coAi && !laAi ? "Câu viết sẵn" : undefined;
+              return <TheLoiChuc key={khoaCua(id)} chu={ban?.chu ?? chu} nhan={nhanThe} sua={(moi) => sua(khoaCua(id), moi, chu)} gach={gach} />;
+            })}
           </ul>
         </section>
       )}
@@ -108,7 +147,17 @@ export default function KetQua({ giau, dangSua, ban, lan, dangViet, cham, layCau
           </button>
         )}
         {!dangViet && the.length > 0 && (
-          <p className="text-sm text-mo">Chưa ưng thì bấm “Viết lời chúc” lần nữa để {coAi ? "mình viết bản khác" : "lấy câu khác"}.</p>
+          <>
+            <p className="text-sm text-mo">Chưa ưng thì gạch chỗ không thích, rồi viết lại{coAi ? "" : " để lấy câu khác"}.</p>
+            <button
+              type="button"
+              disabled={!vietLai}
+              onClick={() => vietLai?.()}
+              className="min-h-12 rounded-lg border-2 border-muc px-5 font-bold outline-offset-2 focus-visible:outline-3 focus-visible:outline-do disabled:border-ke disabled:text-mo"
+            >
+              Viết lại
+            </button>
+          </>
         )}
       </div>
     </>

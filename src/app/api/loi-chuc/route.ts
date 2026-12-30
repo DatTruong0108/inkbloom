@@ -8,6 +8,7 @@ import { nhomDangMo } from "@/lib/kho";
 import { CHUYEN_TOI_DA, TEN_GIONG, XUNG_HO_TOI_DA } from "@/lib/lua-chon";
 import type { Giong } from "@/lib/prompt";
 import type { MaLoiApi, SuKien, YeuCauLoiChuc } from "@/lib/su-kien";
+import { CUM_TOI_DA, DANG_CUM, SO_CUM_TOI_DA } from "@/lib/tach-cum";
 import { NGUOI_NHAN, VUNG } from "@/lib/xung-ho";
 
 export const maxDuration = 30;
@@ -29,6 +30,7 @@ const YeuCau: z.ZodType<YeuCauLoiChuc> = z.strictObject({
   giong: z.enum(Object.keys(TEN_GIONG) as [Giong, ...Giong[]]),
   the: z.literal("van-xuoi"),
   chuyen: z.string().max(CHUYEN_TOI_DA),
+  tranh: z.array(z.string().max(CUM_TOI_DA).regex(DANG_CUM)).max(SO_CUM_TOI_DA),
 });
 
 const headers = { "Cache-Control": "no-store" };
@@ -76,7 +78,7 @@ export async function POST(req: Request) {
   const yc = YeuCau.safeParse(await docThan(req));
   const nguoi = NGUOI_NHAN.find((n) => n.id === yc.data?.nguoi);
   if (!yc.success || !nguoi || !nhomDangMo().includes(nguoi.nhom)) return loi(400, "DU_LIEU_SAI", "Yêu cầu không hợp lệ");
-  const { id, ma, vung, toi, goi, giong, chuyen } = yc.data;
+  const { id, ma, vung, toi, goi, giong, chuyen, tranh } = yc.data;
 
   // Trước cả độ dài và mã mời: người đang gặp nạn viết ngắn hoặc không có mã cũng không được nhận câu đùa (D-48).
   if (laChuyenNang(chuyen)) return traDong(req, chiLoiNhan);
@@ -86,5 +88,5 @@ export async function POST(req: Request) {
   if (laGoiQuaDay(req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "")) return loi(429, "GOI_QUA_DAY", "Bấm nhanh quá, chờ một phút nha");
   if (laGuiTrung(id)) return loi(409, "TRUNG_YEU_CAU", "Yêu cầu này đang được xử lý");
 
-  return traDong(req, (huy) => vietVanXuoi({ nguoi, xungHo: { vung, toi, goi }, giong, chuyen }, huy));
+  return traDong(req, (huy) => vietVanXuoi({ nguoi, xungHo: { vung, toi, goi }, giong, chuyen, tranh }, huy));
 }
