@@ -11,7 +11,9 @@ Web app Tết 2027 cho dưới 50 bạn bè và người thân, phi thương m�
 - `npm run e2e -- <tên>`: test giao diện. Import `test` từ `e2e/ho-tro.ts`, không lấy thẳng từ Playwright, để luôn chặn mạng ngoài
 - `npm run format`: sửa format. Không format `src/data` và file `.md`
 - `npm run kiem-tra-key`: xem key Gemini dùng được model nào
+- `npm run thu-tho`: đo thơ. Gọi Gemini thật, tới 30 lượt, chỉ chủ dự án chạy. `npm run thu-tho -- --cham <thư mục>`: tính điểm nghĩa, không gọi AI
 - `npm run kho`: đếm câu đã duyệt. `npm run kho -- duyet.json`: nạp câu chủ dự án vừa duyệt
+- Thêm hoặc đổi lệnh thì cập nhật `docs/RUNBOOK.md` trong cùng việc đó
 
 ## Kiểm và soát
 Đọc `CONSTRAINTS.md` trước khi viết code. Không nới ngưỡng trong đó để cho qua kiểm.
@@ -26,7 +28,7 @@ Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer
 - `src/lib/tho.ts`: kiểm luật lục bát, tứ tuyệt
 - `src/lib/xung-ho.ts`: vùng miền, 19 kiểu người nhận, `dien()` thay mã `{t} {g}`
 - `src/lib/kiem-tra.ts`: từ kiêng, xưng hô, câu quen, đếm từ, mức nhạy cảm
-- `src/lib/prompt.ts`: prompt lời chúc, bốc công thức
+- `src/lib/prompt.ts`: prompt lời chúc, prompt thơ viết ý trước, bài mẫu, bốc công thức
 - `src/lib/vong-tho.ts`: vòng viết và sửa thơ, tối đa 3 lượt gọi. `ghep-cau.ts`: tìm câu sai, prompt xin phương án, ghép câu rồi chấm lại. `khung-van.ts`: kho vần và khung vần
 - `src/app/server/goi-tho.ts`: nối vòng thơ với `goi-ai.ts`
 - `src/lib/kho.ts` + `src/data/*.json`: câu viết sẵn. Production chỉ dùng câu có `duyet: true`

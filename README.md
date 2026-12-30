@@ -44,6 +44,7 @@ Chưa cài WSL thì chỉ chạy Chromium: `npm run e2e -- --project=chromium*`.
 
 ## Tài liệu
 
+- `docs/RUNBOOK.md`: cách chạy từng lệnh, đọc kết quả và xử lý lỗi
 - `docs/KE-HOACH.md`: spec đã chốt
 - `docs/YEU-CAU-PLAN.md`: yêu cầu kỹ thuật
 - `docs/decisions.md`: các quyết định và lý do

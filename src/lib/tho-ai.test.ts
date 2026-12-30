@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { hiepVan, tieng } from "./tho";
-import { KHO_VAN, bocKhung, schemaTho } from "./khung-van";
+import { KHO_VAN, bocCacKhung, bocKhung, schemaTho, schemaYTruoc } from "./khung-van";
 import { cauCanSua, chamTho, docPhuongAn, ghepCau, promptPhuongAn, soatBai } from "./ghep-cau";
 import { kiemLoiChuc } from "./kiem-tra";
+import { MAU_THO, promptYTruoc } from "./prompt";
 import { type GoiTho, type SuKienGoi, type YeuCauTho, vongTho } from "./vong-tho";
 
 const nam = { vung: "nam", toi: "con", goi: "cô Ba" } as const;
@@ -149,7 +150,7 @@ describe("ghép câu, phần thêm", () => {
 describe("vòng viết và sửa thơ", () => {
   const y: YeuCauTho = { nguoiNhan: "Cô Ba", xungHo: nam, chuyen: "Cô hay nấu bún", giong: "am-ap", nhaCoTang: false, tranh: [], the: "luc-bat" };
   const congThuc = { hinh: "hũ mứt gừng", cachMo: "đếm ba điều" };
-  const thuong = { khungVan: false, suyNghi: "mac-dinh" } as const;
+  const thuong = { kieu: "thuong", suyNghi: "mac-dinh" } as const;
 
   const batDau = { loai: "bat-dau", model: "a" } as const;
   const hetLuot = { loai: "het-luot", model: "a" } as const;
@@ -296,15 +297,70 @@ describe("vòng viết và sửa thơ", () => {
     expect(JSON.stringify(r.nhan[0].dang)).not.toContain('"van"');
     expect(r.nhan.map((n) => [n.viec, n.suyNghi])).toEqual([
       ["viet", "mac-dinh"],
-      ["sua", "cao-hon"],
-      ["sua", "cao-hon"],
+      ["sua", "mac-dinh"],
+      ["sua", "mac-dinh"],
     ]);
   });
   test("khung vần: thêm đoạn hướng dẫn, JSON có van đứng trước cau", async () => {
-    const r = await chay([viet(DUNG, DUNG, DUNG)], { cach: { khungVan: true, suyNghi: "cao-hon" } });
+    const r = await chay([viet(DUNG, DUNG, DUNG)], { cach: { kieu: "khung-van", suyNghi: "cao-hon" } });
     expect(r.nhan[0].prompt).toContain("chọn tiếng gieo vần");
     expect(JSON.stringify(r.nhan[0].dang)).toMatch(/"required":\["van","cau"\]/);
     expect(r.nhan[0].suyNghi).toBe("cao-hon");
+    const suaCao = await chay([viet(SAI_CAU_2), sua(), sua()], { cach: { kieu: "khung-van", suyNghi: "cao-hon" } });
+    expect(suaCao.nhan.map((n) => n.suyNghi)).toEqual(["cao-hon", "cao-hon", "cao-hon"]);
+  });
+
+  describe("cách d: ý trước, vần sau", () => {
+    const yTruoc = { kieu: "y-truoc", suyNghi: "mac-dinh" } as const;
+    const bai = (cau: string[], them: object = {}) => ({ y: ["ý một", "ý hai", "ý ba", "ý bốn"], van: {}, cau, dienXuoi: "kể lại", roNghia: "ro", ...them });
+
+    test("prompt có mẫu và luật nghĩa, không có công thức bốc ngẫu nhiên", async () => {
+      const r = await chay([tra({ bai: [bai(DUNG), bai(DUNG), bai(DUNG)] })], { cach: yTruoc });
+      const p = r.nhan[0].prompt;
+      for (const co of ["đậm đà tình thân", "trọn niềm chúc xuân", "Hai tiếng cuối của câu 4", '"dienXuoi"', "Cô hay nấu bún"]) expect(p).toContain(co);
+      for (const khong of ["hũ mứt gừng", "đếm ba điều", "Đinh Mùi", "undefined", "{ten}"]) expect(p).not.toContain(khong);
+      expect(vongCua(r)).toEqual([0, 0, 0]);
+    });
+    test("bài AI tự nhận tối nghĩa bị loại, không gửi đi sửa", async () => {
+      const r = await chay([tra({ bai: [bai(DUNG, { roNghia: "toi" }), bai(SAI_CAU_2, { roNghia: "toi" })] })], { cach: yTruoc });
+      expect(r.bai).toEqual([]);
+      expect(r.xong).toEqual({ loai: "xong", soLuot: 1, hong: [] });
+    });
+    test("vòng sửa gửi kèm ý từng câu và luật nghĩa, cách khác thì không", async () => {
+      const d = await chay([tra({ bai: [bai(SAI_CAU_2)] }), sua([1, 2, [DUNG[1]]])], { cach: yTruoc });
+      expect(d.nhan[1].prompt).toContain(`Câu 2: ${SAI_CAU_2[1]} (ý: ý hai)`);
+      expect(d.nhan[1].prompt).toContain("Luật về nghĩa");
+      for (const n of d.nhan) expect(n.prompt).toContain('"con" là thanh bằng: không đặt ở tiếng 4');
+      expect(vongCua(d)).toEqual([1]);
+      const a = await chay([viet(SAI_CAU_2), sua([1, 2, [DUNG[1]]])]);
+      expect(a.nhan[1].prompt).not.toMatch(/Luật về nghĩa|\(ý:/);
+    });
+    test("ý hoặc roNghia sai dạng thì vẫn dùng được bài", async () => {
+      const r = await chay([tra({ bai: [bai(DUNG, { y: "x", roNghia: "?", dienXuoi: 5 })] })], { cach: yTruoc });
+      expect(r.bai).toHaveLength(1);
+    });
+    test("tứ tuyệt thì báo lỗi, không gọi AI", async () => {
+      await expect(chay([], { cach: yTruoc, y: { the: "tu-tuyet" } })).rejects.toThrow("chỉ có cho lục bát");
+    });
+    test("JSON: đúng thứ tự khóa, mỗi bài một khung vần mở đầu khác nhau", () => {
+      const khung = bocCacKhung("luc-bat", 6);
+      expect(new Set(khung.map((k) => k.c1t6.join())).size).toBe(6);
+      const { bai } = schemaYTruoc(khung).properties;
+      expect(bai).toMatchObject({ minItems: 6, maxItems: 6 });
+      bai.prefixItems.forEach((b, i) => {
+        expect(Object.keys(b.properties)).toEqual(["y", "van", "cau", "dienXuoi", "roNghia"]);
+        expect(b.properties.van.properties.c1t6.enum).toEqual(khung[i].c1t6);
+      });
+    });
+    test("bài mẫu đúng luật, người nhận nào cũng có 2 mẫu khác quan hệ", () => {
+      for (const m of MAU_THO) expect(chamTho("luc-bat", m.cau)).toEqual([]);
+      for (const goi of ["cô Ba", "ba má", "bố mẹ", "mày", "em", "anh", "ngoại"]) {
+        const p = promptYTruoc({ ...y, xungHo: { ...nam, goi } });
+        const co = MAU_THO.filter((m) => p.includes(m.cau[0]));
+        expect(co).toHaveLength(2);
+        expect(co.some((m) => m.trung.test(goi.toLowerCase()))).toBe(false);
+      }
+    });
   });
 
   test("thời hạn tính chung: lượt sau chỉ còn phần dư, hết giờ thì không gọi thêm", async () => {

@@ -50,3 +50,6 @@ yarn-error.log*
 next-env.d.ts
 
 tasks/prompt.md
+
+# thơ và số liệu do npm run thu-tho ghi ra
+do-tho/

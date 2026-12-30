@@ -47,13 +47,16 @@ const chay = async (doi: (number | object)[], suyNghi: "mac-dinh" | "cao-hon" = 
   const { taoGoiTho } = await import("./goi-tho");
   const ra: SuKienTho[] = [];
   const goi = taoGoiTho({ huy: new AbortController().signal, chiModel });
-  for await (const s of vongTho(y, { hinh: "áo mới", cachMo: "đếm ba điều" }, { khungVan: false, suyNghi }, goi)) ra.push(s);
+  for await (const s of vongTho(y, { hinh: "áo mới", cachMo: "đếm ba điều" }, { kieu: "thuong", suyNghi }, goi)) ra.push(s);
   return ra.at(-1);
 };
 
-test("viết rồi sửa hai vòng: đúng 3 request, vòng sửa suy nghĩ mức vừa", async () => {
+test("viết rồi sửa hai vòng: đúng 3 request, không gửi mức suy nghĩ. Mức cao hơn thì cả ba lượt đều gửi", async () => {
   expect(await chay([VIET, SUA, SUA])).toMatchObject({ loai: "xong", soLuot: 3 });
-  expect(nhan).toEqual([{ model: LITE_1 }, { model: LITE_1, muc: "MEDIUM" }, { model: LITE_1, muc: "MEDIUM" }]);
+  expect(nhan).toEqual([{ model: LITE_1 }, { model: LITE_1 }, { model: LITE_1 }]);
+  nhan = [];
+  await chay([VIET, SUA, SUA], "cao-hon");
+  expect(nhan.map((n) => n.muc)).toEqual(["MEDIUM", "MEDIUM", "MEDIUM"]);
 });
 
 test("model đầu lỗi 500 ở mọi lần: vẫn đúng 3 request", async () => {

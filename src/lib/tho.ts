@@ -24,10 +24,10 @@ function nhomVan(van: string): string {
   const m = van.match(/^([aăâeêioôơuưy]*?)(ng|nh|ch|[mnptc]|(?<=.)[iyou])?$/);
   const am = m ? m[1] : van;
   const cuoi = m?.[2] ?? "";
-  const doi: Record<string, string> = { nh: "ng", ch: "t", c: "t", p: "t", y: "i", o: "u" };
+  const doi: Record<string, string> = { nh: "ng", ch: "t", c: "t", p: "t", o: "u" }; // y khác i: "đây" không vần với "đời"
   const k = doi[cuoi] ?? cuoi;
   if (/^(ia|ya)$/.test(van)) return "trước|";
-  if (van === "ưa") return "giữa|";
+  if (van === "a" || van === "ưa") return van; // không vần với nhau, cũng không vần với "ơ" (D-46)
   if (van === "ua") return "sau|";
   if (cuoi === "nh" || cuoi === "ch") return "trước|" + k; // anh, ênh, inh
   const n = /^(i|y|e|ê|iê|yê)$/.test(am) ? "trước" : /^(u|o|ô|uô)$/.test(am) ? "sau" : "giữa";

@@ -1,7 +1,9 @@
 // Các luật kiểm bằng code. Mọi chữ AI viết ra phải qua kiemLoiChuc trước khi hiện.
 import type { Vung, XungHo } from "./xung-ho";
 
-const KIENG = "chết mất xui rủi tang đứt gãy vỡ bể lìa nợ nghèo thua tàn rụng".split(" ").concat("trắng tay");
+const KIENG = "chết mất xui rủi tang đứt gãy vỡ bể lìa nợ nghèo thua tàn rụng"
+  .split(" ")
+  .concat("trắng tay", "qua đời", "từ trần", "tạ thế", "khuất núi", "đám ma");
 const KIENG_VUNG: Record<Vung, string[]> = { bac: [], trung: ["đu đủ"], nam: ["chuối", "cam", "lê"] };
 /** Không tự nhắc, trừ khi người dùng đã kể. */
 const NHAY_CAM = ["cưới", "sinh con", "em bé", "có bầu", "cân nặng", "mập", "béo", "lương", "có tin vui"];

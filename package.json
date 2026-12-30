@@ -16,6 +16,7 @@
     "do:js": "npm run build && node scripts/do-js.mjs",
     "do:lighthouse": "npm run build && node scripts/do-lighthouse.mjs",
     "kiem-tra-key": "node --env-file=.env.local scripts/kiem-tra-key.mjs",
+    "thu-tho": "node --env-file=.env.local scripts/thu-tho.mjs",
     "typecheck": "tsc --noEmit",
     "kho": "node --no-warnings scripts/kho.mjs",
     "format": "prettier --write .",

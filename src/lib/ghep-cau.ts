@@ -1,6 +1,6 @@
 // Sửa thơ theo từng câu: AI đưa nhiều phương án cho câu sai, code thử mọi cách ghép và lấy cách đúng luật.
 import { z } from "zod";
-import { LUAT_THO, luatCumTranh, luatKieng, type YeuCau } from "./prompt";
+import { LUAT_NGHIA, LUAT_THO, luatCumTranh, luatKieng, luatXungHo, type YeuCau } from "./prompt";
 import { lucBat, tuTuyet, type Loi } from "./tho";
 
 export type TheTho = "luc-bat" | "tu-tuyet";
@@ -21,7 +21,8 @@ export function cauCanSua(loi: Loi[]): number[] {
 
 /** Trả danh sách lỗi ngoài luật thơ (từ kiêng, xưng hô), rỗng là đạt. */
 export type KiemChu = (chu: string) => string[];
-export type BaiSua = { cau: string[]; loi: string[]; canSua: number[] };
+/** `y`: ý của từng câu, chỉ có ở cách viết ý trước. */
+export type BaiSua = { cau: string[]; loi: string[]; canSua: number[]; y?: string[] };
 
 /** Chấm một bài đủ 4 câu. `loi` rỗng là đạt. */
 export function soatBai(the: TheTho, cau: string[], kiem: KiemChu): BaiSua & { saiSoTieng: boolean } {
@@ -61,6 +62,7 @@ export const promptPhuongAn = (the: TheTho, bai: BaiSua[], y: Pick<YeuCau, "xung
     "Giữ ý của câu gốc. Không nhắc thêm chuyện mà bài gốc không có. Không gọi tên riêng của người nhận.",
     ...luatKieng(vung),
     luatCumTranh(y.tranh),
+    ...(the === "luc-bat" ? luatXungHo(y.xungHo) : []),
     "Các phương án của một câu nên kết thúc bằng những tiếng khác nhau, có cả thanh ngang lẫn thanh huyền nếu chỗ đó cần thanh bằng.",
   ].filter(Boolean);
   return `Các bài thơ chúc Tết dưới đây có vài câu sai. Không viết lại cả bài, chỉ đưa phương án thay cho từng câu được nêu.
@@ -68,7 +70,7 @@ export const promptPhuongAn = (the: TheTho, bai: BaiSua[], y: Pick<YeuCau, "xung
 ${bai
   .map(
     (b, i) => `Bài ${i + 1}
-${b.cau.map((c, j) => `Câu ${j + 1}: ${c}`).join("\n")}
+${b.cau.map((c, j) => `Câu ${j + 1}: ${c}${b.y?.[j] ? ` (ý: ${b.y[j]})` : ""}`).join("\n")}
 Lỗi:
 ${b.loi.map((l) => "- " + l).join("\n")}
 Cần phương án cho câu ${b.canSua.map((j) => j + 1).join(", ")}.`,
@@ -76,7 +78,7 @@ Cần phương án cho câu ${b.canSua.map((j) => j + 1).join(", ")}.`,
   .join("\n\n")}
 
 ${LUAT_THO[the]}
-
+${bai.some((b) => b.y) ? `\nLuật về nghĩa. Câu thay phải kể đúng ý đã ghi và đọc liền mạch với các câu còn lại:\n${LUAT_NGHIA}\n` : ""}
 Luật chung:
 ${luat.map((l) => "- " + l).join("\n")}
 

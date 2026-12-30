@@ -2,14 +2,14 @@
 // Không gọi mạng: nơi dùng đưa cách gọi AI vào. App dùng src/app/server/goi-tho.ts, test dùng AI giả.
 import { z } from "zod";
 import { type BaiSua, type KiemChu, type TheTho, docPhuongAn, ghepCau, laMotDong, promptPhuongAn, schemaPhuongAn, soatBai } from "./ghep-cau";
-import { bocKhung, moTaKhung, schemaTho, schemaThoThuong } from "./khung-van";
+import { bocCacKhung, bocKhung, moTaKhung, moTaYTruoc, schemaTho, schemaThoThuong, schemaYTruoc } from "./khung-van";
 import { kiemLoiChuc } from "./kiem-tra";
-import { type CongThuc, type YeuCau, SO_BAI_THO, promptLoiChuc } from "./prompt";
+import { type CongThuc, type YeuCau, SO_BAI_THO, promptLoiChuc, promptYTruoc } from "./prompt";
 
 export const TOI_DA_LUOT = 3;
 const TOI_DA_VONG_SUA = 2;
 const SO_BAI_CAN = 3;
-const HAN_THO = 40_000;
+export const HAN_THO = 40_000;
 
 export type SuyNghi = "mac-dinh" | "cao-hon";
 /** Cùng dạng với SuKienAi của goi-ai.ts. Chép lại ở đây vì src/lib không phụ thuộc vào phần server. */
@@ -24,7 +24,8 @@ export type GoiTho = (y: {
 }) => AsyncIterable<SuKienGoi>;
 
 export type YeuCauTho = Omit<YeuCau, "the"> & { the: TheTho };
-export type CachViet = { khungVan: boolean; suyNghi: SuyNghi };
+/** `y-truoc` (cách d) chỉ có cho lục bát, không dùng công thức bốc ngẫu nhiên. */
+export type CachViet = { kieu: "thuong" | "khung-van" | "y-truoc"; suyNghi: SuyNghi };
 
 /** `vong`: 0 là đạt ngay, 1 và 2 là đạt sau vòng sửa đó. Số câu trong `sua` đếm từ 1. */
 export type SuKienTho =
@@ -32,23 +33,50 @@ export type SuKienTho =
   | { loai: "bai"; cau: string[]; vong: number }
   | { loai: "xong"; soLuot: number; hong: { cau: string[]; loi: string[] }[]; loi?: unknown };
 
-type BaiHong = ReturnType<typeof soatBai> & { phuongAn: Record<number, string[]> };
+type BaiHong = ReturnType<typeof soatBai> & BaiSua & { phuongAn: Record<number, string[]> };
 
-const docJson = (chu: string): unknown => {
+export const docJson = (chu: string): unknown => {
   try {
     return JSON.parse(chu);
   } catch {
     return null; // AI trả JSON hỏng thì coi như không có bài nào, lượt đó vẫn tính
   }
 };
-const BaiTho = z.object({ cau: z.array(z.string().refine(laMotDong)).length(4) });
-const docBai = (json: unknown) =>
+const BaiTho = z.object({
+  cau: z.array(z.string().refine(laMotDong)).length(4),
+  // Chỉ có ở cách d. AI trả sai dạng thì bỏ phần đó, không bỏ cả bài.
+  y: z.array(z.string()).length(4).optional().catch(undefined),
+  dienXuoi: z.string().optional().catch(undefined),
+  roNghia: z.enum(["ro", "toi"]).optional().catch(undefined),
+});
+export const docBai = (json: unknown) =>
   (z.object({ bai: z.array(z.unknown()) }).safeParse(json).data?.bai ?? [])
     .flatMap((b) => BaiTho.safeParse(b).data ?? [])
-    .map((b) => b.cau.map((c) => c.trim()))
+    .map((b) => ({ ...b, cau: b.cau.map((c) => c.trim()) }))
     .slice(0, SO_BAI_THO);
 
+/** Kiểm từ kiêng và xưng hô cho thơ. */
+export const taoKiemTho =
+  (y: Pick<YeuCauTho, "xungHo" | "chuyen">): KiemChu =>
+  (chu) => [
+    ...kiemLoiChuc(chu, y.xungHo, y.chuyen),
+    // Tên thật có thể nhiều tiếng và khác thanh, thay vào là thơ sai luật.
+    ...(chu.includes("{ten}") ? ["Không dùng mã {ten} trong thơ"] : []),
+  ];
+
+const deBai = (y: YeuCauTho, congThuc: CongThuc, kieu: CachViet["kieu"]) => {
+  if (kieu === "y-truoc") {
+    const cacKhung = bocCacKhung(y.the, SO_BAI_THO);
+    return { prompt: `${promptYTruoc(y)}\n\n${moTaYTruoc(cacKhung[0])}`, dang: schemaYTruoc(cacKhung) };
+  }
+  const prompt = promptLoiChuc(y, congThuc);
+  if (kieu === "thuong") return { prompt, dang: schemaThoThuong(SO_BAI_THO) };
+  const khung = bocKhung(y.the);
+  return { prompt: `${prompt}\n\n${moTaKhung(khung)}`, dang: schemaTho(khung, SO_BAI_THO) };
+};
+
 export async function* vongTho(y: YeuCauTho, congThuc: CongThuc, cach: CachViet, goi: GoiTho, han = HAN_THO): AsyncGenerator<SuKienTho, void, undefined> {
+  if (cach.kieu === "y-truoc" && y.the !== "luc-bat") throw new Error("Cách viết ý trước chỉ có cho lục bát");
   const batDau = Date.now();
   const conLai = () => han - (Date.now() - batDau);
   let soLuot = 0;
@@ -76,26 +104,16 @@ export async function* vongTho(y: YeuCauTho, congThuc: CongThuc, cach: CachViet,
     return docJson(chu);
   };
 
-  const kiem: KiemChu = (chu) => [
-    ...kiemLoiChuc(chu, y.xungHo, y.chuyen),
-    // Tên thật có thể nhiều tiếng và khác thanh, thay vào là thơ sai luật.
-    ...(chu.includes("{ten}") ? ["Không dùng mã {ten} trong thơ"] : []),
-  ];
+  const kiem = taoKiemTho(y);
 
-  const khung = cach.khungVan ? bocKhung(y.the) : null;
-  const prompt = promptLoiChuc(y, congThuc);
-  const json = await goiMotLan({
-    prompt: khung ? `${prompt}\n\n${moTaKhung(khung)}` : prompt,
-    dang: khung ? schemaTho(khung, SO_BAI_THO) : schemaThoThuong(SO_BAI_THO),
-    suyNghi: cach.suyNghi,
-    viec: "viet",
-  });
+  const json = await goiMotLan({ ...deBai(y, congThuc, cach.kieu), suyNghi: cach.suyNghi, viec: "viet" });
 
   let soDat = 0;
   let hong: BaiHong[] = [];
-  for (const cau of docBai(json)) {
+  for (const { cau, y: yCau, roNghia } of docBai(json)) {
+    if (roNghia === "toi") continue; // AI tự nhận là tối nghĩa thì loại hẳn, sửa vần cũng không cứu được
     const b = soatBai(y.the, cau, kiem);
-    if (b.loi.length) hong.push({ ...b, phuongAn: {} });
+    if (b.loi.length) hong.push({ ...b, y: yCau, phuongAn: {} });
     else if (soDat < SO_BAI_CAN) {
       soDat++;
       yield { loai: "bai", cau, vong: 0 };
@@ -108,7 +126,7 @@ export async function* vongTho(y: YeuCauTho, congThuc: CongThuc, cach: CachViet,
     const chon = [...hong].sort((a, b) => Number(a.saiSoTieng) - Number(b.saiSoTieng) || a.loi.length - b.loi.length).slice(0, SO_BAI_CAN);
     yield { loai: "sua", vong, cau: [...new Set(chon.flatMap((b) => b.canSua))].sort((a, b) => a - b).map((i) => i + 1) };
     const gui: BaiSua[] = chon;
-    const tra = await goiMotLan({ prompt: promptPhuongAn(y.the, gui, y), dang: schemaPhuongAn(gui.length), suyNghi: "cao-hon", viec: "sua" });
+    const tra = await goiMotLan({ prompt: promptPhuongAn(y.the, gui, y), dang: schemaPhuongAn(gui.length), suyNghi: cach.suyNghi, viec: "sua" });
     if (tra === null && (loiGoi || soLuot >= TOI_DA_LUOT)) break;
 
     const moi = docPhuongAn(tra, gui);

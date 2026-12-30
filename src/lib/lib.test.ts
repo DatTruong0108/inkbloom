@@ -5,7 +5,7 @@ import { demCauQuen, demTu, doMuc, kiemLoiChuc, mucCuoi } from "./kiem-tra";
 import { CAM_NANG, KHO, type CauHoi, type CauSan, camNangDung, layCauSan } from "./kho";
 import { CAU_MOI, CHUYEN_TOI_DA, LUA_CHON_MAC_DINH, docLuaChon, docPhien, noiCauMoi } from "./lua-chon";
 import { giaiMa, maHoa, type Thiep } from "./thiep";
-import { type YeuCau, bocCongThuc, promptLoiChuc } from "./prompt";
+import { type YeuCau, bocCongThuc, luatKieng, promptLoiChuc } from "./prompt";
 import { promptPhuongAn } from "./ghep-cau";
 
 const nam = { vung: "nam", toi: "con", goi: "cô Ba" } as const;
@@ -222,6 +222,24 @@ test("link thiệp bị sửa hoặc quá cỡ đều trả null", () => {
   expect(giaiMa("a".repeat(4001))).toBeNull();
 });
 
+test("vần theo tai người miền Nam: chủ dự án đọc và chốt ngày 2026-12-30", () => {
+  const van = (cap: string) => {
+    const [a, b] = cap.split("/").map(tieng);
+    return [cap, hiepVan(a, b)];
+  };
+  for (const khong of ["đây/đời", "tay/đời", "ngày/người", "may/mai", "xa/mưa", "hoa/mưa", "ta/thơ", "nhà/mơ"]) expect(van(khong)).toEqual([khong, false]);
+  for (const co of ["hay/đây", "xoay/ngày", "người/đời", "mai/chơi", "thôi/vui", "cao/nhau", "nhà/hoa", "xưa/mưa", "thơ/chờ"])
+    expect(van(co)).toEqual([co, true]);
+});
+
+test("cụm nói về cái chết là từ kiêng, cả trong bộ kiểm lẫn prompt", () => {
+  for (const cum of ["qua đời", "từ trần", "tạ thế", "khuất núi", "đám ma"]) {
+    expect(kiemLoiChuc(`Nhớ ngày hai đứa ${cum}`, nam)).toEqual([`Có từ kiêng “${cum}”`]);
+    expect(luatKieng("nam")[0]).toContain(cum);
+  }
+  expect(kiemLoiChuc("Chúc cô sống trọn đời an vui, đi qua bao mùa Tết", nam)).toEqual([]);
+});
+
 describe("prompt", () => {
   const y: YeuCau = { nguoiNhan: "Cô", xungHo: nam, chuyen: "Cô hay nấu bún", giong: "di-dom", nhaCoTang: false, tranh: [], the: "van-xuoi" };
   const c = { hinh: "hũ mứt gừng", cachMo: "đếm ba điều" };
@@ -249,6 +267,14 @@ describe("prompt", () => {
     const vanXuoi = promptLoiChuc(y, c);
     expect(vanXuoi).toContain("Viết 5 bản khác hẳn nhau về ý, mỗi bản dưới 60 chữ.");
     expect(vanXuoi).toContain("viết đúng mã {ten}");
+  });
+  test("lục bát: dặn chỗ đặt từ xưng hô theo thanh, văn xuôi và tứ tuyệt thì không", () => {
+    const p = (the: YeuCau["the"], goi: string) => promptLoiChuc({ ...y, xungHo: { ...nam, goi }, the }, c);
+    expect(p("luc-bat", "ngoại")).toContain('"ngoại" là thanh trắc: không đặt ở tiếng 2, 6, 8. Viết "Chúc cho ngoại", không viết "Chúc ngoại"');
+    expect(p("luc-bat", "ngoại")).toContain('"con" là thanh bằng: không đặt ở tiếng 4');
+    expect(p("luc-bat", "ba má")).toContain('"má" là thanh trắc');
+    expect(p("luc-bat", "cô")).not.toContain("thanh trắc: không đặt");
+    for (const the of ["van-xuoi", "tu-tuyet"] as const) expect(p(the, "ngoại")).not.toContain("không đặt ở tiếng");
   });
   test("xin phương án: có câu gốc, từng lỗi và đúng luật của thể", () => {
     const p = promptPhuongAn("tu-tuyet", [{ cau: ["Câu gốc", "b", "c", "d"], loi: ["Lỗi một", "Lỗi hai"], canSua: [1, 3] }], { ...y, tranh: ["phát tài"] });

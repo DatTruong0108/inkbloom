@@ -28,6 +28,19 @@ export class LoiGoiAi extends Error {
 
 export type NhomModel = keyof typeof BIEN_NHOM;
 
+/** Số liệu của một request, không có chữ AI, prompt hay key. Chỉ dùng khi đo và tìm nguyên nhân lỗi. */
+export type SoLieuLuot = {
+  model: string;
+  ms: number;
+  ma?: MaLoi;
+  http?: number;
+  finishReason?: string;
+  blockReason?: string;
+  tokenSuyNghi?: number;
+  /** Số mảnh stream đã nhận. Bằng 0 mà không có mã HTTP thì là đứt kết nối hoặc trả rỗng. */
+  soManh: number;
+};
+
 export type YeuCauAi = {
   prompt: string;
   /** JSON Schema của câu trả lời. */
@@ -42,6 +55,8 @@ export type YeuCauAi = {
   coBanDat?: () => boolean;
   /** Chỉ gọi đúng model này, không đổi model, không xét đang tạm nghỉ. Dùng khi đo từng model. */
   chiModel?: string;
+  /** Gọi đúng một lần khi mỗi request kết thúc, kể cả khi nơi gọi ngừng đọc sớm. */
+  khiXong?: (s: SoLieuLuot) => void;
   huy: AbortSignal;
 };
 
@@ -90,6 +105,8 @@ const chayDuoc = (model: string, tu: number) => {
 };
 
 const BIEN_NHOM = { nhanh: "GEMINI_MODEL_NHANH", manh: "GEMINI_MODEL_MANH" } as const;
+// Chỉ nhận dạng tên mã như MAX_TOKENS, để không chữ nào khác lọt vào số liệu.
+const maGoogle = (s?: string) => (s && /^[A-Z_]{1,40}$/.test(s) ? s : undefined);
 const bien = (ten: string) => process.env[ten]?.trim() ?? "";
 const danhSach = (ten: string) =>
   bien(ten)
@@ -130,6 +147,8 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
     const muc = chonMuc(model, y.mucSuyNghi?.(model));
     const tu = Date.now();
     let coChu = false;
+    let daGui = false;
+    const soLieu: Omit<SoLieuLuot, "ms"> = { model, soManh: 0 };
     // Lý do của lần abort đầu tiên được giữ lại, nên biết chắc vì sao dừng.
     const dung = new AbortController();
     const khiHuy = () => dung.abort("DA_HUY");
@@ -138,7 +157,7 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
     const conHan = y.han.tong - (tu - batDau);
     // Dừng trước bat-dau, vì nơi gọi đếm lượt theo sự kiện đó.
     if (conHan <= 0) dung.abort("HET_TONG");
-    const hen = [setTimeout(() => dung.abort("HET_TONG"), conHan)];
+    const hen = [setTimeout(() => dung.abort("HET_TONG"), Math.max(conHan, 0))];
     if (conLai.length && !daDoiViCham && y.han.doiModel !== undefined)
       hen.push(
         setTimeout(() => {
@@ -151,6 +170,7 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
       dung.signal.throwIfAborted();
       yield { loai: "bat-dau", model };
       dung.signal.throwIfAborted();
+      daGui = true;
       const dong = await ai.models.generateContentStream({
         model,
         contents: y.prompt,
@@ -168,6 +188,10 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
       for await (const manh of dong) {
         dung.signal.throwIfAborted();
         ketThuc = manh.candidates?.[0]?.finishReason ?? ketThuc;
+        soLieu.soManh++;
+        soLieu.finishReason = maGoogle(ketThuc);
+        soLieu.blockReason = maGoogle(manh.promptFeedback?.blockReason) ?? soLieu.blockReason;
+        soLieu.tokenSuyNghi = manh.usageMetadata?.thoughtsTokenCount ?? soLieu.tokenSuyNghi;
         const chu = layChu(manh);
         if (!chu) continue;
         if (!coChu) chayDuoc(model, tu);
@@ -190,6 +214,8 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
                 ? "HET_LUOT"
                 : "AI_HONG";
       const loi = baoLoi(ma, tu, model, http);
+      soLieu.ma = ma;
+      soLieu.http = http;
       if (ma === "HET_LUOT") {
         choNghi(model);
         yield { loai: "het-luot", model };
@@ -204,6 +230,7 @@ export async function* goiAi(y: YeuCauAi): AsyncGenerator<SuKienAi, void, undefi
       y.huy.removeEventListener("abort", khiHuy);
       // Nơi gọi ngừng đọc giữa chừng thì SDK không tự đóng kết nối.
       dung.abort();
+      if (daGui) y.khiXong?.({ ...soLieu, ms: Date.now() - tu });
     }
   }
 }

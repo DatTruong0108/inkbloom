@@ -639,49 +639,92 @@
 - **Số request thật có thể hơn 3** vì lượt bị 429 không tính. Với 6 model thì tối đa 9.
 - **Đột biến:** bỏ bước chấm luật thơ hoặc `kiemLoiChuc` sau khi ghép, bỏ chặn lượt thứ tư, tính cả lượt 429, bỏ lọc xuống dòng, cho vòng sửa dùng nhóm mạnh: đều có test đỏ. Đã hoàn tác.
 
-## Task G1-16: Đo tỷ lệ thơ đạt luật
+## Task G1-16: Đo thơ: đúng luật, có nghĩa, đủ nhanh — TẠM DỪNG
 
-**Description:** Script gọi thật, làm sớm để biết thơ có khả thi không và chọn cách viết lượt đầu (D-34). Gọi thẳng `vong-tho.ts` nên đo đúng code sẽ chạy thật. Ba cách chỉ khác nhau ở lượt đầu, hai vòng sửa giống hệt nhau:
+> **Tạm dừng từ 2026-12-30, chủ dự án quyết:** Google đang quá tải (HTTP 503), nên số đo chưa tin được. Phần code đã xong. Việc này chỉ chặn G1-24 và G1-25. G1-17, 39, 18, 21, 19, 20, 22, 23 vẫn làm được.
+>
+> **Khi quay lại:** đọc “Kết quả lần đo 2” ở phần ghi chú, xử lý các điểm ghi ở đó, rồi đo lại vào giờ vắng theo `docs/RUNBOOK.md`.
+
+**Description:** Script gọi thật, làm sớm để biết thơ có khả thi không và chọn cách viết lượt đầu (D-34, D-44). Gọi thẳng `vong-tho.ts` nên đo đúng code sẽ chạy thật. Lần thử đầu ngày 2026-12-30: thơ đúng luật nhưng tối nghĩa, nên thêm cách d theo `materials/THO-HAY-HON.md` và phần chấm nghĩa do chủ dự án làm. Cách chạy: `docs/RUNBOOK.md`.
 
 | Cách | Prompt lượt đầu | Mức suy nghĩ lượt đầu |
 | --- | --- | --- |
-| a | Prompt hiện tại | Mặc định của model |
-| b | Prompt hiện tại | Cao hơn |
-| c | Khung vần | Cao hơn, bằng cách b |
+| a | Thường | Mặc định của model |
+| c | Khung vần | Cao hơn |
+| d | Ý trước, vần sau, đề bài riêng cho thơ | Mặc định của model |
+| d-cao | Như d | Cao hơn, app không dùng nữa (D-46) |
 
 **Skill**: `source-driven-development`
 
 **Acceptance criteria:**
-- [ ] `npm run thu-tho` chạy 3 cách, mỗi cách 10 lần mỗi thể. Có tùy chọn chạy riêng từng cách, từng thể và chạy ít lần hơn
-- [ ] Cả ba cách đều xin 6 bài, dùng chung bộ câu chuyện mẫu tự đặt ra. Không dùng chuyện thật của ai
-- [ ] In theo từng cách và từng thể: tỷ lệ đạt ngay, đạt sau vòng 1, sau vòng 2, hỏng, thời gian ra bài đầu tiên và lỗi hay gặp nhất. Tỷ lệ tính theo hai kiểu: lần chạy có ít nhất 1 bài đạt, và lần chạy đủ 3 bài
-- [ ] Thời gian ra bài đầu tiên tính tới lúc xong lượt gọi có bài đạt đầu tiên, và ghi rõ là mức trên. Bản chạy thật đọc dần nên có thể nhanh hơn
-- [ ] Đếm số lần chạy quá 40 giây, là thời hạn của thơ (D-06)
-- [ ] In thời gian từ lúc gọi tới chữ đầu tiên của từng lượt, để chỉnh lại hạn 15 giây chuyển sang dự phòng của thơ (D-37)
-- [ ] In trước số lượt tối đa sẽ dùng, tối đa 180 (3 cách × 2 thể × 10 lần × 3 lượt), và in số lượt thật đã dùng. Chạm 180 thì dừng
-- [ ] Có nghỉ để không quá 15 lượt mỗi phút, tính chung cho cả ba cách. Chạy đủ mất ít nhất 12 phút. Thời gian nghỉ không tính vào thời gian ra bài
-- [ ] Đo riêng từng model bằng `chiModel`, để kết quả không lẫn model. Mặc định là `gemini-3.5-flash-lite`, có tùy chọn chọn model khác. Lượt gọi lỗi thì đếm riêng, không tính là thơ sai luật
-- [ ] Đo `gemini-3.5-flash-lite` trước. Model mạnh nào chạy ổn khi thử lại bằng `kiem-tra-key` thì mới so thêm, với cách viết tốt nhất. Mỗi model này chỉ có 5 lượt mỗi phút và 20 lượt mỗi ngày, nên chắc chắn được khoảng 6 lần chạy mỗi ngày, và phải nghỉ theo mức 5 lượt mỗi phút (D-41)
-- [ ] Ghi mọi bài thơ ra `do-tho/`, kèm model, cách, thể, vòng đạt và lỗi, để bạn đọc chấm độ hay. Thư mục này nằm trong `.gitignore`
-- [ ] Với cách c, đếm số bài có `van` đứng trước `cau` và số bài dùng đúng tiếng đã chọn
-- [ ] Không chạy trong CI, không nằm trong `npm test`
+
+*Script đo*
+- [x] Chọn được cách, thể, số câu chuyện, model. Đo riêng từng model bằng `chiModel`
+- [x] 5 câu chuyện tự đặt ra, 5 người nhận khác nhau, không trùng bài mẫu trong prompt
+- [x] In tỷ lệ đạt ngay và sau từng vòng, thời gian ra bài đầu, số lần quá 40 giây, thời gian tới chữ đầu tiên, lỗi hay gặp, số câu chép bài mẫu
+- [x] Mỗi lượt gọi ghi mã HTTP, `finishReason`, `blockReason`, số token suy nghĩ và số mảnh nhận được. Không ghi message của SDK
+- [x] Model Lite tối đa 30 lượt mỗi lần chạy lệnh, 15 lượt mỗi phút. Model mạnh tối đa 9 lượt, 5 lượt mỗi phút. Thời gian nghỉ không lẫn vào số đo
+- [x] Kết quả ghi ra `do-tho/`, thư mục này nằm trong `.gitignore`. Không chạy trong CI và `npm test`
+
+*Cách d*
+- [x] Mỗi bài có JSON theo thứ tự `y`, `van`, `cau`, `dienXuoi`, `roNghia`, và một khung vần riêng. Dùng 10 nhóm vần mới
+- [x] Prompt riêng cho thơ: không hình ảnh ngẫu nhiên, không cách mở, không bắt nhắc năm Đinh Mùi. Có 2 bài mẫu khác quan hệ với người nhận, luật hai tiếng cuối câu 4 và hai cặp trước/sau của chủ dự án. Văn xuôi không đổi
+- [x] Bài `roNghia` là `toi` bị loại, không gửi đi sửa. Vòng sửa của cách d gửi kèm ý từng câu và luật về nghĩa
+- [x] Chỉ có cho lục bát. Tứ tuyệt để sau
+
+*Chấm nghĩa*
+- [x] `cham.md` xáo thứ tự bài, không ghi cách viết. Mỗi bài hỏi “Hiểu ngay?” (c/k) và “Muốn gửi?” (gửi, sửa, bỏ)
+- [x] `npm run thu-tho -- --cham <thư mục>` tính tỷ lệ theo cách, tách bài AI viết nguyên và bài đã ghép câu. Không gọi AI
 
 **Verification:**
-- [ ] Bạn chạy `npm run thu-tho`, đọc thơ trong `do-tho/`, kết quả ghi vào phần ghi chú
-- [ ] Manual check: `npm test` không gọi mạng. `git status` không thấy `do-tho/`
+- [x] Bạn tìm nguyên nhân `AI_HONG` (2026-12-30): cả 7 lượt đều là HTTP 503, Google quá tải
+- [x] Bạn đo d và d-cao, thử `gemini-3.8-flash`, chấm 12 bài (2026-12-30). Kết quả ở phần ghi chú
+- [x] Bạn chạy `npm run thu-tho`, so cách a với d trên cùng 5 câu chuyện, và chấm 3 bài đạt (2026-12-30)
+- [ ] [TẠM DỪNG] Đo lại khi Google hết quá tải, để có đủ số liệu chọn cách
+- [x] Manual check: `npm test` không gọi mạng. `git status` không thấy `do-tho/`
 
 **Dependencies:** G1-15, G1-41
 
 **Files likely touched:**
-- `scripts/thu-tho.thu.ts`, `vitest.thu.config.mts`, `package.json`, `.gitignore`
-- `.gitignore` chưa có dấu xuống dòng ở cuối: xuống dòng rồi mới thêm, kẻo dính vào `tasks/prompt.md`
+- `scripts/thu-tho.mjs` (đọc tùy chọn), `scripts/thu-tho.thu.ts`, `scripts/cham-tho.mjs`, `vitest.thu.config.mts`, `package.json`, `.gitignore`, `docs/RUNBOOK.md`
+- `src/app/server/goi-ai.ts`, `goi-tho.ts`: hàm `khiXong` tùy chọn để lấy số liệu
+- `src/lib/prompt.ts`, `khung-van.ts`, `ghep-cau.ts`, `vong-tho.ts`
 
 **Estimated scope:** Medium
 
-**Điểm cần bạn quyết:**
-- **Trước khi đo (đã chốt 2026-12-29):** mức “cao hơn” của cách b và c là `MEDIUM`. Hai vòng sửa của cả ba cách cũng dùng `MEDIUM`.
-- **Sau khi đo:** chọn cách a, b hay c, và thơ có nên chạy nhóm mạnh trước không, ghi vào `docs/decisions.md`. Không có mặc định, G1-24 chờ quyết định này.
-- Nếu ở cách tốt nhất, sau sửa vẫn dưới 80% lần chạy lục bát có ít nhất 1 bài đạt thì dừng để bàn cách chỉnh prompt hoặc đổi model. Mặc định: không làm tiếp G1-24 khi chưa bàn.
+**Ghi chú thực hiện (2026-12-30):**
+- **Lần thử đầu, 4 lượt gọi:** cách a đạt 1/6 bài, cách c đạt 6/6 bài nhưng chữ đầu tiên ra sau 19,5 giây. Hai lượt mức `MEDIUM` bị `AI_HONG` sau 8,5 và 11,6 giây, chưa nhận được chữ nào. Lúc đó chưa ghi mã HTTP nên chưa biết nguyên nhân.
+- **Đo thật và chấm nghĩa, 31 lượt gọi.** Trước khi có D-46:
+
+  | Cách | Bài đúng luật ngay | Lần có bài trong 40 giây, tính cả lần 503 | Bài đã chấm | Gửi ngay | Sửa rồi gửi | Bỏ |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | a | 2/12 | 1/2 | 3 | 3 | 0 | 0 |
+  | d | 0/24 | 2/5 | 2 | 1 | 1 | 0 |
+  | d-cao | 3/24 | 3/5 | 7 | 3 | 2 | 2 |
+
+  Cả 3 bài của cách a đều từ một câu chuyện, nên chưa kết luận được. Vì vậy đo lại a và d trên cùng 5 chuyện.
+- **Kết quả lần đo 2, sau D-46, 21 lượt gọi, 6 lượt bị 503:**
+
+  | Cách | Bài đúng luật ngay | Lần có bài trong 40 giây, tính cả lần 503 | Bài đã chấm | Gửi ngay | Sửa rồi gửi | Bỏ |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | a | 0/18 | 0/5 | 0 | 0 | 0 | 0 |
+  | d | 2/18 | 2/5 | 3 | 2 | 1 | 0 |
+
+  - Cách d đang hơn cách a, nhưng mỗi cách chỉ có 2 lần chạy trọn vẹn nên chưa chọn.
+  - Cách a có 12/18 bài viết câu 1 chỉ 5 tiếng, tức là sai hẳn thể thơ.
+  - Cách d hay sai vần câu 3 và thanh ở tiếng 2. AI chỉ đặt đúng mọi tiếng đã chọn vào câu ở 3/18 bài.
+  - Bạn chê “đậm đà tình thâm”, muốn lời chúc nhẹ nhàng hơn, kiểu khỏe mạnh, vui với con cháu. Cụm “đậm đà tình thân” đang là ví dụ sửa trong prompt, nên AI dễ bắt chước.
+  - Bỏ mức `MEDIUM` có tác dụng: chữ đầu tiên chậm nhất 6,5 giây, không lần nào quá 40 giây.
+- **AI tự chấm nghĩa không có tác dụng:** 0/48 bài bị ghi `toi`, kể cả bài có “qua đời”.
+- **`gemini-3.8-flash` không ra bài nào:** một lần 503, hai lần treo đủ 240 giây. Chưa biết thơ dở do model hay do đề bài.
+- **Script đã thử với máy chủ Gemini giả:** chạy đủ, lỗi 503, lỗi trả rỗng, chấm điểm, tùy chọn sai.
+- **JSON Schema của cách d chạy được với Gemini thật**, `van` luôn đứng trước `cau`. Nhưng AI ít đặt đúng tiếng đã chọn vào câu: d 1/24 bài, d-cao 6/24.
+- **Không đo lại cách c** để giữ trong 45 lượt. Nhóm vần đã đổi nên số của cách c lần đầu chỉ để tham khảo.
+
+**Điểm cần bạn quyết sau khi đo:**
+- Chọn cách viết, và thơ có nên chạy nhóm mạnh trước không, ghi vào `docs/decisions.md`. Không có mặc định, G1-24 chờ quyết định này.
+- Nếu ở cách tốt nhất, sau sửa vẫn dưới 80% lần chạy lục bát có ít nhất 1 bài đạt thì dừng để bàn. Mặc định: không làm tiếp G1-24 khi chưa bàn.
+- Đo tứ tuyệt lúc nào.
 
 ## Task G1-17: Đọc dần và chọn bản
 
@@ -813,22 +856,26 @@
 
 **Estimated scope:** Medium
 
-## Task G1-20: Gạch cụm, viết lại
+## Task G1-20: Sửa chữ, gạch cụm, viết lại
 
-**Description:** Tách lời chúc thành cụm để chạm. Danh sách tránh gửi kèm lần viết sau và nhớ trên máy.
+**Description:** Tách lời chúc thành cụm để chạm. Chạm vào văn xuôi hay thơ đều hiện bảng hỏi “Sửa hay bỏ?”, người dùng chọn gì thì làm theo đó (D-45). Danh sách tránh gửi kèm lần viết sau và nhớ trên máy.
 
 **Skill**: `frontend-ui-engineering`, `test-driven-development`
 
 **Acceptance criteria:**
-- [ ] Chạm hoặc bấm phím để gạch và bỏ gạch. Vùng chạm đủ lớn trên điện thoại
+- [ ] Chạm hoặc bấm phím vào chữ thì hiện bảng nhỏ “Bạn muốn sửa hay bỏ?”. Đóng được bằng phím Esc, focus quay lại chỗ vừa chạm
+- [ ] **Sửa:** gõ chữ tại chỗ, không gọi AI. Bản sao chép và thiệp dùng chữ đã sửa
+- [ ] **Sửa thơ (làm sau G1-25, vì trước đó chưa có thơ trên giao diện):** sửa cả câu, gõ xong thì `lucBat` chấm lại ngay và báo lỗi bằng lời dễ hiểu. Người dùng vẫn giữ được câu sai luật, lúc đó bỏ nhãn “lục bát”
+- [ ] **Bỏ:** gạch cụm, chạm lại để bỏ gạch. Vùng chạm đủ lớn trên điện thoại
 - [ ] Bản mới có cụm đã gạch thì bị server loại, không chỉ nhờ prompt
 - [ ] Xem và xóa được danh sách tránh. Tối đa 20 cụm, mỗi cụm 60 ký tự. Tên người nhận nằm trong cụm thì đổi lại thành `{ten}` trước khi gửi
 
 **Verification:**
 - [ ] Tests pass: `npm run e2e -- viet-lai` và phần tách cụm trong `lib.test.ts`
+- [ ] Tests pass: sửa chữ không tạo request nào. Sửa câu thơ thành sai luật thì hiện lỗi và mất nhãn “lục bát”, sửa đúng lại thì nhãn hiện lại
 - [ ] Manual check: trình đọc màn hình đọc được trạng thái “đã gạch”
 
-**Dependencies:** G1-19
+**Dependencies:** G1-19. Riêng phần sửa thơ cần thêm G1-25
 
 **Files likely touched:**
 - `src/lib/tach-cum.ts`, `src/app/features/loi-chuc/TheLoiChuc.tsx`, `use-loi-chuc.ts`
@@ -894,7 +941,7 @@
 - [ ] Bạn mở link mời trong Zalo rồi chọn “Mở bằng trình duyệt”: AI vẫn dùng được
 - [ ] Lời nhắn cho chuyện nặng đã được bạn duyệt
 - [ ] Key không có trong mã gửi xuống trình duyệt: tìm tên biến và giá trị giả trong `.next/static`
-- [ ] Kết quả `npm run thu-tho` đã xem, đã chọn cách a, b hoặc c, quyết định đi tiếp giai đoạn D
+- [ ] Kết quả `npm run thu-tho` đã xem, đã chọn cách viết, quyết định đi tiếp giai đoạn D
 - [ ] Không test nào bị `skip`, `npm run check:full` xanh, đã review cả nhánh
 
 ---
@@ -909,7 +956,7 @@
 
 **Acceptance criteria:**
 - [ ] Chạy đúng cách và mức suy nghĩ đã ghi trong `docs/decisions.md` sau G1-16. Chưa có quyết định thì chưa làm việc này
-- [ ] Mọi bài đều qua `kiemLoiChuc` và luật thơ, kể cả bài vừa ghép câu, và bài AI viết phải đủ 4 câu. Tối đa 2 vòng sửa, 3 lượt gọi, tổng không quá 40 giây. Gọi `goiAi` với `nhom: ["nhanh", "manh"]` (D-41), trừ khi G1-16 cho kết quả khác. Sau 15 giây chưa nhận được chữ nào thì sang model kế (D-37), lượt đó vẫn tính vào 3 lượt. Lượt bị 429 thì không tính (D-39)
+- [ ] Mọi bài đều qua `kiemLoiChuc` và luật thơ, kể cả bài vừa ghép câu, và bài AI viết phải đủ 4 câu. Tối đa 2 vòng sửa, 3 lượt gọi, tổng không quá 40 giây. Gọi `goiAi` với `nhom: ["nhanh", "manh"]` (D-41), trừ khi G1-16 cho kết quả khác. Sau 8 giây chưa nhận được chữ nào thì sang model kế (D-46), lượt đó vẫn tính vào 3 lượt. Lượt bị 429 thì không tính (D-39)
 - [ ] Tứ tuyệt hỏng thì trả `goiY: "luc-bat"`. Lục bát hỏng thì trả văn xuôi với `the` là `van-xuoi`
 - [ ] **Bài sai luật không bao giờ được gửi với `the` là `luc-bat` hoặc `tu-tuyet`**
 
@@ -937,7 +984,8 @@
 
 **Verification:**
 - [ ] Tests pass: `npm run e2e -- tho`, có đủ ba kết cục: đạt ngay, đạt sau sửa, hỏng
-- [ ] Manual check: gạch cụm và viết lại dùng được với thơ
+- [ ] Làm nốt phần sửa thơ của G1-20
+- [ ] Manual check: bảng “Sửa hay bỏ?” và viết lại dùng được với thơ
 
 **Dependencies:** G1-19, G1-22, G1-24
 
@@ -950,7 +998,7 @@
 ### Chốt chặn D — Thơ
 
 - [ ] Bạn đọc to 5 bài lục bát và 5 bài tứ tuyệt, ghi bài nào trúc trắc
-- [ ] Chạy lại `npm run thu-tho` riêng cách đã chọn, tối đa 60 lượt gọi, so với kết quả ở G1-16
+- [ ] Chạy lại `npm run thu-tho` riêng cách đã chọn, tối đa 30 lượt gọi, so với kết quả ở G1-16
 - [ ] Ghi thời gian ra bài đầu tiên. Quá 8 giây thì báo số thật và đề xuất
 - [ ] Không test nào bị `skip`, `npm run check:full` xanh, đã review cả nhánh
 

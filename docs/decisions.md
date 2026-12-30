@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-44. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-47. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -107,3 +107,11 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 | Mã | Quyết định | Lý do | Đã loại |
 | --- | --- | --- | --- |
 | D-43 | **Lượt viết thơ dùng cả hai nhóm model, vòng sửa chỉ dùng nhóm nhanh.** Mức suy nghĩ `MEDIUM` chỉ gửi cho hai model Lite, nhóm mạnh giữ `LOW`. Thơ không dùng mã `{ten}`. Bổ sung D-38 và D-41. Mức suy nghĩ là tạm cho giai đoạn phát triển, chủ dự án mua gói cao hơn thì xem lại | Thơ chỉ có 40 giây, còn nhóm mạnh mất ít nhất 37 giây khi đo. Tên thật có thể nhiều tiếng và khác thanh, thay vào `{ten}` là thơ sai luật | Vòng sửa cũng dùng nhóm mạnh: chờ hết giờ mà không ra bài |
+
+## 2026-12-30: thơ có nghĩa hơn (G1-16)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-44 | **Thêm cách d: AI viết ý trước, chọn vần sau, rồi mới viết câu.** Đề bài riêng cho thơ, mỗi bài một khung vần, 10 nhóm vần mới. Đo d ở mức suy nghĩ mặc định và `MEDIUM`, chỉ lục bát, cả đợt tối đa 45 lượt. Chủ dự án chấm nghĩa từng bài mà không biết cách nào viết. Bỏ cách b. Thay cho danh sách cách đo và mức 180 lượt ở D-34 | Lần thử đầu ra thơ đúng luật nhưng tối nghĩa: đề nhồi quá nhiều thứ, AI chọn vần khi chưa biết định nói gì. Viết ý trước có thể thay được phần suy nghĩ nên nhanh hơn | Đo tiếp cả ba cách cũ: tốn lượt cho thơ không dùng được. Để AI tự chấm nghĩa: chỉ lọc được bài quá tệ |
+| D-45 | **Chạm vào lời chúc, cả văn xuôi lẫn thơ, thì hỏi “Sửa hay bỏ?”.** Sửa là gõ chữ tại chỗ, không gọi AI. Bỏ là gạch cụm để lần viết sau tránh. Câu thơ người dùng tự sửa mà sai luật thì vẫn giữ được, nhưng mất nhãn “lục bát” | Chủ dự án chọn. Bài chỉ hỏng một hai chữ thì sửa tay nhanh hơn gọi AI. Luật “không đạt thì không hiện” áp dụng cho chữ AI viết, không áp dụng cho chữ người dùng tự gõ | Thơ chạm để sửa, văn xuôi chạm để gạch: hai chỗ hai kiểu, khó nhớ |
+| D-46 | **Siết bộ kiểm theo phiếu chấm của chủ dự án, và bỏ mức suy nghĩ cao cho thơ.** Vần: “đây/đời”, “xa/mưa”, “ta/thơ” không còn tính là vần. Từ kiêng thêm “qua đời”, “từ trần”, “tạ thế”, “khuất núi”, “đám ma”, áp dụng cả văn xuôi. Prompt lục bát dặn chỗ đặt từ xưng hô theo thanh. Cả lượt viết và lượt sửa dùng mức suy nghĩ mặc định, hạn đổi model của thơ còn 8 giây. Thay cho phần `MEDIUM` ở D-43 và số 15 giây ở D-37 | Chấm 12 bài ngày 2026-12-30: 2 bài qua bộ kiểm mà nghe không vần, 1 bài có “qua đời”. Luật mới loại đúng 3 bài đó. Trong 16 lượt `MEDIUM` chạy xong, 4 lượt có ghi token suy nghĩ và mất 15 đến 39 giây. Các lượt còn lại ra chữ đầu tiên trong tối đa 6 giây | Giữ `MEDIUM` và chờ lâu hơn: dễ quá 40 giây |

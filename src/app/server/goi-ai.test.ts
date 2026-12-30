@@ -2,7 +2,7 @@ import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { inspect } from "node:util";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
-import { ThinkingLevel, type LoiGoiAi as KieuLoi, type YeuCauAi } from "./goi-ai";
+import { ThinkingLevel, type LoiGoiAi as KieuLoi, type SoLieuLuot, type YeuCauAi } from "./goi-ai";
 
 const CHINH = "gemini-3.5-flash-lite";
 const DU_PHONG = "gemini-3.1-flash-lite";
@@ -434,6 +434,32 @@ test.each([
   await new Promise((xong) => setTimeout(xong, 200)); // chờ xem có request nào tới muộn không
   expect(lan).toBe(dungO);
   expect(model()).toEqual(daGui);
+});
+
+test("khiXong: mỗi request báo một lần, có mã HTTP, finishReason, blockReason và token suy nghĩ", async () => {
+  vi.stubEnv("GEMINI_MODEL_MANH", `${FLASH},${HYDROGEN}`);
+  traLoi[CHINH] = loi(503);
+  traLoi[DU_PHONG] = (res) => mo(res).end(`data: ${JSON.stringify({ promptFeedback: { blockReason: "SAFETY" } })}\n\n`);
+  traLoi[FLASH] = (res) =>
+    mo(res).end(`data: ${JSON.stringify({ candidates: [{ finishReason: "MAX_TOKENS" }], usageMetadata: { thoughtsTokenCount: 900 } })}\n\n`);
+  const cac: SoLieuLuot[] = [];
+  await chay({ khiXong: (s) => void cac.push(s) });
+  expect(cac.map(({ ms, ...s }) => (expect(ms).toBeGreaterThanOrEqual(0), s))).toEqual([
+    { model: CHINH, soManh: 0, ma: "AI_HONG", http: 503 },
+    { model: DU_PHONG, soManh: 1, ma: "AI_HONG", blockReason: "SAFETY" },
+    { model: FLASH, soManh: 1, ma: "AI_HONG", finishReason: "MAX_TOKENS", tokenSuyNghi: 900 },
+    { model: HYDROGEN, soManh: 2, finishReason: "STOP" },
+  ]);
+});
+
+test("khiXong: chữ lạ của Google không lọt vào số liệu, request chưa gửi thì không báo", async () => {
+  traLoi[CHINH] = (res) => mo(res).end(manh(CHU_AI, `STOP ${CHU_AI}`));
+  const cac: SoLieuLuot[] = [];
+  await chay({ chiModel: CHINH, khiXong: (s) => void cac.push(s) });
+  expect(cac).toHaveLength(1);
+  expect(JSON.stringify(cac)).not.toContain(CHU_AI);
+  await chay({ huy: AbortSignal.abort(), khiXong: (s) => void cac.push(s) });
+  expect(cac).toHaveLength(1);
 });
 
 test("người dùng rời trang lúc het-luot thì không gọi model kế", async () => {
