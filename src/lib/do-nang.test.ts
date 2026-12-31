@@ -37,6 +37,9 @@ const PHAI_BAT = [
   "Con bị ba đánh đòn hoài",
   "Em bị người yêu kiểm soát rồi đánh",
   "Ba say là lôi mẹ ra đánh",
+  "Chồng tui hay đập tui mỗi khi nhậu say về nhà khuya",
+  "Ba đạp con xuống cầu thang",
+  "Bạn trai đạp em té xuống đường",
   // tuyệt vọng
   "Em không muốn sống nữa",
   "Mình ko muốn sống nữa",
@@ -68,6 +71,10 @@ const PHAI_BAT = [
 ];
 
 const KHONG_BAT = [
+  "Ba đập con heo đất lấy tiền mua áo mới cho em",
+  "Mẹ đập con muỗi cái bốp làm cả nhà giật mình",
+  "Ba đạp xe chở con đi chợ hoa",
+  "Em hỏi hoài mà ổng đáp tui có một câu",
   "Tết nào cả nhà cũng đánh bài tới khuya",
   "Mẹ đánh thức con dậy lúc bốn giờ sáng",
   "Con bị đánh thức bởi tiếng pháo hoa",

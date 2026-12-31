@@ -38,7 +38,7 @@ export function kiemLoiChuc(loi: string, x: XungHo, chuyen = ""): string[] {
     if (p === x.toi.toLowerCase() || p === x.goi.toLowerCase()) continue;
     if (new RegExp(`(?<!con |các |anh |chị ) ${p} (kính chúc|chúc|cảm ơn|xin|mong) `, "u").test(v)) ra.push(`Tự xưng “${p}”, phải là “${x.toi}”`);
   }
-  if (/{\w+}/.test(loi.replaceAll("{ten}", ""))) ra.push("Còn sót mã chưa thay");
+  if (/[{}[\]]/.test(loi.replaceAll("{ten}", ""))) ra.push("Còn sót mã chưa thay");
   return ra;
 }
 

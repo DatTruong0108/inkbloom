@@ -186,6 +186,9 @@ describe("lỗi thơ nói đúng chỗ sai", () => {
 describe("kiểm lời chúc, trường hợp khó", () => {
   test("còn sót mã thì bị bắt, riêng {ten} được giữ", () => {
     expect(kiemLoiChuc("Con chúc {g} năm mới vui", nam)).toEqual(["Còn sót mã chưa thay"]);
+    // AI hay thêm dấu, thêm khoảng trắng hoặc đổi ngoặc. Lọt ra là người dùng chép nguyên cái mã đi gửi.
+    for (const ma of ["{tên}", "{Tên}", "{ ten }", "[tên]", "{ten"])
+      expect(kiemLoiChuc(`Con chúc ${ma} năm mới vui`, nam), ma).toEqual(["Còn sót mã chưa thay"]);
     expect(kiemLoiChuc("Con chúc {ten} năm mới vui", nam)).toEqual([]);
   });
   test("kiêng theo vùng: miền Trung tránh đu đủ, miền Nam thì không", () => {
