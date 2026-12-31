@@ -16,6 +16,8 @@ type TrangThai = {
   lan: number;
   /** Chuyện mà AI báo là nặng. Giữ tới khi bấm viết chuyện khác, đổi người nhận cũng không mất. */
   chuyenNang: string | null;
+  /** Gemini chặn vì an toàn trong lần bấm này, nên câu bù thêm không được là câu đùa. */
+  chiAmAp: boolean;
 };
 type ViecLam =
   | { loai: "doi"; khoa: string }
@@ -23,23 +25,26 @@ type ViecLam =
   | { loai: "cham" }
   | { loai: "ban"; ban: Ban }
   | { loai: "nang"; chuyen: string }
+  | { loai: "am-ap" }
   | { loai: "dung" }
   | { loai: "bo" };
 
-const moi = (khoa: string): TrangThai => ({ khoa, dangViet: false, cham: false, ban: [], lan: 0, chuyenNang: null });
+const moi = (khoa: string): TrangThai => ({ khoa, dangViet: false, cham: false, ban: [], lan: 0, chuyenNang: null, chiAmAp: false });
 
 function chuyen(s: TrangThai, v: ViecLam): TrangThai {
   switch (v.loai) {
     case "doi":
       return { ...moi(v.khoa), lan: s.lan, chuyenNang: s.chuyenNang };
     case "bat-dau":
-      return { ...s, dangViet: true, cham: false, ban: [], lan: s.lan + 1, chuyenNang: null };
+      return { ...s, dangViet: true, cham: false, ban: [], lan: s.lan + 1, chuyenNang: null, chiAmAp: false };
     case "cham":
       return { ...s, cham: s.dangViet };
     case "ban":
       return { ...s, ban: [...s.ban, v.ban] };
     case "nang":
       return { ...s, dangViet: false, cham: false, ban: [], chuyenNang: v.chuyen };
+    case "am-ap":
+      return { ...s, chiAmAp: true };
     case "bo":
       return { ...moi(s.khoa), lan: s.lan };
     case "dung":
@@ -111,7 +116,10 @@ export function useLoiChuc(khoa: string, khiThieu: () => void) {
             soBan++;
             gui({ loai: "ban", ban: v });
           }
-          if (v.loai === "xong") break;
+          if (v.loai === "xong") {
+            if (v.chiAmAp) gui({ loai: "am-ap" });
+            break;
+          }
         }
     } catch {
       // Mất mạng, đứt giữa chừng hay bị hủy đều đi tiếp xuống dưới. Không in lỗi ra vì có thể kèm chuyện.

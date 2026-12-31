@@ -232,9 +232,11 @@ describe("chuyện nặng", () => {
       y.khiXong?.({ model: "a", ms: 1, soManh: 1, blockReason: "SAFETY" });
       throw new LoiGoiAi("AI_HONG", 1);
     };
-    const { ban } = await chay({ nguoi: "ban-than", toi: "tao", goi: "mày", giong: "di-dom" });
+    const { ban, sk } = await chay({ nguoi: "ban-than", toi: "tao", goi: "mày", giong: "di-dom" });
     expect(ban).toHaveLength(3);
     for (const b of ban) expect(KHO.find((c) => c.id === b.id)?.giong).toBe("am-ap");
+    // Trình duyệt có thể phải tự bù thêm, nên cũng phải biết.
+    expect(sk.at(-1)).toEqual({ loai: "xong", nguon: "san", chiAmAp: true });
   });
 });
 

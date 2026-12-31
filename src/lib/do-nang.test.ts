@@ -40,6 +40,9 @@ const PHAI_BAT = [
   "Chồng tui hay đập tui mỗi khi nhậu say về nhà khuya",
   "Ba đạp con xuống cầu thang",
   "Bạn trai đạp em té xuống đường",
+  "Em bị chồng tui đập",
+  "Bị chồng em đập hoài",
+  "Tui bị ba con đạp",
   // gõ không dấu: "muoi" là mười chứ không phải muỗi, "lon" là lộn, "gian" là giận
   "Chong danh em muoi may lan roi",
   "Ba danh con muoi roi",
@@ -80,6 +83,7 @@ const KHONG_BAT = [
   "Mẹ đập con muỗi cái bốp làm cả nhà giật mình",
   "Ba đạp xe chở con đi chợ hoa",
   "Ba đạp con xe cũ chở con đi học suốt mấy năm",
+  "Em bị ba em bắt đạp xe đi học mỗi sáng",
   "Má đập con cua chia cho cả nhà",
   "Em hỏi hoài mà ổng đáp tui có một câu",
   "Tết nào cả nhà cũng đánh bài tới khuya",

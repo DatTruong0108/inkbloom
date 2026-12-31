@@ -40,7 +40,7 @@ const MAU: RegExp[] = [
   // Bạo lực
   mau(`bị${HAY} đánh${VIEC_THUONG}`),
   mau(`bị( [^ ]+){1,5} đánh${VIEC_THUONG}`),
-  mau(`bị ${NGUOI}${HAY} (đập|tát|đấm|đạp|bóp cổ)`),
+  mau(`bị ${NGUOI}${CUA}${HAY} (đập|tát|đấm|đạp|bóp cổ)`),
   mau(`${NGUOI}${CUA}${HAY} (đánh|tát|đấm|bóp cổ) ${NAN_NHAN}`),
   mau(`${NGUOI}${CUA}${HAY} (đập|đạp) ${BI_DAP}`),
   mau(`lôi ${NAN_NHAN} ra đánh`),

@@ -84,7 +84,7 @@ export async function* vietVanXuoi({ nguoi, xungHo, giong: giongChon, chuyen, tr
   yield* buCauSan(da, { ...bu, tranh });
   // Câu nào cũng dính cụm đang tránh thì vẫn đưa, còn hơn không có gì.
   if (!da.length) yield* buCauSan(da, { ...bu, tranh: [] });
-  yield { loai: "xong", nguon: coAi ? "ai" : "san" };
+  yield { loai: "xong", nguon: coAi ? "ai" : "san", ...(biChan ? { chiAmAp: true as const } : {}) };
 }
 
 /** Bù cho đủ 3, câu nào đưa ra thì thêm vào `da`. `chiAmAp`: chuyện buồn hoặc bị Gemini chặn, chỉ lấy câu giọng ấm áp, không đưa câu đùa. */

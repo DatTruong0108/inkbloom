@@ -18,6 +18,9 @@ const boTiengGoi = (ten: string) => {
   return t.length > 1 && TIENG_GOI.has(t[0].toLowerCase()) ? t.slice(1).join(" ") : ten;
 };
 
+/** Chữ thật mà {ten} có thể đang đứng cho: nguyên ô tên, và tên đã bỏ tiếng gọi như giauTen làm. */
+export const cacDangTen = (ten: string) => [...new Set([gon(ten), boTiengGoi(gon(ten))])].filter(Boolean);
+
 /** Nhiều mã đứng liền nhau là một tên. */
 const gop = (s: string) => s.replace(/\{ten\}(?:\s+\{ten\})+/g, "{ten}");
 

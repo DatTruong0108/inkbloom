@@ -1,9 +1,15 @@
 import { describe, expect, test } from "vitest";
 import { demTu } from "./kiem-tra";
 import { CHUYEN_TOI_DA } from "./lua-chon";
-import { giauTen, giauTenTrongXungHo, thayTen } from "./ten-nguoi";
+import { cacDangTen, giauTen, giauTenTrongXungHo, thayTen } from "./ten-nguoi";
 
 const x = (goi: string) => ({ vung: "nam" as const, toi: "em", goi });
+
+test("tên có tiếng gọi thì có hai dạng: nguyên ô và đã bỏ tiếng gọi, vì {ten} có thể đứng cho cả hai", () => {
+  expect(cacDangTen(" anh  An ")).toEqual(["anh An", "An"]);
+  expect(cacDangTen("An")).toEqual(["An"]);
+  expect(cacDangTen("  ")).toEqual([]);
+});
 
 describe("giấu tên trong chuyện trước khi gửi", () => {
   test.each([

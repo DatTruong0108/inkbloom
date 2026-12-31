@@ -156,21 +156,40 @@ test("gạch rồi viết lại: gửi kèm cụm, tên thành {ten}, chạm l�
   expect(decodeURIComponent(gui.join("\n"))).not.toMatch(/quỳnh/i);
 });
 
-test("tên trùng chữ thường: tên An mà gạch “bình an” thì bản mới có “bình an” vẫn bị loại, bù câu khác", async ({ page }) => {
+for (const ten of ["An", "anh An"])
+  test(`tên trùng chữ thường: tên ${ten} mà gạch “bình an” thì bản mới có “bình an” vẫn bị loại, bù câu khác`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("cum-tranh", JSON.stringify(["bình an cả năm"])));
+    await page.route("**/api/loi-chuc", (route) => {
+      const chu = ["Chúc anh bình an cả năm, bớt lo sổ sách.", "Cuối năm anh nhớ ghé nhà em ăn cơm.", "Cảm ơn anh đã kiên nhẫn chỉ em từng chút."];
+      const ds = chu.map((c, i) => ({ loai: "ban", id: `ai-${i + 1}`, the: "van-xuoi", chu: c, nguon: "ai" }));
+      return route.fulfill({ body: [...ds, { loai: "xong", nguon: "ai" }].map((s) => JSON.stringify(s)).join("\n") });
+    });
+    await page.goto(`/?m=${MA}`);
+    await page.getByLabel("Tên người nhận").fill(ten);
+    await page.getByLabel("Kể một chuyện về người này").fill("Anh hay ở lại muộn chỉ em sửa từng cái báo cáo");
+    await nut(page, "Viết lời chúc").click();
+    await expect(the(page)).toHaveCount(3);
+    await expect(the(page).first()).toContainText("ghé nhà em ăn cơm");
+    await expect(page.getByText("bình an cả năm, bớt lo")).toHaveCount(0);
+    await expect(page.getByText("Câu viết sẵn", { exact: true })).toHaveCount(1);
+  });
+
+test("Gemini chặn vì an toàn mà máy phải bù thêm thì chỉ lấy câu ấm áp, không lấy câu đùa", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("cum-tranh", JSON.stringify(["bình an cả năm"])));
+  const cau = (id: string, giong: string, chu: string) => ({ id, the: "van-xuoi", giong, chu });
+  const DUA = [cau("d1", "di-dom", "Câu đùa số một nha"), cau("d2", "di-dom", "Thêm trò vui thứ hai"), cau("d3", "di-dom", "Chọc cười lần ba nè")];
+  await page.route("**/api/cau-san?**", (route) => route.fulfill({ json: { mau: [...DUA, cau("a1", "am-ap", "Mong mọi điều dịu dàng tìm tới")] } }));
   await page.route("**/api/loi-chuc", (route) => {
-    const chu = ["Chúc anh bình an cả năm, bớt lo sổ sách.", "Cuối năm anh nhớ ghé nhà em ăn cơm.", "Cảm ơn anh đã kiên nhẫn chỉ em từng chút."];
-    const ds = chu.map((c, i) => ({ loai: "ban", id: `ai-${i + 1}`, the: "van-xuoi", chu: c, nguon: "ai" }));
-    return route.fulfill({ body: [...ds, { loai: "xong", nguon: "ai" }].map((s) => JSON.stringify(s)).join("\n") });
+    const chu = ["Chúc bình an cả năm, bớt lo sổ sách.", "Cuối năm nhớ ghé nhà ăn cơm nghen.", "Cảm ơn vì đã kiên nhẫn từng chút."];
+    const ds = chu.map((c, i) => ({ loai: "ban", id: `san-${i + 1}`, the: "van-xuoi", chu: c, nguon: "san" }));
+    return route.fulfill({ body: [...ds, { loai: "xong", nguon: "san", chiAmAp: true }].map((s) => JSON.stringify(s)).join("\n") });
   });
   await page.goto(`/?m=${MA}`);
+  await page.getByRole("radio", { name: "Dí dỏm" }).check();
   await page.getByLabel("Tên người nhận").fill("An");
   await page.getByLabel("Kể một chuyện về người này").fill("Anh hay ở lại muộn chỉ em sửa từng cái báo cáo");
   await nut(page, "Viết lời chúc").click();
-  await expect(the(page)).toHaveCount(3);
-  await expect(the(page).first()).toContainText("ghé nhà em ăn cơm");
-  await expect(page.getByText("bình an cả năm, bớt lo")).toHaveCount(0);
-  await expect(page.getByText("Câu viết sẵn", { exact: true })).toHaveCount(1);
+  await expect(the(page)).toHaveText([/ghé nhà ăn cơm/, /kiên nhẫn từng chút/, /điều dịu dàng tìm tới/]);
 });
 
 test("giữ phím xóa tới khi ô trống: chép và viết lại đều dùng chữ trước khi sửa, không sót một chữ cái", async ({ page }) => {

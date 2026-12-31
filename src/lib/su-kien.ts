@@ -24,11 +24,12 @@ export type YeuCauLoiChuc = {
  * Mỗi dòng NDJSON là một sự kiện. Dòng cuối luôn là `xong` hoặc `loi-nhan`, thiếu cả hai nghĩa là đứt giữa chừng.
  * `chu` của câu viết sẵn còn mã {t} {g} như ở /api/cau-san, của AI chỉ có thể còn {ten}. Trình duyệt tự thay.
  * `loi-nhan` thay cho mọi bản đã hiện trước đó.
+ * `chiAmAp`: Gemini chặn chuyện này vì an toàn. Trình duyệt có bù thêm thì cũng chỉ được lấy câu ấm áp (D-48).
  */
 export type SuKien =
   | { loai: "trang-thai"; viec: "viet" }
   | { loai: "ban"; id: string; the: The; chu: string; nguon: "ai" | "san" }
   | { loai: "loi-nhan" }
-  | { loai: "xong"; nguon: "ai" | "san" };
+  | { loai: "xong"; nguon: "ai" | "san"; chiAmAp?: true };
 
 export type MaLoiApi = "DU_LIEU_SAI" | "CHUYEN_NGAN" | "SAI_MA_MOI" | "TRUNG_YEU_CAU" | "GOI_QUA_DAY";

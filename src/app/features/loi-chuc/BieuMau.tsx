@@ -6,7 +6,7 @@ import { coNguoiMat } from "@/lib/do-nang";
 import { TOI_THIEU_TU, demTu } from "@/lib/kiem-tra";
 import { LUA_CHON_MAC_DINH, type LuaChon, type Phien, PHIEN_MAC_DINH, veNhomMo, xungHoSan } from "@/lib/lua-chon";
 import { boTranh, coTrongTranh, cumTranh, dinhTranh, themTranh } from "@/lib/tach-cum";
-import { giauTen, giauTenTrongXungHo, thayTen } from "@/lib/ten-nguoi";
+import { cacDangTen, giauTen, giauTenTrongXungHo, thayTen } from "@/lib/ten-nguoi";
 import { NGUOI_NHAN, type XungHo } from "@/lib/xung-ho";
 import LoiNhan from "../../components/LoiNhan";
 import ChonGiong from "./ChonGiong";
@@ -54,13 +54,13 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
   const chiAmAp = nguoiMat || tungBaoNang;
   const kieuSan = chiAmAp ? ({ the: "van-xuoi", giong: "am-ap" } as const) : { the, giong };
   const { bam, an, mau, ...conLai } = useCauSan({ nguoi, nhom: NGUOI_NHAN.find((n) => n.id === nguoi)!.nhom, ...kieuSan, sanSang: daNap });
-  const cauSan = { ...conLai, mau: chiAmAp && mau ? mau.filter((c) => c.giong === "am-ap") : mau };
 
   const [tranh, datTranh] = useCumTranh();
   const { ten } = phien;
   // Câu viết sẵn không có tên, nên so bằng chữ thật. Tên che nhầm như “bình {ten}” cũng nhờ vậy mà khớp lại.
-  const hienTen = (t: string) => t.replaceAll("{ten}", ten.trim() || "{ten}");
-  const bamSan = () => bam({ xungHo, tranh: tranh.map(hienTen) });
+  const dangTen = cacDangTen(ten);
+  const hienTen = (t: string) => (dangTen.length ? dangTen.map((d) => t.replaceAll("{ten}", d)) : [t]);
+  const bamSan = () => bam({ xungHo, tranh: tranh.flatMap(hienTen) });
   const gach = {
     daGach: (cum: string) => coTrongTranh(tranh, cumTranh(cum, ten)),
     doi: (cum: string) => {
@@ -70,6 +70,7 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
   };
 
   const { viet, dung, boKetQua, chuyenNang: chuyenAiBaoNang, ...ai } = useLoiChuc([nguoi, giong, the].join("|"), bamSan);
+  const cauSan = { ...conLai, mau: (chiAmAp || ai.chiAmAp) && mau ? mau.filter((c) => c.giong === "am-ap") : mau };
   const [xungHoLucViet, datXungHoLucViet] = useState<XungHo>(xungHo);
 
   const { nang, hienLoiNhan, hienNgay } = useChuyenNang(chuyen);
@@ -116,7 +117,7 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
     // Cụm gạch từ trước có thể chứa tên vừa điền, nên che lại lần nữa.
     const tranhGui = tranh.map((t) => cumTranh(t, ten)).filter(Boolean);
     // Tên “An” biến cụm “bình an” thành “bình {ten}”, server không so ra được, nên máy này phải so lại bằng chữ thật.
-    const tranhCoTen = tranhGui.filter((t) => t.includes("{ten}")).map(hienTen);
+    const tranhCoTen = tranhGui.filter((t) => t.includes("{ten}")).flatMap(hienTen);
     // Gửi giọng của kieuSan: tên “Năm” làm “mất năm ngoái” thành “mất {ten} ngoái”, server không còn nhận ra chuyện có người mất.
     void viet(
       {
