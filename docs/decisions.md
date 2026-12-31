@@ -143,3 +143,9 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 | Mã | Quyết định | Lý do | Đã loại |
 | --- | --- | --- | --- |
 | D-54 | **Dùng bản chuyển động chủ dự án đưa cho cảnh ông đồ.** Thân và đầu đưa theo tay. Cảnh viết viết chữ “Xuân” xuôi theo phía ông đồ, người xem thấy chữ ngược là đúng ý. Vòng nào cũng bắt đầu bằng giấy trống, chữ mờ hết ở cuối vòng. Hết chờ thì **cảnh mờ 0,6 giây rồi mới gỡ, lời chúc hiện dần cùng lúc trong cùng một ô**, thay cho cách giữ cảnh ít nhất 0,5 giây. Mọi nơi đi qua `KhungCho` và `CanhCho`, không dùng thẳng `OngDo`. Cảnh tải riêng lúc trình duyệt rảnh và chỉ dựng ở trình duyệt | Chủ dự án không duyệt bản đầu. Cảnh không nên bật tắt đột ngột. Keyframes sinh ra khoảng 45 KB cho cảnh mài và 130 KB cho cảnh viết khi chưa nén, đưa vào HTML thì trang mở chậm | Ba nét ~ và đổi cánh tay trong một khung hình. Chờ cảnh tắt hẳn rồi mới hiện lời chúc: bắt người dùng chờ thêm |
+
+## 2026-12-31: nét mực và khung giấy đỏ (G1-23)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-55 | **Chuyển tab chậm thì `ThanhTab` phủ khung giấy đỏ lên trang cũ sau 200 ms.** Có trang là gỡ ngay, không giữ ít nhất 500 ms | Đo trên bản production: bấm lúc Next chưa tải trước xong thì trang cũ đứng im, `loading.tsx` không hiện ra. Giữ khung 500 ms là làm chậm trang đã sẵn sàng | Chỉ dùng `loading.tsx`: mạng yếu thì bấm tab như không có gì xảy ra |

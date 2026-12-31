@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useId, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { tachCum } from "@/lib/tach-cum";
+import NetMuc from "../cho/NetMuc";
 
 const NUT = "min-h-11 rounded-lg border-2 border-muc px-4 font-bold outline-offset-2 focus-visible:outline-3 focus-visible:outline-do";
 const DAI_NHAT = 1000;
@@ -18,9 +19,15 @@ type Props = {
   nhan?: string;
   sua: (moi: string) => void;
   gach: GachCum;
+  /** Thứ tự của thẻ, để mỗi thẻ một cành hoa khác nhau. */
+  kieu: number;
+  /** Nhiều thẻ hiện cùng lúc thì nét mực chạy lần lượt. */
+  treMs?: number;
+  /** Thẻ đã có từ trước, chỉ đổi chỗ: cành hoa có sẵn, không vẽ lại. */
+  daVe?: boolean;
 };
 
-export default function TheLoiChuc({ chu, nhan, sua, gach }: Props) {
+export default function TheLoiChuc({ chu, nhan, sua, gach, kieu, treMs, daVe }: Props) {
   const the = useRef<HTMLLIElement>(null);
   const o = useRef<HTMLParagraphElement>(null);
   const oSua = useRef<HTMLTextAreaElement>(null);
@@ -85,7 +92,12 @@ export default function TheLoiChuc({ chu, nhan, sua, gach }: Props) {
     veCum(i);
   };
   return (
-    <li ref={the} className="grid gap-3 rounded-lg border-2 border-ke p-4">
+    // Cánh hoa rơi phía sau chữ, nên thẻ phải có isolate và không được tô nền.
+    <li ref={the} data-da-ve={daVe || undefined} className="relative isolate grid gap-3 rounded-lg border-2 border-ke p-4">
+      {/* Vệt mực nằm đúng trên viền trên của thẻ, không chiếm chỗ trong thẻ. */}
+      <div className="pointer-events-none absolute -inset-x-0.5 -top-[35px]">
+        <NetMuc kieu={kieu} treMs={treMs} />
+      </div>
       {nhan && <p className="text-sm text-mo">{nhan}</p>}
       {dangSua ? (
         <div data-tren-ban-phim className="grid gap-3">

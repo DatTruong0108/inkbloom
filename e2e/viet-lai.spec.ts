@@ -113,6 +113,11 @@ test("viết lại: thẻ đã sửa ở lại trên cùng, kể cả đang gõ 
   const daSua = page.getByRole("region", { name: "Lời bạn đã sửa" });
   await expect(the(page)).toHaveCount(4);
   await expect(daSua.getByTestId("loi-chuc")).toHaveText(["Ngủ sớm nghen anh, em lo."]);
+  // Thẻ chỉ đổi chỗ nên nét mực có sẵn, không vẽ lại. Còn lại là cánh hoa rơi.
+  const dangVe = await daSua
+    .locator(".net-muc")
+    .evaluate((n) => [...new Set(n.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName))].sort());
+  expect(dangVe).toEqual(["nm-dua", "nm-roi"]);
   await expect(the(page).nth(1)).toContainText("Lần 2");
   await expect(page.getByRole("heading", { name: "Lời chúc cho bạn chọn" })).toBeFocused();
   await page.getByRole("radio", { name: "Dí dỏm" }).check();

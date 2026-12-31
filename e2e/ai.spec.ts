@@ -97,19 +97,37 @@ test("lời chúc ra thì cảnh mờ dần phía sau, tiêu đề không nhảy
   await moVaViet(page);
   await expect(page.getByTestId("canh-cho").locator("svg")).toBeVisible();
   await gui(page, BA[0]);
-  const y = await page.evaluate(async () => {
-    const ds: number[] = [];
-    const tu = performance.now();
-    while (performance.now() - tu < 900) {
+  // Theo dõi tới sau khi cảnh được gỡ, không đếm khung hình, vì máy bận thì vẽ được ít khung hơn.
+  const ds = await page.evaluate(async () => {
+    const ds: { y: number; conCanh: boolean }[] = [];
+    for (let conCanh = true, them = 0; them < 3; them += conCanh ? 0 : 1) {
       await new Promise(requestAnimationFrame);
+      conCanh = Boolean(document.querySelector('[data-testid="canh-cho"]'));
       const tua = document.querySelector("#tua-ket-qua");
-      if (tua) ds.push(Math.round(tua.getBoundingClientRect().top + scrollY));
+      if (tua) ds.push({ y: Math.round(tua.getBoundingClientRect().top + scrollY), conCanh });
     }
     return ds;
   });
-  expect(y.length).toBeGreaterThan(10);
-  expect(new Set(y).size).toBe(1);
+  expect(ds[0].conCanh).toBe(true); // lời chúc hiện trong lúc cảnh còn đang mờ
+  expect(new Set(ds.map((d) => d.y)).size).toBe(1);
   await expect(page.getByTestId("canh-cho")).toHaveCount(0);
+});
+
+test("bản nào ra thì chạy nét mực của thẻ đó, không vẽ lại thẻ trước", async ({ page }) => {
+  await moVaViet(page);
+  await gui(page, BA[0]);
+  await expect(page.locator(".net-muc")).toHaveCount(1);
+  await page.locator(".net-muc").evaluate((n) => (n.dataset.cu = "1"));
+  await gui(page, BA[1]);
+  await expect(page.locator(".net-muc")).toHaveCount(2);
+  await gui(page, BA[2], XONG);
+  await expect(page.locator(".net-muc")).toHaveCount(3);
+  // Thẻ đầu vẫn là phần tử cũ, và không thẻ nào phải chờ lượt.
+  expect(await page.locator(".net-muc").evaluateAll((ds) => ds.map((n) => [n.dataset.cu ?? "", n.style.getPropertyValue("--tre")]))).toEqual([
+    ["1", "0ms"],
+    ["", "0ms"],
+    ["", "0ms"],
+  ]);
 });
 
 test("không tải được cảnh thì vẫn có dòng chữ và lời chúc", async ({ page }) => {

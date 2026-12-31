@@ -980,27 +980,38 @@
 
 ## Task G1-23: Nét mực nở hoa, giấy đỏ
 
-**Description:** Hiệu ứng khi từng bản sắp hiện và khi chuyển tab. Nét mực nối với hình bút lông trong logo.
+**Description:** Mỗi thẻ lời chúc mở đầu bằng một nét mực kéo dọc viền trên, đuôi vươn thành cành và nở hoa như logo, rồi cánh hoa rơi nhẹ mãi phía sau chữ. Chuyển tab chậm thì hiện khung giấy đỏ. Hình, màu và nhịp lấy từ bản chủ dự án đã duyệt (`materials/net-muc-giay-do.zip`, không commit).
 
 **Skill**: `frontend-ui-engineering`, `ui-ux-pro-max`
 
 **Acceptance criteria:**
-- [ ] Mỗi bản có một nét mực kéo qua rồi nở thành hoa. Chữ đọc được ngay, không chờ hết nét
-- [ ] Chuyển tab chậm thì hiện khung giấy đỏ, không có vòng xoay nào trong app
-- [ ] Không gây nhảy trang
+- [x] Mỗi thẻ một nét mực và một cành hoa khác nhau. Chữ và nút Sao chép dùng được ngay, không chờ hết nét
+- [x] Bản AI ra tới đâu chạy nét tới đó. Câu viết sẵn ra cùng lúc thì nét chạy lần lượt, cách nhau 180 ms
+- [x] Nét mực chỉ vẽ một lần. Bấm Sao chép, chuyển tab rồi quay lại, hay thẻ đã sửa được dời lên trên thì chỉ còn cánh hoa rơi
+- [x] Hoa nở xong thì cánh hoa rơi mãi, nằm sau chữ, không chặn bấm nút. Thẻ khuất màn hình thì dừng, thẻ chưa cuộn tới thì nét mực đợi
+- [x] Không gây nhảy trang, không cuộn ngang ở 320px và 390px
+- [x] Giảm chuyển động: cành và hoa có sẵn, đứng yên, không có cánh rơi
+- [x] Chuyển tab chậm thì hiện khung giấy đỏ khi chờ quá 200 ms, thanh tab vẫn bấm được, mở nhanh thì không chớp. Không có vòng xoay nào trong app
 - [ ] [TẠM HOÃN] Nhà có tang: nét mực không nở hoa
 
 **Verification:**
-- [ ] Tests pass: `npm run e2e -- --project=xem-thu` cho hiệu ứng, `npm run e2e -- loi-chuc` cho thẻ kết quả trên bản production
-- [ ] Bạn duyệt ở `/xem-thu`
+- [x] Tests pass: `npm run e2e -- --project=xem-thu` cho hiệu ứng, `npm run e2e -- loi-chuc ai viet-lai khung` cho thẻ kết quả và chuyển tab trên bản production
+- [x] Bạn duyệt ở `/xem-thu` trên điện thoại
 
 **Dependencies:** G1-12, G1-22
 
 **Files likely touched:**
-- `src/app/features/cho/NetMuc.tsx`, `KhungGiay.tsx`, `net-muc.css`
-- `src/app/features/loi-chuc/KetQua.tsx`, `src/app/(khung)/cam-nang/loading.tsx`
+- `src/app/features/cho/NetMuc.tsx`, `KhungGiay.tsx` (CSS nằm sẵn trong file), `src/app/globals.css`
+- `src/app/features/loi-chuc/TheLoiChuc.tsx`, `KetQua.tsx`, `src/app/(khung)/cam-nang/loading.tsx`, `src/app/xem-thu/XemThu.tsx`
+- `src/app/components/ThanhTab.tsx`
+- `e2e/khung.spec.ts`, `loi-chuc.spec.ts`, `ai.spec.ts`, `viet-lai.spec.ts`, `e2e/xem-thu/net-muc.spec.ts`
 
 **Estimated scope:** Medium
+
+**Ghi chú thực hiện (2026-12-31):**
+- **Khung giấy đỏ hiện nhờ `ThanhTab`, không phải `loading.tsx` (D-55).** Trang Cẩm nang là trang tĩnh, Next tải trước cả trang. Bấm khi chưa tải xong thì Next giữ nguyên trang cũ, không đưa `loading.tsx` ra. `ThanhTab` dùng `useLinkStatus` để phủ khung lên lúc đó. `loading.tsx` để sẵn cho khi trang có dữ liệu động
+- **Khung giấy không giữ ít nhất 500 ms.** Có trang là gỡ ngay, để không làm chậm người dùng
+- **Hai chỗ `NetMuc` và `KhungGiay` chưa lo khi giảm chuyển động**, đã bù trong `globals.css`: ẩn cánh rơi, và vẫn chờ 200 ms mới hiện khung giấy.
 
 ### Chốt chặn C — AI văn xuôi
 

@@ -39,6 +39,7 @@ Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer
 - `src/lib/ten-nguoi.ts`: che tên người nhận trước khi gửi, thay `{ten}` sau khi nhận. `src/lib/doc-su-kien.ts` + `src/app/features/loi-chuc/use-loi-chuc.ts`: gọi `/api/loi-chuc` từ trình duyệt, hủy được, thiếu thì bù câu viết sẵn
 - `src/lib/tach-cum.ts`: tách lời chúc thành cụm để chạm, danh sách cụm tránh. `src/app/components/BanPhim.tsx`: lo bàn phím ảo
 - `src/app/features/cho/KhungCho.tsx` + `use-cho.ts`: khung chung cho cảnh chờ, lo khi nào hiện, khi nào dừng, đọc gì, tải cảnh lúc rảnh. Nơi cần cảnh chờ thì đặt `KhungCho` chung ô `relative isolate` với kết quả. `CanhCho.tsx` lo mờ dần và đổi cảnh, `OngDo.tsx` + `ong-do-nhip.ts` là hình và nhịp, không dùng thẳng (D-54). Xem thử ở `/xem-thu` (chỉ có ở dev)
+- `src/app/features/cho/NetMuc.tsx`: nét mực nở hoa trên đầu thẻ. Khung bao ngoài phải có `overflow-x: clip`, thẻ phải có `isolation: isolate` và không tô nền. `KhungGiay.tsx`: khung giấy đỏ, `ThanhTab` phủ lên khi chuyển tab chậm (D-55)
 - `src/lib/thiep.ts` + `src/app/thiep/[ma]/anh/route.tsx`: thiệp nén trong link, vẽ PNG 1080×1920
 
 ## Luật không được phá

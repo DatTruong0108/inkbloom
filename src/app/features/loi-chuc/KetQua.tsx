@@ -95,13 +95,13 @@ export default function KetQua({ giau, dangSua, ban, lan, dangViet, cham, layCau
         {!nhan.length && bu?.length === 0 && "Chưa có câu viết sẵn cho người này. Bạn chọn người khác giúp mình nha."}
       </p>
       {tuTruoc.length > 0 && (
-        <section aria-labelledby="tua-da-sua" className="mx-auto grid max-w-2xl gap-4 px-5 pb-8">
+        <section aria-labelledby="tua-da-sua" className="mx-auto grid max-w-2xl gap-4 overflow-x-clip px-5 pb-8">
           <h2 id="tua-da-sua" className="font-tua text-2xl font-extrabold text-do">
             Lời bạn đã sửa
           </h2>
-          <ul className="grid gap-4">
-            {tuTruoc.map(({ khoa, chu }) => (
-              <TheLoiChuc key={khoa} chu={chu} nhan="Bạn đã sửa" sua={(moi) => sua(khoa, moi)} gach={gach} />
+          <ul className="mt-6 grid gap-12">
+            {tuTruoc.map(({ khoa, chu }, i) => (
+              <TheLoiChuc key={khoa} chu={chu} nhan="Bạn đã sửa" sua={(moi) => sua(khoa, moi)} gach={gach} kieu={i} daVe />
             ))}
           </ul>
         </section>
@@ -111,7 +111,10 @@ export default function KetQua({ giau, dangSua, ban, lan, dangViet, cham, layCau
       <div ref={khungCho} tabIndex={-1} className={`relative isolate mx-auto max-w-2xl scroll-my-24 outline-none ${dangViet || san.dangCho ? "min-h-80" : ""}`}>
         <KhungCho dangCho={choBanDau} chu="Ông đồ đang mài mực" />
         {the.length > 0 && (
-          <section aria-labelledby="tua-ket-qua" className="grid gap-4 px-5 pb-8 transition-opacity duration-600 ease-in-out starting:opacity-0">
+          <section
+            aria-labelledby="tua-ket-qua"
+            className="grid gap-4 overflow-x-clip px-5 pb-8 transition-opacity duration-600 ease-in-out starting:opacity-0"
+          >
             <h2 id="tua-ket-qua" ref={tua} tabIndex={-1} className="font-tua text-2xl font-extrabold text-do outline-none">
               Lời chúc cho bạn chọn
             </h2>
@@ -121,11 +124,24 @@ export default function KetQua({ giau, dangSua, ban, lan, dangViet, cham, layCau
               {ghiChu && <p>{ghiChu}</p>}
               {coAi && daDoiXungHo && <p>Lời này viết theo cách xưng hô cũ. Bấm “Viết lời chúc” lần nữa để đổi.</p>}
             </div>
-            <ul className="grid gap-4">
-              {the.map(({ id, laAi, chu }) => {
+            {/* Chừa chỗ cho cành hoa vươn lên trên mỗi thẻ. */}
+            <ul className="mt-6 grid gap-12">
+              {the.map(({ id, laAi, chu }, i) => {
                 const ban = daSua.ban.find((b) => b.khoa === khoaCua(id));
+                // Bản AI ra tới đâu chạy nét tới đó. Câu viết sẵn ra cùng lúc nên chạy lần lượt.
+                const treMs = laAi ? 0 : 180 * the.slice(0, i).filter((t) => !t.laAi).length;
                 const nhanThe = ban ? "Bạn đã sửa" : coAi && !laAi ? "Câu viết sẵn" : undefined;
-                return <TheLoiChuc key={khoaCua(id)} chu={ban?.chu ?? chu} nhan={nhanThe} sua={(moi) => sua(khoaCua(id), moi, chu)} gach={gach} />;
+                return (
+                  <TheLoiChuc
+                    key={khoaCua(id)}
+                    chu={ban?.chu ?? chu}
+                    nhan={nhanThe}
+                    sua={(moi) => sua(khoaCua(id), moi, chu)}
+                    gach={gach}
+                    kieu={i}
+                    treMs={treMs}
+                  />
+                );
               })}
             </ul>
           </section>
