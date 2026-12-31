@@ -25,8 +25,10 @@ const mau = (chu: string, khongDau = true) =>
 
 const NGUOI =
   "(chồng|ổng|bả|ảnh|chồng cũ|vợ|vợ cũ|ba|bố|cha|má|mẹ|dượng|cha dượng|bố dượng|mẹ kế|dì ghẻ|anh trai|anh ta|hắn|nó|người ta|người yêu|người yêu cũ|bạn trai|bạn trai cũ|bạn gái|bồ|bồ cũ)";
-const NAN_NHAN =
-  "(mấy mẹ con|(tôi|tui|em|con|mình|tao|cháu|chị|mẹ|má|vợ|bà)(?! (cờ|một ván|số|đề|bài|heo|lợn|muỗi|ruồi|gián|kiến|tôm|cá|gà|rắn|chuột|cầu|đàn)(?= )))";
+const NAN_NHAN = "(mấy mẹ con|(tôi|tui|em|con|mình|tao|cháu|chị|mẹ|má|vợ|bà)(?! (cờ|một ván|số|đề|bài|tôm|cá|gà|rắn|chuột|cầu|đàn)(?= )))";
+// Đập, đạp hay đi với con vật, đồ vật: "đập con heo đất", "đạp con xe". Để riêng, vì gõ không dấu thì "muoi" sau "danh em" là mười chứ không phải muỗi.
+const BI_DAP =
+  "(mấy mẹ con|(tôi|tui|em|mình|tao|cháu|chị|mẹ|má|vợ|bà)(?! cờ(?= ))|con(?! (cờ|heo|lợn|muỗi|ruồi|gián|kiến|nhện|cua|ốc|mực|cá|gà|rắn|chuột|xe)(?= )))";
 const CUA = "( em| tôi| tui| con| mình| tao| cháu| chị)?";
 const HAY = "( cứ nhậu vô là| nhậu vô là| nhậu về là| hay| thường| cứ| lại| toàn| vẫn| từng| cũng|( cũng)?( nhậu| uống)? say( rồi| là| vô là)?)?";
 // "Bị đánh thức", "bị đánh giá"... và các trò, việc thường ngày.
@@ -39,7 +41,8 @@ const MAU: RegExp[] = [
   mau(`bị${HAY} đánh${VIEC_THUONG}`),
   mau(`bị( [^ ]+){1,5} đánh${VIEC_THUONG}`),
   mau(`bị ${NGUOI}${HAY} (đập|tát|đấm|đạp|bóp cổ)`),
-  mau(`${NGUOI}${CUA}${HAY} (đánh|đập|đạp|tát|đấm|bóp cổ) ${NAN_NHAN}`),
+  mau(`${NGUOI}${CUA}${HAY} (đánh|tát|đấm|bóp cổ) ${NAN_NHAN}`),
+  mau(`${NGUOI}${CUA}${HAY} (đập|đạp) ${BI_DAP}`),
   mau(`lôi ${NAN_NHAN} ra đánh`),
   mau(`sợ ${NGUOI}${CUA} đánh${VIEC_THUONG}`),
   mau("đánh đập"),
