@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import KhungCho from "../features/cho/KhungCho";
+import OngDo from "../features/cho/OngDo";
 
 const NUT = "min-h-12 rounded-lg border-2 border-muc px-4 font-bold outline-offset-2 focus-visible:outline-3 focus-visible:outline-do";
 const MAU = { "light dark": "Theo máy", light: "Sáng", dark: "Tối" };
@@ -15,6 +16,9 @@ const CSS = `
 
 // Thêm hiệu ứng mới (G1-22, G1-23, ...) thì thêm một dòng ở đây.
 const HIEU_UNG: { ten: string; hinh?: React.ReactNode }[] = [
+  { ten: "Ông đồ mài mực", hinh: <OngDo /> },
+  { ten: "Ông đồ chấm bút", hinh: <OngDo tuThe="cham" /> },
+  { ten: "Ông đồ viết", hinh: <OngDo tuThe="viet" /> },
   { ten: "Hình tạm đứng yên" },
   { ten: "Ô xoay để thử việc dừng", hinh: <div className="xem-thu-mau m-6 size-28 rounded-2xl bg-dieu" /> },
 ];

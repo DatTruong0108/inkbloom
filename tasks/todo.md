@@ -938,19 +938,30 @@
 
 ## Task G1-22: Cảnh ông đồ mài mực
 
-**Description:** Cảnh chính, làm kỹ nhất. Vẽ mới bằng SVG. Tải trước khi người dùng đặt con trỏ vào ô kể chuyện.
+**Description:** Cảnh chính, làm kỹ nhất. Vẽ lại bằng SVG theo 3 hình mẫu đã duyệt trong `materials/ong-do/` (không commit, không nhúng ảnh, không dò nét tự động). Làm hai bước: vẽ tĩnh 3 tư thế rồi dừng cho bạn duyệt, sau đó mới làm chuyển động. Tải trước khi người dùng đặt con trỏ vào ô kể chuyện.
 
 **Skill**: `frontend-ui-engineering`, `performance-optimization`
 
 **Acceptance criteria:**
-- [ ] Có áo dài khăn đóng, nghiên mực, tay xoay thỏi mực, giấy đỏ, cánh mai rơi nhẹ. Có sẵn động tác thứ hai: chấm bút và viết lại
-- [ ] Cả SVG, CSS và code của cảnh tối đa 12 KB nén. Chỉ dùng `transform` và `opacity`
-- [ ] Giảm chuyển động: đứng yên, vẫn có chữ
+- [x] **Bước 1, hình tĩnh:** giống mẫu ở mặt tròn cười hiền, mắt cong, má hồng, tóc râu bạc, khăn đóng nhiều nếp, áo dài xanh chàm, nền tròn vàng nhạt, bàn gỗ, nghiên tròn, giấy đỏ, gác bút. Mài mực và chấm bút dùng chung một bàn tay. Tư thế viết có cánh tay riêng theo `3-viet.png`: khuỷu chống ra ngoài, thấy mu bàn tay, các ngón trước cán bút, ngón cái sau. Bút giống hệt bút lúc chấm
+- [x] Màu phẳng, không gradient, mỗi mảng lớn tối đa một mảng bóng, áo 2 đến 3 nếp. Nghiên luôn có mực. Một mẫu mai 5 cánh tròn lặp bằng `<use>`: 4 đến 5 bông đứng yên phía sau, 6 đến 8 cánh rời
+- [ ] Thứ tự lớp từ sau ra trước: nền tròn, hoa và cánh phía sau, thân, đầu và râu, bàn, giấy và nét mực, nghiên, tay áo, lòng bàn tay, bút hoặc thỏi mực, đầu ngón tay, cánh rơi phía trước. Riêng tư thế viết: tay áo, ngón cái, bút, mu bàn tay và các ngón. Cánh phía trước không bay qua mặt, tay, nghiên
+- [x] Hình tĩnh lúc viết: 3 nét ~ dài khoảng 1/3 bề ngang giấy, nằm thấp hơn bàn tay, không chạm tay còn lại. Hai nét trên đã xong, nét thứ ba viết dở, chỉ đầu ngòi chạm cuối nét đó. Tay và bút không che nét đã xong
+- [x] Bạn duyệt hình tĩnh ở bề ngang 160px và 320px, nền sáng và tối, trước khi làm bước 2
+  - [x] Mài mực, chấm bút, số lượng hoa
+  - [x] Tư thế viết, vẽ lại lần 2
+- [ ] **Bước 2, mài mực:** bàn tay và thỏi mực đi cùng nhau theo vòng tròn nhỏ, chân thỏi mực luôn trong lòng nghiên, cánh mai rơi nhẹ
+- [ ] **Bước 2, chấm bút viết lại:** chấm nghiên, nhấc lên, đưa sang giấy, viết 3 nét như dấu ~, rồi lặp lại. Nét hiện đúng lúc ngòi bút đi qua, ngòi luôn ở cuối nét đang viết, không dùng `stroke-dashoffset`
+- [ ] **Bước 2, đổi cánh tay:** chấm xong thì nhấc bút, đưa về phía giấy. Khi bút ở trên không, giữa nghiên và giấy, đổi sang cánh tay viết trong một khung hình, không mờ dần. Cây bút liền mạch, đúng cùng vị trí và góc nghiêng ở khung trước và sau khi đổi. Viết xong thì đổi ngược lại
+- [ ] Tay áo, bàn tay và bút không rời nhau ở bất kỳ khung hình nào. Hai tay không chạm nhau. Tay còn lại, đầu và thân đứng yên
+- [ ] Cả SVG, CSS và code của cảnh tối đa 12 KB nén. Vượt thì bỏ bớt nếp áo và bóng trước, không bớt khuôn mặt và bàn tay. Chỉ dùng `transform` và `opacity`
+- [ ] Giảm chuyển động: đứng yên ở tư thế mài mực, vẫn có chữ
 - [ ] [TẠM HOÃN] Nhà có tang: không hoa rơi, nét mực chậm, nền trầm
 
 **Verification:**
 - [ ] `npm run do:canh` in dung lượng và báo lỗi khi vượt 12 KB
 - [ ] Tests pass: `npm run e2e -- --project=xem-thu`, kiểm giảm chuyển động và dừng khi khuất. Test chạy trên dev, vì `/xem-thu` không có ở production
+- [ ] Chụp ít nhất 8 thời điểm của mỗi cảnh, tự kiểm chồng lớp trước khi đưa bạn duyệt
 - [ ] Bạn duyệt cảnh ở `/xem-thu` trên điện thoại
 
 **Dependencies:** G1-21
