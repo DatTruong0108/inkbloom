@@ -88,3 +88,11 @@ test("bản production không có bảng thử của dev", async ({ page }) => {
   expect(file.filter((f) => /Bảng thử|chi=duyet/.test(readFileSync(join(".next/static", f), "utf8")))).toEqual([]);
   expect((await page.request.get("/api/cau-san?nhom=sep&the=van-xuoi&giong=am-ap&chi=duyet")).status()).toBe(400);
 });
+
+test("bản production không có trang xem thử hiệu ứng", async ({ page }) => {
+  expect((await page.request.get("/xem-thu")).status()).toBe(404);
+  // .next/dev là của npm run dev, .next/cache không được phục vụ.
+  for (const thuMuc of [".next/server", ".next/static"])
+    expect(readdirSync(thuMuc, { recursive: true, encoding: "utf8" }).filter((f) => f.includes("xem-thu"))).toEqual([]);
+  expect(readFileSync(".next/server/app-paths-manifest.json", "utf8")).not.toContain("xem-thu");
+});

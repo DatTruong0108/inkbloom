@@ -1,4 +1,6 @@
+import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 // Áp cho mọi đường dẫn, kể cả ảnh thiệp.
 const HEADER_CHUNG = [
@@ -28,4 +30,16 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Chỉ khi chạy `npm run dev`.
+const chiDev = (): NextConfig => ({
+  // Trang page.dev.tsx, như /xem-thu, không có trong bản build (D-13).
+  pageExtensions: ["dev.tsx", "tsx", "ts"],
+  // Cho điện thoại cùng Wi-Fi mở bằng địa chỉ mạng nội bộ của chính máy này.
+  allowedDevOrigins: Object.values(networkInterfaces())
+    .flatMap((ds) => ds ?? [])
+    .filter((d) => d.family === "IPv4" && !d.internal)
+    .map((d) => d.address),
+});
+
+const cauHinh = (phase: string): NextConfig => ({ ...nextConfig, ...(phase === PHASE_DEVELOPMENT_SERVER && chiDev()) });
+export default cauHinh;

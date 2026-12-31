@@ -16,6 +16,19 @@ const bai = (id: string) => KHO.find((c) => c.id === id)!.chu;
 const x = (toi: string, goi: string, vung: (typeof VUNG)[number] = "nam") => ({ vung, toi, goi });
 const mau = (id: string, chu = id, the = "van-xuoi", giong: string | null = "am-ap"): MauCau => ({ id, the, giong, chu });
 
+test("bù cho bản AI: chỉ lấy phần còn thiếu, không trùng ý, không thêm câu quen thứ hai", () => {
+  const ds = [
+    mau("a", "{T} chúc {g} vạn sự như ý"),
+    mau("b", "Chúc {g} ăn Tết thật vui bên cả nhà"),
+    mau("c", "Sang năm {g} nhớ ngủ sớm"),
+    mau("d", "Mong {g} bớt lo"),
+  ];
+  const bu = (...da: string[]) => chonBa(ds, x("em", "anh"), da).map((c) => c.id);
+  expect(bu("Chúc anh ăn Tết thật vui bên cả nhà nha")).toEqual(["a", "c"]);
+  expect(bu("Anh vạn sự như ý nha")).toEqual(["b", "c"]);
+  expect(bu("một", "hai", "ba")).toEqual([]);
+});
+
 describe("thơ ghi cứng cách gọi", () => {
   test("“Chúc anh chân bước” chỉ dùng khi gọi là anh", () => {
     expect(khopXungHo(bai("lb01"), x("em", "anh"))).toBe(true);

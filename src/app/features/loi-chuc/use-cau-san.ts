@@ -1,10 +1,13 @@
 import { useEffect, useReducer, useState } from "react";
 import { type KieuCau, type MauCau, chonBa, xepMau } from "@/lib/chon-cau-san";
-import type { XungHo } from "@/lib/xung-ho";
+import { dinhTranh } from "@/lib/tach-cum";
+import { type XungHo, dien } from "@/lib/xung-ho";
 
 const CHO_TOI_DA = 10_000;
 const NHO_DA_THAY = 100;
 
+/** Những gì chốt lại lúc bấm. Gạch thêm cụm sau đó thì thẻ đang hiện không được biến mất. */
+type LucBam = { xungHo: XungHo; tranh: string[] };
 type TrangThai = {
   khoa: string;
   /** Mọi mẫu đã lấy về cho lựa chọn này. */
@@ -13,21 +16,25 @@ type TrangThai = {
   hong: boolean;
   daThay: string[];
   /** Đã bấm nhưng mẫu chưa về. */
-  cho: XungHo | null;
+  cho: LucBam | null;
   /** Mẫu đang hiện, xếp sẵn. Thẻ là 3 câu đầu dùng được, nên sửa xưng hô thì thẻ tự đổi theo. */
   hien: MauCau[] | null;
   soLanHien: number;
 };
 type ViecLam =
-  { loai: "doi"; khoa: string } | ({ khoa: string; kieu: KieuCau } & ({ loai: "ve"; mau: MauCau[] } | { loai: "hong" } | { loai: "bam"; xungHo: XungHo }));
+  | { loai: "doi"; khoa: string }
+  | { loai: "an" }
+  | ({ khoa: string; kieu: KieuCau } & ({ loai: "ve"; mau: MauCau[] } | { loai: "hong" } | ({ loai: "bam" } & LucBam)));
 
 const moi = (khoa: string): TrangThai => ({ khoa, mau: [], daVe: false, hong: false, daThay: [], cho: null, hien: null, soLanHien: 0 });
 
-function hienThe(s: TrangThai, kieu: KieuCau, xungHo: XungHo): TrangThai {
+function hienThe(s: TrangThai, kieu: KieuCau, { xungHo, tranh }: LucBam): TrangThai {
   // Sửa xưng hô có thể đã đổi thẻ thơ sang câu khác, nên câu đang hiện cũng tính là đã thấy.
   const dangHien = s.hien ? chonBa(s.hien, xungHo).map((c) => c.id) : [];
   const daThay = [...new Set([...s.daThay, ...dangHien])];
-  const hien = xepMau(s.mau, daThay, kieu);
+  // Câu nào cũng dính cụm đang tránh thì vẫn đưa, còn hơn màn hình trống.
+  const khongDinh = s.mau.filter((c) => !dinhTranh(dien(c.chu, xungHo), tranh));
+  const hien = xepMau(chonBa(khongDinh, xungHo).length ? khongDinh : s.mau, daThay, kieu);
   const ba = chonBa(hien, xungHo).map((c) => c.id);
   // Phải dùng lại câu cũ nghĩa là đã hết câu mới, nên bắt đầu vòng khác.
   const quayVong = ba.some((id) => daThay.includes(id));
@@ -36,9 +43,10 @@ function hienThe(s: TrangThai, kieu: KieuCau, xungHo: XungHo): TrangThai {
 
 function chuyen(s: TrangThai, v: ViecLam): TrangThai {
   if (v.loai === "doi") return moi(v.khoa);
+  if (v.loai === "an") return s.hien || s.cho ? { ...s, hien: null, cho: null } : s;
   if (v.khoa !== s.khoa) return s; // chuyện của lựa chọn cũ
   if (v.loai === "hong") return { ...s, hong: true };
-  if (v.loai === "bam") return s.daVe ? hienThe(s, v.kieu, v.xungHo) : { ...s, cho: v.xungHo, hong: false };
+  if (v.loai === "bam") return s.daVe ? hienThe(s, v.kieu, v) : { ...s, cho: { xungHo: v.xungHo, tranh: v.tranh }, hong: false };
   const coRoi = new Set(s.mau.map((c) => c.id));
   const sau = { ...s, daVe: true, hong: false, mau: [...s.mau, ...v.mau.filter((c) => !coRoi.has(c.id))] };
   return s.cho ? hienThe(sau, v.kieu, s.cho) : sau;
@@ -73,9 +81,11 @@ export function useCauSan({ nguoi, nhom, the, giong, sanSang }: KieuCau & { nguo
     };
   }, [khoa, nhom, the, giong, bo, lanThu, sanSang]);
 
-  const bam = (xungHo: XungHo) => {
+  const bam = (luc: LucBam) => {
     if (s.hong) setLanThu((n) => n + 1);
-    gui({ khoa, kieu: { the, giong }, loai: "bam", xungHo });
+    gui({ khoa, kieu: { the, giong }, loai: "bam", ...luc });
   };
-  return { mau: s.hien, soLanHien: s.soLanHien, dangCho: s.cho !== null && !s.hong, hong: s.cho !== null && s.hong, bam };
+  /** Cất thẻ đang hiện để chờ AI viết. Câu đã thấy vẫn được nhớ. */
+  const an = () => gui({ loai: "an" });
+  return { an, mau: s.hien, soLanHien: s.soLanHien, dangCho: s.cho !== null && !s.hong, hong: s.cho !== null && s.hong, bam };
 }

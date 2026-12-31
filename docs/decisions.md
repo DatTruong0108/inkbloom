@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-36. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-57. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -84,3 +84,74 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 **Bị hoãn:** cả G1-14, và phần nhà có tang trong G1-12, 13, 17, 18, 19, 21, 22, 23, 26, 27, 28, 30, 35, 38, 40, chốt chặn B, C, E. Chốt chặn E cần 6 nền bất kỳ, không bắt buộc 2 nền trầm.
 
 **Không bị ẩn:** G1-39 (dò chuyện bạo lực hoặc tuyệt vọng), ba mức nhạy cảm của Cẩm nang, và từ “tang” trong danh sách từ kiêng. G1-18 thêm một tiêu chí: chuyện có nhắc người mới qua đời thì lặng lẽ ép giọng ấm áp và loại câu đùa.
+
+## 2026-12-29: lớp gọi Gemini (G1-15)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-36 | **Mức suy nghĩ đặt riêng cho từng model.** `gemini-3.1-flash-lite` không có trong bảng nên không gửi mức suy nghĩ. Bổ sung D-33, và thay cho ý “cả hai model đều nhận” ở mục 17 của `tasks/plan.md` | Chủ dự án yêu cầu. Tài liệu Gemini không liệt kê model này bản chữ | Một mức chung cho cả hai model |
+| D-37 | **Lúc nào thì sang model dự phòng.** Văn xuôi: 6 giây chưa có bản đạt. Thơ: 15 giây chưa nhận được chữ nào, số tạm, chỉnh sau khi đo ở G1-16. Model chính bị hủy rồi mới gọi dự phòng. Không gọi dự phòng khi người dùng rời trang, hết hạn tổng, hoặc key bị từ chối. Bổ sung D-06 | Hai model dùng chung key, nên key hỏng thì cả hai cùng hỏng. Thơ suy nghĩ lâu nên cần hạn dài hơn | Gọi hai model song song: tốn gấp đôi lượt |
+
+## 2026-12-29: chạy nhiều model trên một key
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-38 | **Hai danh sách model thay cho một chính, một dự phòng.** `GEMINI_MODEL_NHANH` và `GEMINI_MODEL_MANH`, chạy từ trái sang phải. Văn xuôi chạy nhóm nhanh trước, thơ chạy nhóm mạnh trước, hết nhóm này thì sang nhóm kia. Nhóm mạnh mặc định suy nghĩ ở mức thấp. Bảng mức suy nghĩ có đủ 7 model, kể cả `gemini-3.1-flash-lite`, vì trang tài liệu của Google có liệt kê. Thay cho phần đó của D-36 và tên biến cũ | Thêm khoảng 100 lượt model mạnh mỗi ngày. Văn xuôi cần nhanh nên để dành model mạnh cho thơ. Thứ tự trong nhóm mạnh là tạm, chỉnh sau G1-16 | Model mạnh trước cho mọi việc: chỉ 5 lượt mỗi phút, và chất lượng văn xuôi giảm dần trong ngày |
+| D-39 | **429 thì sang model kế ngay và cho model đó nghỉ 1 phút, nghỉ xong vẫn 429 thì nghỉ 15 phút.** Riêng khi có lượt bắt đầu sau kỳ nghỉ trước vẫn chạy xong thì chỉ nghỉ 1 phút. Chỉ nhớ trong từng máy chủ. Lượt bị 429 không tính vào 3 lượt của thơ. Đổi model vì chậm thì tối đa một lần mỗi lượt gọi. Bổ sung D-19, D-32 và D-37 | Bị 429 thì trả lời nhanh và chưa ra chữ nào. Chậm mà đổi nhiều lần thì hết cả thời hạn. Không có Redis hay database để nhớ chung | Đọc thông báo lỗi để biết hết lượt phút hay ngày: phụ thuộc vào câu chữ của Google |
+| D-40 | **Mỗi môi trường một key, app không tự đổi key.** Vercel dùng key của tài khoản thứ hai cho người dùng thật, máy phát triển dùng key còn lại | Đo thơ không ăn vào lượt của người dùng. Điều khoản Google APIs mục 2.d cấm lách giới hạn | Hết lượt key này thì sang key kia: nhiều khả năng vi phạm mục 2.d |
+| D-41 | **Thơ cũng chạy nhóm nhanh trước, nhóm mạnh chỉ để dự phòng.** Thứ tự nhóm mạnh: `gemini-helium`, `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-4-hydrogen`. Bỏ `gemini-3-flash-preview`. Thay cho thứ tự của thơ ở D-38 | Gọi thật ngày 2026-12-29: hai model Lite mất 1,1 và 1,2 giây. Helium mất 37 giây, 3.8 Flash và 4 Hydrogen quá 40 giây, 3.6 Flash báo 503 quá tải, 3 Flash Preview báo 404 ở API `v1`. Mới đo một thời điểm, xem lại ở G1-16 | Giữ nhóm mạnh trước: model treo thì người dùng chờ phí 15 giây |
+| D-42 | **Văn xuôi chỉ chạy nhóm nhanh.** Cả hai model Lite hết lượt thì hiện câu viết sẵn ngay. Thay cho phần văn xuôi ở D-38. Nhóm mạnh còn 4 model, khoảng 80 lượt mỗi ngày, để dành cho thơ | Văn xuôi chỉ chờ tối đa 15 giây, còn model mạnh nhanh nhất mất 37 giây khi đo. Người dùng dễ chờ đủ 15 giây rồi vẫn nhận câu viết sẵn | Thử nhóm mạnh trước khi dùng câu viết sẵn |
+
+## 2026-12-29: vòng sửa thơ (G1-41)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-43 | **Lượt viết thơ dùng cả hai nhóm model, vòng sửa chỉ dùng nhóm nhanh.** Mức suy nghĩ `MEDIUM` chỉ gửi cho hai model Lite, nhóm mạnh giữ `LOW`. Thơ không dùng mã `{ten}`. Bổ sung D-38 và D-41. Mức suy nghĩ là tạm cho giai đoạn phát triển, chủ dự án mua gói cao hơn thì xem lại | Thơ chỉ có 40 giây, còn nhóm mạnh mất ít nhất 37 giây khi đo. Tên thật có thể nhiều tiếng và khác thanh, thay vào `{ten}` là thơ sai luật | Vòng sửa cũng dùng nhóm mạnh: chờ hết giờ mà không ra bài |
+
+## 2026-12-30: thơ có nghĩa hơn (G1-16)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-44 | **Thêm cách d: AI viết ý trước, chọn vần sau, rồi mới viết câu.** Đề bài riêng cho thơ, mỗi bài một khung vần, 10 nhóm vần mới. Đo d ở mức suy nghĩ mặc định và `MEDIUM`, chỉ lục bát, cả đợt tối đa 45 lượt. Chủ dự án chấm nghĩa từng bài mà không biết cách nào viết. Bỏ cách b. Thay cho danh sách cách đo và mức 180 lượt ở D-34 | Lần thử đầu ra thơ đúng luật nhưng tối nghĩa: đề nhồi quá nhiều thứ, AI chọn vần khi chưa biết định nói gì. Viết ý trước có thể thay được phần suy nghĩ nên nhanh hơn | Đo tiếp cả ba cách cũ: tốn lượt cho thơ không dùng được. Để AI tự chấm nghĩa: chỉ lọc được bài quá tệ |
+| D-45 | **Chạm vào lời chúc, cả văn xuôi lẫn thơ, thì hỏi “Sửa hay bỏ?”.** Sửa là gõ chữ tại chỗ, không gọi AI. Bỏ là gạch cụm để lần viết sau tránh. Câu thơ người dùng tự sửa mà sai luật thì vẫn giữ được, nhưng mất nhãn “lục bát” | Chủ dự án chọn. Bài chỉ hỏng một hai chữ thì sửa tay nhanh hơn gọi AI. Luật “không đạt thì không hiện” áp dụng cho chữ AI viết, không áp dụng cho chữ người dùng tự gõ | Thơ chạm để sửa, văn xuôi chạm để gạch: hai chỗ hai kiểu, khó nhớ |
+| D-46 | **Siết bộ kiểm theo phiếu chấm của chủ dự án, và bỏ mức suy nghĩ cao cho thơ.** Vần: “đây/đời”, “xa/mưa”, “ta/thơ” không còn tính là vần. Từ kiêng thêm “qua đời”, “từ trần”, “tạ thế”, “khuất núi”, “đám ma”, áp dụng cả văn xuôi. Prompt lục bát dặn chỗ đặt từ xưng hô theo thanh. Cả lượt viết và lượt sửa dùng mức suy nghĩ mặc định, hạn đổi model của thơ còn 8 giây. Thay cho phần `MEDIUM` ở D-43 và số 15 giây ở D-37 | Chấm 12 bài ngày 2026-12-30: 2 bài qua bộ kiểm mà nghe không vần, 1 bài có “qua đời”. Luật mới loại đúng 3 bài đó. Trong 16 lượt `MEDIUM` chạy xong, 4 lượt có ghi token suy nghĩ và mất 15 đến 39 giây. Các lượt còn lại ra chữ đầu tiên trong tối đa 6 giây | Giữ `MEDIUM` và chờ lâu hơn: dễ quá 40 giây |
+
+## 2026-12-30: chuyện bạo lực hoặc tuyệt vọng (G1-39)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-47 | **Chủ dự án duyệt lời nhắn:** “Chuyện này nặng quá, mình thương bạn lắm. Khoan nói chuyện chúc Tết nha. Bạn gọi cho một người bạn tin nhất trước nha. Nếu đang bị đánh hay bị đe dọa, gọi 113, hoặc 117 về bạo lực gia đình. Trẻ em gọi 111. Cần cấp cứu thì gọi 115. Bạn không phải chịu chuyện này một mình đâu. Lúc này khó lắm, nhưng vẫn có người muốn nghe và giúp bạn. Đừng bao giờ đánh mất hy vọng vào cuộc sống này nhé!” Dò bằng danh sách cụm từ trong `src/lib/do-nang.ts`, phân vân thì chọn bắt nhầm | Bỏ sót là gửi câu đùa cho người đang gặp nạn. Bắt nhầm chỉ là hiện lời nhắn không cần thiết | Dò từ đơn: “đánh bài”, “mệt muốn chết” đều bị bắt |
+| D-48 | **Chuyện nặng được dò trước cả độ dài và mã mời, và có thêm lớp dò thứ hai do AI.** AI phải trả lời `nang` trước khi viết bản đầu tiên, `co` thì hiện lời nhắn. Gemini chặn vì an toàn thì chỉ bù câu giọng ấm áp. Bổ sung D-20 | Người gặp nạn thường viết ngắn, có khi không có mã mời. Trả lỗi thì app lại hiện câu đùa viết sẵn. Danh sách cụm từ không bao giờ đủ, còn hỏi AI trong cùng lượt gọi thì không tốn thêm lượt | Chỉ dựa vào AI: hết lượt thì không ai dò |
+
+## 2026-12-30: nối giao diện với AI (G1-19)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-49 | **Bỏ câu hỏi đủ 18 tuổi trước khi dùng AI.** Thay cho phần cổng 18 tuổi ở D-23 | Chủ dự án thấy không cần thiết. Mã mời chỉ gửi cho người quen, nên người lớn trong nhà tự quyết gửi link cho ai | Hỏi một lần rồi nhớ trên máy |
+| D-50 | **Tên người nhận nằm trong chuyện hoặc trong ô “Gọi người nhận là” cũng bị thay trước khi gửi.** Chuyện thì đổi thành `{ten}`, xưng hô “anh Nam” thì chỉ gửi “anh”. Chỉ bắt được tên đã điền ở ô “Tên người nhận”. Không phân biệt chữ hoa, nên tên trùng chữ thường gặp như “An” có thể bị đổi nhầm. **Lời nhắn cho chuyện nặng hiện khi ngừng gõ một giây**, dù chuyện ngắn hay dài, còn thẻ thì ẩn ngay từng chữ. Bổ sung D-48 | Luật dự án là không gửi tên cho AI, mà trước đây chỉ chặn ô tên. Chuyện dưới 10 từ thì nút còn khóa nên không thể chờ bấm. Hiện ngay từng chữ thì “bị ảnh đánh giá” gõ dở cũng bật lời nhắn | Chỉ dựa vào dòng nhắc “Đừng ghi tên thật” |
+| D-51 | **AI đã báo chuyện nặng thì cả phiên đó chỉ đưa câu ấm áp**, dù sửa chuyện, tải lại trang, đổi giọng hay chọn thơ. Máy chỉ nhớ có hay không, không nhớ chuyện, đóng trang là quên. Mẫu dò chuyện có người mất được viết sao cho JavaScript gửi xuống máy không có nguyên cụm “có tang” (D-35). Bổ sung D-48 | Sửa một chữ hoặc tải lại trang là mất dấu, người đang gặp nạn có thể nhận câu đùa | So nguyên văn chuyện cũ: sửa một chữ là lọt |
+
+## 2026-12-30: sửa chữ, gạch cụm, viết lại (G1-20)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-52 | **Bấm “Sửa” thì mở ô gõ cho cả lời chúc, cụm vừa chạm được bôi đen sẵn. Thẻ đã sửa ở lại trên cùng khi viết lại**, đổi người nhận mới mất. **Danh sách tránh nhớ trên máy, dùng chung cho mọi người nhận**, tối đa 20 cụm, đầy thì bỏ cụm cũ nhất. Phần mở đầu chung như “Em chúc anh” không vào danh sách. Câu viết sẵn cũng né, dính hết thì vẫn đưa. Bổ sung D-45 | Chủ dự án chọn. Sửa một cụm thường phải chỉnh chữ xung quanh. Viết lại mà mất bản đã sửa tay thì uổng công. Tránh riêng phần mở đầu chung thì gần như bản nào cũng bị loại | Chỉ sửa đúng cụm đã chạm. Viết lại là xóa hết. Danh sách chỉ nhớ tới khi đóng trang |
+| D-53 | **Làm cho điện thoại trước hết, tính cả lúc bàn phím mở.** Bàn phím mở thì ẩn thanh tab, ô đang gõ và nút đi kèm nằm trên bàn phím (`BanPhim.tsx`, gắn `data-tren-ban-phim` vào khối cần thấy). Bấm viết thì bàn phím đóng. Màn hình ngang chừa tai thỏ. Ô nhập chữ mới phải có test trong `e2e/ban-phim.spec.ts` | Chủ dự án yêu cầu: app dùng chủ yếu trên điện thoại | Ẩn thanh tab mỗi khi ô chữ có con trỏ: Android đóng bàn phím mà con trỏ vẫn còn, thanh tab sẽ mất luôn |
+
+## 2026-12-31: cảnh ông đồ (G1-22)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-54 | **Dùng bản chuyển động chủ dự án đưa cho cảnh ông đồ.** Thân và đầu đưa theo tay. Cảnh viết viết chữ “Xuân” xuôi theo phía ông đồ, người xem thấy chữ ngược là đúng ý. Vòng nào cũng bắt đầu bằng giấy trống, chữ mờ hết ở cuối vòng. Hết chờ thì **cảnh mờ 0,6 giây rồi mới gỡ, lời chúc hiện dần cùng lúc trong cùng một ô**, thay cho cách giữ cảnh ít nhất 0,5 giây. Mọi nơi đi qua `KhungCho` và `CanhCho`, không dùng thẳng `OngDo`. Cảnh tải riêng lúc trình duyệt rảnh và chỉ dựng ở trình duyệt | Chủ dự án không duyệt bản đầu. Cảnh không nên bật tắt đột ngột. Keyframes sinh ra khoảng 45 KB cho cảnh mài và 130 KB cho cảnh viết khi chưa nén, đưa vào HTML thì trang mở chậm | Ba nét ~ và đổi cánh tay trong một khung hình. Chờ cảnh tắt hẳn rồi mới hiện lời chúc: bắt người dùng chờ thêm |
+
+## 2026-12-31: nét mực và khung giấy đỏ (G1-23)
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-55 | **Chuyển tab chậm thì `ThanhTab` phủ khung giấy đỏ lên trang cũ sau 200 ms.** Có trang là gỡ ngay, không giữ ít nhất 500 ms | Đo trên bản production: bấm lúc Next chưa tải trước xong thì trang cũ đứng im, `loading.tsx` không hiện ra. Giữ khung 500 ms là làm chậm trang đã sẵn sàng | Chỉ dùng `loading.tsx`: mạng yếu thì bấm tab như không có gì xảy ra |
+
+## 2026-12-31: soát cuối giai đoạn C
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-56 | **Tên nhiều tiếng thì tiếng lẻ chỉ được che khi viết hoa.** Điền “Quỳnh Trâm” thì “Trâm” bị che, còn “trâm” viết thường vẫn gửi cho AI. Cả tên viết liền, hoặc tên chỉ có một tiếng, thì vẫn che bất kể hoa thường. Dòng nhắc dưới ô tên đổi thành “Bạn nhớ viết hoa tên trong chuyện, để tên không gửi cho AI nhé.” Nói rõ thêm cho D-50 | Chủ dự án chọn phân biệt hoa thường. Tiếng lẻ dễ trùng chữ thường gặp, như “Nam” với “năm nay nam hay cười” | Che tiếng cuối của tên bất kể hoa thường: che nhầm nhiều chữ trong chuyện |

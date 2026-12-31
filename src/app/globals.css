@@ -41,7 +41,50 @@ body {
   font-family: var(--chu-vn), var(--chu-latin), system-ui, sans-serif;
 }
 
+/* BanPhim gắn khi bàn phím ảo đang mở. Chỉ làm vô hình, không bỏ khỏi trang, để trang không nhảy. */
+[data-ban-phim] nav {
+  visibility: hidden;
+}
+/* Chừa chỗ để ô ở cuối trang vẫn cuộn lên khỏi bàn phím được. */
+[data-ban-phim] body {
+  padding-bottom: 50vh;
+}
+
+/* KhungCho gắn data-dung khi cảnh chờ bị khuất hoặc người dùng chuyển ứng dụng. */
+[data-dung] *,
+[data-dung] *::before,
+[data-dung] *::after {
+  animation-play-state: paused !important;
+}
+
+/* Thẻ đã sửa chuyển sang danh sách “Lời bạn đã sửa”: cành hoa có sẵn, chỉ còn cánh rơi. */
+[data-da-ve] .net-muc :is(.nm-cat, .nm-nguoc, .nm-chay, .nm-len, .nm-but, .nm-hoa) {
+  animation: none;
+}
+
+/* Khung giấy đỏ phủ lên trang cũ khi chuyển tab chậm, xem ThanhTab. Chưa hiện thì không được chặn chạm. */
+.khung-tab {
+  animation: khung-tab-hien 200ms 200ms both ease-out;
+}
+@keyframes khung-tab-hien {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* Không có animation thì cánh rơi đứng lơ lửng cạnh hoa. */
+  .nm-roi {
+    display: none;
+  }
+  /* Vẫn phải chờ 200 ms mới hiện, nếu không thì chuyển tab nhanh cũng chớp đỏ. */
+  .khung-giay {
+    animation: kg-hien 1ms 200ms both !important;
+  }
+  .khung-tab {
+    animation: khung-tab-hien 1ms 200ms both !important;
+  }
   *,
   *::before,
   *::after {

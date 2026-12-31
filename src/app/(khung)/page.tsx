@@ -1,19 +1,19 @@
-import dynamic from "next/dynamic";
+import { Suspense } from "react";
 import { nhomDangMo } from "@/lib/kho";
 import DauTrang from "../components/DauTrang";
-import BieuMau from "../features/loi-chuc/BieuMau";
-
-// Điều kiện này được tính lúc build, nên bảng thử không có trong bản production.
-const BieuMauThu = process.env.NODE_ENV === "development" ? dynamic(() => import("../features/loi-chuc/BieuMauThu")) : null;
+import ChonBieuMau from "../features/loi-chuc/ChonBieuMau";
+import GiuMaMoi from "../features/loi-chuc/GiuMaMoi";
 
 export default function TrangLoiChuc() {
-  const nhomDuyet = nhomDangMo();
   return (
     <>
       <DauTrang tua={["Những ngày Xuân đi,", "Xuân lại lại"]}>
         <p>Kể một chuyện nhỏ về người thân, app viết giúp bạn lời chúc Tết đúng cách xưng hô nhà mình.</p>
       </DauTrang>
-      {BieuMauThu ? <BieuMauThu nhomDuyet={nhomDuyet} /> : <BieuMau nhomMo={nhomDuyet} />}
+      <Suspense>
+        <GiuMaMoi />
+      </Suspense>
+      <ChonBieuMau nhomMo={nhomDangMo()} />
     </>
   );
 }

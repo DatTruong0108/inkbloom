@@ -198,3 +198,85 @@ test("font về trễ thì trang không nhảy", async ({ page, browserName }) =
   if (browserName !== "chromium") return; // WebKit không đo layout-shift
   expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThanOrEqual(0.05);
 });
+
+/* ---------- Khung giấy đỏ khi chuyển tab chậm ---------- */
+
+const khungGiay = (page: Page) => page.getByTestId("khung-tab");
+/** Giữ mọi yêu cầu tải trang của Next lại, kể cả tải trước, tới khi test cho qua. */
+async function giuMang(page: Page) {
+  let choQua = () => {};
+  const cong = new Promise<void>((xong) => (choQua = xong));
+  await page.route(
+    (url) => url.searchParams.has("_rsc"),
+    async (route) => {
+      await cong;
+      await route.continue();
+    },
+  );
+  return choQua;
+}
+
+for (const giam of [false, true])
+  test(`mạng chậm: bấm tab thì hiện khung giấy đỏ sau 200 ms, có trang thì mất${giam ? ", kể cả khi giảm chuyển động" : ""}`, async ({ page }) => {
+    if (giam) await page.emulateMedia({ reducedMotion: "reduce" });
+    const choQua = await giuMang(page);
+    await page.goto("/");
+    await choReact(page);
+    // Trình đọc màn hình chỉ đọc vùng trạng thái đã có từ trước, nên vùng này phải là phần tử cũ.
+    await page.getByTestId("bao-tab").evaluate((p) => (p.dataset.cu = "1"));
+    await page.getByRole("link", { name: "Cẩm nang" }).click();
+    await expect(khungGiay(page)).toBeAttached();
+    const doMo = await khungGiay(page).evaluate((k) => {
+      const [a] = k.getAnimations();
+      a.pause();
+      const ds = [0, 199, 401].map((t) => {
+        a.currentTime = t;
+        const { opacity, visibility } = getComputedStyle(k);
+        return [+opacity, visibility];
+      });
+      a.finish(); // play() thì chạy lại từ đầu, khung ẩn thêm 200 ms
+      return ds;
+    });
+    expect(doMo).toEqual([
+      [0, "hidden"],
+      [0, "hidden"],
+      [1, "visible"],
+    ]);
+    await expect(khungGiay(page)).toContainText("Đang mở Cẩm nang…");
+    await expect(page.getByRole("status").filter({ hasText: "Đang mở Cẩm nang…" })).toHaveCount(1); // không đọc hai lần
+    await expect(page.locator('[data-testid="bao-tab"][data-cu]')).toHaveText("Đang mở Cẩm nang…");
+    // Che nội dung cũ, nhưng thanh tab vẫn nằm trên và bấm được.
+    const tren = await page.evaluate(() => {
+      const nav = document.querySelector("nav")!;
+      const r = nav.getBoundingClientRect();
+      return {
+        giua: Boolean(document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('[data-testid="khung-tab"]')),
+        tab: nav.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
+      };
+    });
+    expect(tren).toEqual({ giua: true, tab: true });
+    await kiemKhongCuonNgang(page);
+    await kiemTiepCan(page);
+    choQua();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cẩm nang đối đáp họ hàng");
+    await expect(khungGiay(page)).toHaveCount(0);
+    await expect(page.getByTestId("bao-tab")).toBeEmpty();
+  });
+
+test("mạng nhanh: chuyển tab không chớp khung giấy đỏ", async ({ page }) => {
+  await page.goto("/");
+  await choReact(page);
+  await page.waitForLoadState("networkidle"); // Next tải trước xong
+  const thay = await page.evaluate(async () => {
+    [...document.querySelectorAll<HTMLElement>("nav a")].find((a) => a.textContent === "Cẩm nang")!.click();
+    let thay = false;
+    for (const tu = performance.now(); performance.now() - tu < 800;) {
+      await new Promise(requestAnimationFrame);
+      const k = document.querySelector('[data-testid="khung-tab"]');
+      thay ||= Boolean(k && getComputedStyle(k).visibility === "visible");
+    }
+    return thay;
+  });
+  expect(thay).toBe(false);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cẩm nang đối đáp họ hàng");
+});

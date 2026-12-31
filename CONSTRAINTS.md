@@ -13,7 +13,7 @@ Kiểm bằng `node scripts/kiem-san.mjs`, đã nằm trong `npm run check:fast`
 - Không để code dở: hàm chưa làm, `catch` rỗng, `TODO` không ghi lý do. Có lý do thì viết `TODO(lý do):`
 - Không để lộ key hay mã mời: trong code, tài liệu, test, hoặc file `.env*`
 - Không nới file này để cho qua
-- Số trong cấu hình các cổng phải khớp bảng dưới: `scripts/do-js.mjs`, `lighthouserc.json`, `vitest.config.mts`
+- Số trong cấu hình các cổng phải khớp bảng dưới: `scripts/do-js.mjs`, `scripts/do-canh.mjs`, `lighthouserc.json`, `vitest.config.mts`
 
 ## Đang chặn
 
@@ -37,6 +37,7 @@ Kiểm bằng `node scripts/kiem-san.mjs`, đã nằm trong `npm run check:fast`
 | CLS | Tối đa 0,05 | `npm run do:lighthouse` | `check:full`, CI | Tránh nhảy chữ khi font tải xong |
 | TBT | Tối đa 150 ms | `npm run do:lighthouse` | `check:full`, CI | Thay cho INP khi đo trong lab |
 | JavaScript lần đầu | Tối đa 175 KB gzip, không tính polyfill | `npm run do:js` | `check:full`, CI | React và Next đã chiếm phần lớn, giữ chỗ còn lại cho app |
+| Cảnh ông đồ | Tối đa 12 KB nén | `npm run do:canh` | `check:full`, CI | Phải tải xong trước khi người dùng cần |
 
 `check:fast` chạy sau mỗi lần sửa. `check:task` chạy khi xong một việc. `check:full` chạy cuối giai đoạn và trong CI. Kiểm hỏng thì dừng, không chỉ cảnh báo.
 
@@ -48,7 +49,6 @@ Các dòng này **chưa được kiểm tự động**. Làm xong việc ghi ở
 
 | Mục | Ngưỡng | Công cụ dự kiến | Cổng | Vì sao |
 | --- | --- | --- | --- | --- |
-| Cảnh ông đồ | Tối đa 12 KB nén | `npm run do:canh` | G1-22 | Phải tải xong trước khi người dùng cần |
 | INP trên máy thật | Tối đa 200 ms | Đo tay bằng Chrome DevTools | G1-36 | Không dùng analytics nên không đo tự động được |
 
 ## Số đo hiện tại, chưa chặn

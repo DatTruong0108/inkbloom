@@ -73,6 +73,7 @@ const soTrongCauHinh = () => {
   const phu = (ten) => ["vitest.config.mts", lay("vitest.config.mts", new RegExp(`\\b${ten}: ([\\d.]+)\\s*[,}]`))];
   return [
     ["JavaScript lần đầu", "scripts/do-js.mjs", lay("scripts/do-js.mjs", /TOI_DA_KB = ([\d.]+);/)],
+    ["Cảnh ông đồ", "scripts/do-canh.mjs", lay("scripts/do-canh.mjs", /TOI_DA_KB = ([\d.]+);/)],
     ["Lighthouse Performance", ...lh("categories:performance", "minScore", 0.01)],
     ["Lighthouse Accessibility", ...lh("categories:accessibility", "minScore", 0.01)],
     ["Lighthouse Best Practices", ...lh("categories:best-practices", "minScore", 0.01)],

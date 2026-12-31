@@ -299,3 +299,109 @@ test("bản production không trả câu chưa duyệt", async ({ page }) => {
       expect(mau.filter((c) => chuaDuyet.has(c.id))).toEqual([]);
     }
 });
+
+/* ---------- Nét mực nở hoa trên đầu mỗi thẻ ---------- */
+
+const theNgoai = (page: Page) => page.getByRole("listitem").filter({ has: page.getByTestId("loi-chuc") });
+/** Tên các animation đang có trong nét mực của một thẻ. nm-roi và nm-dua là cánh rơi, còn lại là phần vẽ. */
+const dangVe = (page: Page, thu: number) =>
+  theNgoai(page)
+    .nth(thu)
+    .evaluate((li) =>
+      [...new Set(li.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName))].filter((t) => t?.startsWith("nm-")).sort(),
+    );
+const CANH_ROI = ["nm-dua", "nm-roi"];
+
+test("nét mực: chữ và nút dùng được ngay lúc bút còn chạy, ba thẻ chạy lần lượt, trang không nhảy", async ({ page }) => {
+  await moTrang(page);
+  await viet(page).click();
+  await expect(the(page)).toHaveCount(3);
+  // Giữ bút đứng giữa chừng rồi mới thử, để không phụ thuộc máy nhanh hay chậm.
+  const giuaChung = await page.evaluate(() => {
+    for (const a of document.getAnimations())
+      if ((a as CSSAnimation).animationName?.startsWith("nm-")) {
+        a.pause();
+        a.currentTime = 400;
+      }
+    return [...document.querySelectorAll<HTMLElement>(".net-muc")].map((n) => n.style.getPropertyValue("--tre"));
+  });
+  expect(giuaChung).toEqual(["0ms", "180ms", "360ms"]);
+  expect(await dangVe(page, 0)).toContain("nm-toi");
+  const dauTien = theNgoai(page).first();
+  await expect(dauTien.getByTestId("loi-chuc")).toBeVisible();
+  await dauTien.getByRole("button", { name: "Sao chép" }).click();
+  await expect(dauTien.getByRole("status")).not.toBeEmpty();
+
+  const viTri = () => theNgoai(page).evaluateAll((ds) => ds.map((d) => [d.getBoundingClientRect().top + scrollY, d.getBoundingClientRect().height]));
+  const truoc = await viTri();
+  await page.evaluate(() => document.getAnimations().forEach((a) => (a as CSSAnimation).animationName?.startsWith("nm-") && (a.currentTime = 6000)));
+  expect(await viTri()).toEqual(truoc);
+});
+
+test("nét mực chỉ vẽ một lần: bấm Sao chép hay chuyển tab rồi quay lại chỉ còn cánh rơi", async ({ page }) => {
+  await moTrang(page);
+  await viet(page).click();
+  await expect(the(page)).toHaveCount(3);
+  await theNgoai(page).first().scrollIntoViewIfNeeded();
+  await expect.poll(() => dangVe(page, 0)).toEqual(CANH_ROI);
+  await theNgoai(page).first().getByRole("button", { name: "Sao chép" }).click();
+  expect(await dangVe(page, 0)).toEqual(CANH_ROI);
+  await page.getByRole("link", { name: "Cẩm nang" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Cẩm nang");
+  await page.getByRole("link", { name: "Lời chúc" }).click();
+  await expect(the(page).first()).toBeVisible();
+  expect(await dangVe(page, 0)).toEqual(CANH_ROI);
+});
+
+for (const rong of [320, 390])
+  test(`nét mực không làm trang trượt ngang ở ${rong}px, cánh hoa nằm sau chữ và không chặn bấm`, async ({ page }) => {
+    await page.setViewportSize({ width: rong, height: 740 });
+    await moTrang(page);
+    await viet(page).click();
+    await expect(the(page)).toHaveCount(3);
+    const kq = await page.evaluate(() => {
+      const ds = document.getAnimations().filter((a) => (a as CSSAnimation).animationName?.startsWith("nm-"));
+      const goc = document.scrollingElement!;
+      let rongNhat = 0;
+      let chan = 0;
+      const the = document.querySelector<HTMLElement>('li:has([data-testid="loi-chuc"])')!;
+      const cum = [...the.querySelectorAll("[data-cum]")];
+      the.scrollIntoView({ block: "center" });
+      for (let t = 0; t <= 9000; t += 100) {
+        for (const a of ds) {
+          a.pause();
+          a.currentTime = t;
+        }
+        rongNhat = Math.max(rongNhat, goc.scrollWidth, document.body.scrollWidth);
+        for (const c of cum) {
+          const r = c.getClientRects()[0];
+          if (!c.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) chan++;
+        }
+      }
+      goc.scrollLeft = 50;
+      return {
+        rongNhat,
+        chan,
+        truot: goc.scrollLeft,
+        lop: getComputedStyle(the.querySelector(".nm-roi")!).zIndex,
+        tach: getComputedStyle(the).isolation,
+        nen: getComputedStyle(the).backgroundColor,
+      };
+    });
+    expect(kq).toEqual({ rongNhat: rong, chan: 0, truot: 0, lop: "-1", tach: "isolate", nen: "rgba(0, 0, 0, 0)" });
+  });
+
+test("giảm chuyển động: cành và hoa có sẵn, đứng yên, không có cánh rơi", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await moTrang(page);
+  await viet(page).click();
+  await expect(the(page)).toHaveCount(3);
+  expect(await dangVe(page, 0)).toEqual([]);
+  const kq = await theNgoai(page)
+    .first()
+    .evaluate((li) => {
+      const rong = (s: string) => li.querySelector(s)!.getBoundingClientRect().width;
+      return { net: rong(".nm-net") > 100, hoa: rong(".nm-hoa") > 3, but: getComputedStyle(li.querySelector(".nm-but")!).opacity, canh: rong(".nm-roi") };
+    });
+  expect(kq).toEqual({ net: true, hoa: true, but: "0", canh: 0 });
+});
