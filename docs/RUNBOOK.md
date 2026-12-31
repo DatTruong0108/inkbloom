@@ -10,7 +10,7 @@ Mở terminal ở thư mục dự án rồi chép lệnh. Muốn dừng lệnh �
 | Đo thơ AI viết | [`npm run thu-tho`](#thu-tho) | **Có, tới 30 lượt** |
 | Tính điểm thơ tôi vừa chấm | [`npm run thu-tho -- --cham`](#cham-tho) | Không |
 | Đếm hoặc nạp câu viết sẵn | [`npm run kho`](#kho) | Không |
-| Mở app trên máy | [`npm run dev`](#dev) | Có, khi phần AI được nối vào app |
+| Mở app trên máy | [`npm run dev`](#dev) | Có, mỗi lần bấm viết bằng link có mã mời |
 | Kiểm code | [`npm run check:task`](#check) | Không |
 | Test giao diện | [`npm run e2e`](#e2e) | Không |
 | Xem thử hiệu ứng chờ | [`npm run dev`, mở `/xem-thu`](#xem-thu) | Không |

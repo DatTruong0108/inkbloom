@@ -66,7 +66,7 @@ Vẽ mới hoàn toàn bằng SVG và CSS trong repo, không lấy hình có s�
 | Chuyển tab, tải danh sách | Khung chờ hình giấy đỏ, không dùng vòng xoay |
 
 Luật chung:
-- Chỉ hiện khi chờ quá 200 ms, và đã hiện thì giữ ít nhất 500 ms để không chớp. Có kết quả là đưa ra ngay, không bắt người dùng chờ cho hết hoạt cảnh.
+- Chỉ hiện khi chờ quá 200 ms. Hết chờ thì cảnh mờ dần 0,6 giây để không chớp (D-54). Có kết quả là đưa ra ngay, không bắt người dùng chờ cho hết hoạt cảnh.
 - Dòng chữ đi kèm phải nói đúng việc đang diễn ra: “Ông đồ đang mài mực”, “Đang soát vần”, “Đang sửa câu 3 cho đúng luật”. Không làm thanh phần trăm giả.
 - Chờ quá 10 giây thì hiện nút “Lấy câu viết sẵn”.
 - Chỉ chuyển động bằng `transform` và `opacity`. Dừng khi khuất màn hình hoặc khi chuyển sang ứng dụng khác. Cảnh ông đồ tối đa 12 KB sau nén, tải trước khi người dùng cần.

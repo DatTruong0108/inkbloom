@@ -2,7 +2,7 @@
 
 Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phương án đã loại, để người làm sau không phải đoán hay bàn lại từ đầu.
 
-**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-49. Mã `G1-xx` là việc trong `tasks/todo.md`.
+**Cách dùng:** chỉ thêm, không sửa mục cũ. Đổi ý thì thêm mục mới, ghi rõ nó thay cho mã nào. Mã kế tiếp: D-57. Mã `G1-xx` là việc trong `tasks/todo.md`.
 
 ## 2026-12-29: chốt cùng kế hoạch giai đoạn 1
 
@@ -149,3 +149,9 @@ Ghi lại quyết định kỹ thuật và sản phẩm, kèm lý do và phươn
 | Mã | Quyết định | Lý do | Đã loại |
 | --- | --- | --- | --- |
 | D-55 | **Chuyển tab chậm thì `ThanhTab` phủ khung giấy đỏ lên trang cũ sau 200 ms.** Có trang là gỡ ngay, không giữ ít nhất 500 ms | Đo trên bản production: bấm lúc Next chưa tải trước xong thì trang cũ đứng im, `loading.tsx` không hiện ra. Giữ khung 500 ms là làm chậm trang đã sẵn sàng | Chỉ dùng `loading.tsx`: mạng yếu thì bấm tab như không có gì xảy ra |
+
+## 2026-12-31: soát cuối giai đoạn C
+
+| Mã | Quyết định | Lý do | Đã loại |
+| --- | --- | --- | --- |
+| D-56 | **Tên nhiều tiếng thì tiếng lẻ chỉ được che khi viết hoa.** Điền “Quỳnh Trâm” thì “Trâm” bị che, còn “trâm” viết thường vẫn gửi cho AI. Cả tên viết liền, hoặc tên chỉ có một tiếng, thì vẫn che bất kể hoa thường. Dòng nhắc dưới ô tên đổi thành “Bạn nhớ viết hoa tên trong chuyện, để tên không gửi cho AI nhé.” Nói rõ thêm cho D-50 | Chủ dự án chọn phân biệt hoa thường. Tiếng lẻ dễ trùng chữ thường gặp, như “Nam” với “năm nay nam hay cười” | Che tiếng cuối của tên bất kể hoa thường: che nhầm nhiều chữ trong chuyện |

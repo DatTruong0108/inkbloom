@@ -1015,15 +1015,33 @@
 
 ### Chốt chặn C — AI văn xuôi
 
-- [ ] Bạn viết 10 lần bằng key thật. Ghi thời gian ra bản đầu tiên và số bản bị loại
+- [x] Bạn viết bằng key thật, 5 lần thay vì 10 (bạn chọn). Ghi thời gian ra bản đầu tiên và số bản bị loại
 - [x] Bạn duyệt cảnh ông đồ và nét mực trên điện thoại
 - [ ] Bạn khóa màn hình giữa lúc chờ rồi mở lại, tắt mạng rồi bấm viết: vẫn có kết quả
 - [ ] [TẠM HOÃN] Bạn viết cho nhà có tang bằng key thật: không có câu vui nào
 - [ ] Bạn mở link mời trong Zalo rồi chọn “Mở bằng trình duyệt”: AI vẫn dùng được
 - [x] Lời nhắn cho chuyện nặng đã được bạn duyệt (D-47)
-- [ ] Key không có trong mã gửi xuống trình duyệt: tìm tên biến và giá trị giả trong `.next/static`
+- [x] Key không có trong mã gửi xuống trình duyệt: tìm tên biến và giá trị giả trong `.next/static`
 - [ ] Kết quả `npm run thu-tho` đã xem, đã chọn cách viết, quyết định đi tiếp giai đoạn D
 - [ ] Không test nào bị `skip`, `npm run check:full` xanh, đã review cả nhánh
+
+**Ghi chú soát cả nhánh (2026-12-31):**
+- **Đã sửa:** dò chuyện nặng bắt thêm “đập”, “đạp”. Mã AI viết sai như `{tên}`, `[tên]` bị loại. Tên “An” thì cụm gạch “bình an” vẫn có tác dụng. Xóa trắng ô sửa thì không còn sót một chữ cái. Bấm “Xong” không trượt khi bàn phím đóng. Khung giấy đỏ báo cho trình đọc màn hình qua vùng trạng thái có sẵn.
+- **Giữ nguyên theo chủ dự án:** tiếng lẻ của tên viết thường không bị che (D-56). Nhập sai mã mời chưa bị giới hạn số lần.
+
+**Đo bằng key thật (2026-12-31, 5 lần, trên máy phát triển):**
+
+| Lần | Bản đầu (giây) | Xong (giây) | Bản AI | Bản viết sẵn bù vào |
+| --- | --- | --- | --- | --- |
+| 1 | 2,5 | 3,1 | 3 | 0 |
+| 2 | 0,9 | 2,3 | 3 | 0 |
+| 3 | 4,2 | 5,3 | 2 | 1 |
+| 4 | 4,3 | 4,6 | 3 | 0 |
+| 5 | 2,9 | 3,8 | 2 | 1 |
+
+- **Bản đầu tiên:** trung vị 2,9 giây, chậm nhất 4,3 giây. **Viết xong:** trung vị 3,8 giây, chậm nhất 5,3 giây.
+- **13/15 thẻ do AI viết**, 2 lần phải bù một câu viết sẵn. Chưa đếm được chính xác số bản bị loại và lý do, vì app không ghi lại.
+
 
 ---
 
