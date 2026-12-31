@@ -1,6 +1,6 @@
 ---
 name: pre-pr
-description: Kiểm tra trước khi mở pull request. Chạy test, lint, typecheck, build, gọi code-reviewer xem diff so với nhánh đích, sửa lỗi bắt buộc (tối đa 2 vòng) rồi báo đã sẵn sàng mở PR hay chưa. Chạy khi người dùng gõ /pre-pr hoặc nói muốn kiểm tra trước khi mở PR. Không tự push, không tự mở PR.
+description: Kiểm tra trước khi mở pull request. Chạy test, lint, typecheck, build, gọi agent code-reviewer xem diff so với nhánh đích, sửa lỗi bắt buộc (tối đa 2 vòng) rồi báo đã sẵn sàng mở PR hay chưa. Chạy khi người dùng gõ /pre-pr hoặc nói muốn kiểm tra trước khi mở PR. Không tự push, không tự mở PR.
 disable-model-invocation: true
 ---
 
@@ -22,12 +22,12 @@ Tham số người dùng đưa vào: `$ARGUMENTS` (có thể trống). Nếu là
    - Cổng nào dự án không có lệnh tương ứng thì ghi "không có", KHÔNG coi là đỏ, và không tự bịa lệnh hay cài thêm công cụ. Lệnh build chỉ là `echo` thì ghi "chưa có bước build".
    - Nếu cả bốn đều chạy hết dù có lệnh đỏ, báo cả danh sách lỗi một lần để sửa gộp. Không làm xanh bằng cách xóa test, nới assertion hoặc tắt luật lint.
 
-3. **Gọi `reviewer`** xem toàn bộ diff của nhánh: `git diff origin/<đích>...HEAD` (ba dấu chấm). Nói rõ với reviewer đây là diff của cả nhánh, không chỉ commit cuối, và đưa cho nó cả `git log origin/<đích>..HEAD` để thấy ý định từng commit.
+3. **Gọi `agent code-reviewer`** xem toàn bộ diff của nhánh: `git diff origin/<đích>...HEAD` (ba dấu chấm). Nói rõ với agent code-reviewer đây là diff của cả nhánh, không chỉ commit cuối, và đưa cho nó cả `git log origin/<đích>..HEAD` để thấy ý định từng commit.
 
-4. **Phân loại và sửa (tối đa 2 vòng).** Một vòng gồm: sửa, rồi chạy lại bước 2, rồi gọi lại `reviewer` ở bước 3.
-   - Mục "Phải sửa" của reviewer và các cổng đỏ ở bước 2: sửa trong cùng nhánh. Mỗi sửa một commit nhỏ theo `.claude/rules/git-workflow.md` (`loại: mô tả` bằng tiếng Việt), stage theo từng việc hoặc nhóm file thuộc cùng một việc (không dùng `git add -A` hay `git add .`). Mỗi thay đổi chức năng kèm test.
+4. **Phân loại và sửa (tối đa 2 vòng).** Một vòng gồm: sửa, rồi chạy lại bước 2, rồi gọi lại `agent code-reviewer` ở bước 3.
+   - Mục "Phải sửa" của agent code-reviewer và các cổng đỏ ở bước 2: sửa trong cùng nhánh. Mỗi sửa một commit nhỏ theo `.claude/rules/git-workflow.md` (`loại: mô tả` bằng tiếng Việt), stage theo từng việc hoặc nhóm file thuộc cùng một việc (không dùng `git add -A` hay `git add .`). Mỗi thay đổi chức năng kèm test.
    - Mục "Nên sửa" và "Ghi chú": KHÔNG tự sửa. Liệt kê cho người dùng chọn.
-   - Chỉ sửa việc reviewer hoặc cổng chỉ ra. Không nhân cơ hội refactor thêm.
+   - Chỉ sửa việc agent code-reviewer hoặc cổng chỉ ra. Không nhân cơ hội refactor thêm.
    - Sau vòng 2 mà vẫn còn mục "Phải sửa" hoặc cổng đỏ: dừng, không thử vòng 3. Báo rõ còn gì, đã thử gì, và hỏi người dùng hướng xử lý.
    - Gặp vấn đề nghiêm trọng vượt phạm vi sửa nhỏ (đổi thiết kế, lộ secret, sai quyền truy cập dữ liệu): dừng ngay ở vòng đó và báo. Phát hiện secret đã commit thì làm theo `.claude/rules/security.md`.
 
