@@ -963,7 +963,7 @@
 - [x] `npm run do:canh` in dung lượng và báo lỗi khi vượt 12 KB
 - [x] Tests pass: `npm run e2e -- --project=xem-thu`, kiểm giảm chuyển động và dừng khi khuất. Test chạy trên dev, vì `/xem-thu` không có ở production
 - [x] Chụp 8 thời điểm cảnh mài và 16 thời điểm cảnh viết để kiểm chồng lớp
-- [ ] Bạn duyệt cảnh ở `/xem-thu` trên điện thoại
+- [x] Bạn duyệt cảnh ở `/xem-thu` trên điện thoại
 
 **Dependencies:** G1-21
 
@@ -1016,7 +1016,7 @@
 ### Chốt chặn C — AI văn xuôi
 
 - [ ] Bạn viết 10 lần bằng key thật. Ghi thời gian ra bản đầu tiên và số bản bị loại
-- [ ] Bạn duyệt cảnh ông đồ và nét mực trên điện thoại
+- [x] Bạn duyệt cảnh ông đồ và nét mực trên điện thoại
 - [ ] Bạn khóa màn hình giữa lúc chờ rồi mở lại, tắt mạng rồi bấm viết: vẫn có kết quả
 - [ ] [TẠM HOÃN] Bạn viết cho nhà có tang bằng key thật: không có câu vui nào
 - [ ] Bạn mở link mời trong Zalo rồi chọn “Mở bằng trình duyệt”: AI vẫn dùng được
