@@ -69,7 +69,9 @@ test("bấm viết thì ô chữ thôi giữ con trỏ, để bàn phím đóng 
   await page.goto("/");
   await chuyen(page).fill("Anh hay ở lại muộn chỉ em sửa từng cái báo cáo");
   // iPhone không chuyển con trỏ sang nút khi chạm, nên gửi thẳng sự kiện bấm.
-  await page.getByRole("button", { name: "Viết lời chúc" }).dispatchEvent("click");
+  const viet = page.getByRole("button", { name: "Viết lời chúc" });
+  await expect(viet).toBeEnabled(); // dispatchEvent không chờ nút bật như click
+  await viet.dispatchEvent("click");
   await expect(page.getByTestId("loi-chuc")).toHaveCount(3);
   await expect(chuyen(page)).not.toBeFocused();
 });

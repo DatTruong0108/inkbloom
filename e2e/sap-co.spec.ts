@@ -66,6 +66,8 @@ test("đang tạm về người khác: đổi giọng không làm tên cũ hiệ
   await page.getByRole("radio", { name: "Dí dỏm" }).check();
   await expect(page.getByLabel("Tên người nhận")).toHaveValue("");
   await page.reload();
+  // HTML dựng sẵn cũng là “sep” và tên trống, nên chờ form hiện, tức là app đã nạp, rồi mới kiểm.
+  await expect(page.getByLabel("Tên người nhận")).toBeVisible();
   await expect(nguoi(page)).toHaveValue("sep");
   await expect(page.getByLabel("Tên người nhận")).toHaveValue("");
 });
@@ -75,6 +77,8 @@ test("đang tạm về người khác mà gõ tên thì giữ tên mới", async
   await khoaNhom(page, ["bm"]);
   await page.goto("/");
   await expect(nguoi(page)).toHaveValue("sep");
+  // HTML dựng sẵn cũng là “sep”, mà form còn ẩn tới khi nạp xong. pressSequentially không chờ ô hiện, gõ lúc đó là mất chữ.
+  await expect(page.getByLabel("Tên người nhận")).toBeVisible();
   await page.getByLabel("Tên người nhận").pressSequentially("Hoa");
   await expect(page.getByLabel("Tên người nhận")).toHaveValue("Hoa");
 });
