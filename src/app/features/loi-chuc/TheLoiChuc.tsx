@@ -34,7 +34,7 @@ export default function TheLoiChuc({ chu, nhan, sua, gach, kieu, treMs, daVe }: 
   const [bao, setBao] = useState("");
   /** Đang gõ sửa. `cu` để bấm “Thôi” thì trả lại, `i` để đưa con trỏ về cụm đã chạm. */
   const [dangSua, setDangSua] = useState<{ cu: string; i: number } | null>(null);
-  /** Ô đang bị xóa trắng. Không báo lên trên, để bản sửa không bao giờ rỗng. */
+  /** Ô đang bị xóa trắng. Bên trên vẫn giữ chữ trước khi sửa, để bản sửa không bao giờ rỗng. */
   const [trang, setTrang] = useState(false);
   const cum = useMemo(() => tachCum(chu), [chu]);
   const [moTai, setMo] = useState<number | null>(null);
@@ -111,7 +111,7 @@ export default function TheLoiChuc({ chu, nhan, sua, gach, kieu, treMs, daVe }: 
             onChange={(e) => {
               const coChu = Boolean(e.target.value.trim());
               setTrang(!coChu);
-              if (coChu) sua(e.target.value);
+              sua(coChu ? e.target.value : dangSua.cu); // xóa trắng thì về chữ trước khi sửa, không để sót chữ cái cuối
             }}
             onKeyDown={(e) => {
               if (laEsc(e)) xongSua(true);

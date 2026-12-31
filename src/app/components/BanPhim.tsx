@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 const LECH_IT_NHAT = 150; // thanh địa chỉ co giãn cũng đổi chiều cao, nhưng ít hơn mức này
 const LE = 8;
+const CHO_BAM_XONG = 100; // cú chạm trên điện thoại báo mất con trỏ trước, báo bấm sau
 const laOGo = (e: Element | null) => !!e?.matches("textarea, input:not([type=radio], [type=checkbox])");
 
 /**
@@ -17,6 +18,8 @@ export default function BanPhim() {
     if (!vv) return;
     const caoNhat = new Map<number, number>();
     let hen: ReturnType<typeof setTimeout> | undefined;
+    let henDong: ReturnType<typeof setTimeout> | undefined;
+    let dangNhan = false;
 
     const dangMo = () => {
       const cao = Math.max(caoNhat.get(innerWidth) ?? 0, innerHeight);
@@ -38,6 +41,8 @@ export default function BanPhim() {
       const truoc = "banPhim" in document.documentElement.dataset;
       if (mo === truoc) return;
       if (!mo) {
+        // Bỏ chỗ chừa thì trang co lại. Ngón tay còn đang nhấn mà co thì nút chạy đi, cú bấm rơi ra ngoài.
+        if (dangNhan) return;
         delete document.documentElement.dataset.banPhim;
         return;
       }
@@ -52,15 +57,33 @@ export default function BanPhim() {
       clearTimeout(hen);
       hen = setTimeout(keoLen, 150);
     };
+    const xetSau = () => {
+      clearTimeout(henDong);
+      henDong = setTimeout(xet, CHO_BAM_XONG);
+    };
+    const nhan = () => {
+      dangNhan = true;
+    };
+    const tha = () => {
+      dangNhan = false;
+      xetSau();
+    };
     xet();
     vv.addEventListener("resize", xet);
     document.addEventListener("focusin", doiO);
-    document.addEventListener("focusout", xet);
+    document.addEventListener("focusout", xetSau);
+    document.addEventListener("pointerdown", nhan, true);
+    document.addEventListener("pointerup", tha, true);
+    document.addEventListener("pointercancel", tha, true);
     return () => {
       clearTimeout(hen);
+      clearTimeout(henDong);
       vv.removeEventListener("resize", xet);
       document.removeEventListener("focusin", doiO);
-      document.removeEventListener("focusout", xet);
+      document.removeEventListener("focusout", xetSau);
+      document.removeEventListener("pointerdown", nhan, true);
+      document.removeEventListener("pointerup", tha, true);
+      document.removeEventListener("pointercancel", tha, true);
       delete document.documentElement.dataset.banPhim;
     };
   }, []);

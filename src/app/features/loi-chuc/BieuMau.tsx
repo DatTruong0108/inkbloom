@@ -5,8 +5,8 @@ import { flushSync } from "react-dom";
 import { coNguoiMat } from "@/lib/do-nang";
 import { TOI_THIEU_TU, demTu } from "@/lib/kiem-tra";
 import { LUA_CHON_MAC_DINH, type LuaChon, type Phien, PHIEN_MAC_DINH, veNhomMo, xungHoSan } from "@/lib/lua-chon";
-import { boTranh, coTrongTranh, cumTranh, themTranh } from "@/lib/tach-cum";
-import { giauTen, giauTenTrongXungHo } from "@/lib/ten-nguoi";
+import { boTranh, coTrongTranh, cumTranh, dinhTranh, themTranh } from "@/lib/tach-cum";
+import { giauTen, giauTenTrongXungHo, thayTen } from "@/lib/ten-nguoi";
 import { NGUOI_NHAN, type XungHo } from "@/lib/xung-ho";
 import LoiNhan from "../../components/LoiNhan";
 import ChonGiong from "./ChonGiong";
@@ -59,7 +59,8 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
   const [tranh, datTranh] = useCumTranh();
   const { ten } = phien;
   // Câu viết sẵn không có tên, nên so bằng chữ thật. Tên che nhầm như “bình {ten}” cũng nhờ vậy mà khớp lại.
-  const bamSan = () => bam({ xungHo, tranh: tranh.map((t) => t.replaceAll("{ten}", ten.trim() || "{ten}")) });
+  const hienTen = (t: string) => t.replaceAll("{ten}", ten.trim() || "{ten}");
+  const bamSan = () => bam({ xungHo, tranh: tranh.map(hienTen) });
   const gach = {
     daGach: (cum: string) => coTrongTranh(tranh, cumTranh(cum, ten)),
     doi: (cum: string) => {
@@ -112,6 +113,10 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
     }
     an();
     datXungHoLucViet(xungHo);
+    // Cụm gạch từ trước có thể chứa tên vừa điền, nên che lại lần nữa.
+    const tranhGui = tranh.map((t) => cumTranh(t, ten)).filter(Boolean);
+    // Tên “An” biến cụm “bình an” thành “bình {ten}”, server không so ra được, nên máy này phải so lại bằng chữ thật.
+    const tranhCoTen = tranhGui.filter((t) => t.includes("{ten}")).map(hienTen);
     // Gửi giọng của kieuSan: tên “Năm” làm “mất năm ngoái” thành “mất {ten} ngoái”, server không còn nhận ra chuyện có người mất.
     void viet(
       {
@@ -123,10 +128,10 @@ export default function BieuMau({ nhomMo }: { nhomMo: string[] }) {
         giong: kieuSan.giong,
         the,
         chuyen: giauTen(chuyen, ten),
-        // Cụm gạch từ trước có thể chứa tên vừa điền, nên che lại lần nữa.
-        tranh: tranh.map((t) => cumTranh(t, ten)).filter(Boolean),
+        tranh: tranhGui,
       },
       chuyen,
+      (chu) => !dinhTranh(thayTen(chu, ten, xungHo), tranhCoTen),
     );
   };
 

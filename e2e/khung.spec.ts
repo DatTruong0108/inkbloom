@@ -222,6 +222,8 @@ for (const giam of [false, true])
     const choQua = await giuMang(page);
     await page.goto("/");
     await choReact(page);
+    // Trình đọc màn hình chỉ đọc vùng trạng thái đã có từ trước, nên vùng này phải là phần tử cũ.
+    await page.getByTestId("bao-tab").evaluate((p) => (p.dataset.cu = "1"));
     await page.getByRole("link", { name: "Cẩm nang" }).click();
     await expect(khungGiay(page)).toBeAttached();
     const doMo = await khungGiay(page).evaluate((k) => {
@@ -232,7 +234,7 @@ for (const giam of [false, true])
         const { opacity, visibility } = getComputedStyle(k);
         return [+opacity, visibility];
       });
-      a.play();
+      a.finish(); // play() thì chạy lại từ đầu, khung ẩn thêm 200 ms
       return ds;
     });
     expect(doMo).toEqual([
@@ -240,7 +242,9 @@ for (const giam of [false, true])
       [0, "hidden"],
       [1, "visible"],
     ]);
-    await expect(khungGiay(page).getByRole("status")).toHaveText("Đang mở Cẩm nang…");
+    await expect(khungGiay(page)).toContainText("Đang mở Cẩm nang…");
+    await expect(page.getByRole("status").filter({ hasText: "Đang mở Cẩm nang…" })).toHaveCount(1); // không đọc hai lần
+    await expect(page.locator('[data-testid="bao-tab"][data-cu]')).toHaveText("Đang mở Cẩm nang…");
     // Che nội dung cũ, nhưng thanh tab vẫn nằm trên và bấm được.
     const tren = await page.evaluate(() => {
       const nav = document.querySelector("nav")!;
@@ -256,6 +260,7 @@ for (const giam of [false, true])
     choQua();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cẩm nang đối đáp họ hàng");
     await expect(khungGiay(page)).toHaveCount(0);
+    await expect(page.getByTestId("bao-tab")).toBeEmpty();
   });
 
 test("mạng nhanh: chuyển tab không chớp khung giấy đỏ", async ({ page }) => {

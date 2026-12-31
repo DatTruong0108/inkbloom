@@ -29,7 +29,7 @@ export default function KeChuyen({ phien, doi, xungHo }: { phien: Phien; doi: (m
         </span>
         <OChu name="ten" giaTri={ten} toiDa={TEN_TOI_DA} autoComplete="off" aria-describedby="nhac-ten" doi={(chu) => doi({ ten: chu })} className={KIEU_O} />
         <span id="nhac-ten" className="text-sm font-normal text-mo">
-          Tên chỉ nằm trên máy bạn, không gửi cho AI.
+          Bạn nhớ viết hoa tên trong chuyện, để tên không gửi cho AI nhé.
         </span>
       </label>
 

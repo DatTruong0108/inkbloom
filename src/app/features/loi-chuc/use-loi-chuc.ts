@@ -78,7 +78,8 @@ export function useLoiChuc(khoa: string, khiThieu: () => void) {
   // Next giữ trang khi chuyển tab, nhưng vẫn chạy phần dọn này lúc trang bị cất đi.
   useEffect(() => dung, [khoa, dung]);
 
-  const viet = async (yc: Omit<YeuCauLoiChuc, "id">, chuyenGoc: string) => {
+  /** `nhan` trả false thì bỏ bản đó, coi như chưa có, và cuối lượt được bù. */
+  const viet = async (yc: Omit<YeuCauLoiChuc, "id">, chuyenGoc: string, nhan: (chu: string) => boolean) => {
     if (huy.current) return; // bấm hai lần chỉ một lượt gọi
     const nay = new AbortController();
     huy.current = nay;
@@ -106,7 +107,7 @@ export function useLoiChuc(khoa: string, khiThieu: () => void) {
             gui({ loai: "nang", chuyen: chuyenGoc });
             return;
           }
-          if (v.loai === "ban") {
+          if (v.loai === "ban" && nhan(v.chu)) {
             soBan++;
             gui({ loai: "ban", ban: v });
           }

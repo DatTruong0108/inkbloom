@@ -57,7 +57,9 @@ for (const kieu of ["ios", "webview"] as const)
       await trenBanPhim(page, page.getByLabel("Sửa lời chúc"));
       await trenBanPhim(page, page.getByRole("button", { name: "Xong", exact: true }));
       await kiemKhongCuonNgang(page);
-      await page.getByRole("button", { name: "Xong", exact: true }).click();
+      // Giữ tay một chút như người thật. Nhấn xuống là ô gõ mất con trỏ, trang không được co lại làm nút chạy khỏi ngón tay.
+      await page.getByRole("button", { name: "Xong", exact: true }).click({ delay: 150 });
+      await expect(page.getByLabel("Sửa lời chúc")).toHaveCount(0);
       await banPhim(page, kieu, false);
       await expect(thanhTab(page)).toBeVisible();
     });

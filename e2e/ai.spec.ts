@@ -145,6 +145,7 @@ test("không tải được cảnh thì vẫn có dòng chữ và lời chúc", 
   await expect(the(page)).toHaveCount(3);
   expect(daChan).toBeGreaterThan(0);
   expect(await (await page.request.get("/")).text()).not.toContain("@keyframes ong-do");
+  await page.unrouteAll({ behavior: "ignoreErrors" }); // file tải trước có thể còn dở khi test kết thúc
 });
 
 test("không request nào có tên người nhận, dù tên nằm trong chuyện hay ô xưng hô", async ({ page }) => {

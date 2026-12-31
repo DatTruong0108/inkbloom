@@ -16,6 +16,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("thẻ chưa cuộn tới thì nét mực đợi, cuộn tới mới vẽ, khuất thì dừng, thấy lại thì chạy tiếp", async ({ page }) => {
+  // Trang này dựng sẵn thẻ ở server, máy bận thì nét mực vẽ xong trước khi React chạy. Trong app thẻ luôn sinh ra ở trình duyệt,
+  // nên bấm chạy lại cho giống. Bấm bằng code để trang không cuộn tới chỗ thẻ.
+  await vungNet(page)
+    .getByRole("button", { name: "ba thẻ cùng lúc" })
+    .evaluate((n: HTMLElement) => n.click());
   await expect.poll(() => trangThai(page, 0)).toEqual(["paused"]);
   // Vẽ xong mất chưa tới 1,5 giây, nên đợi lâu hơn thế mà vẫn chưa xong tức là đang đợi thật.
   await page.waitForTimeout(1800);

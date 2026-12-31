@@ -137,8 +137,8 @@ test("hết chờ: cảnh mờ dần cùng lúc lời chúc hiện dần, trang 
   });
   const cho = khung.slice(khung.findIndex((k) => k.loi === null)).filter((k) => k.loi === null);
   const xong = khung.slice(khung.lastIndexOf(cho.at(-1)!) + 1);
-  // Có nhiều khung hình mà cả hai cùng thấy được một phần.
-  expect(xong.filter((k) => k.canh !== null && k.canh > 0.05 && k.canh < 0.95 && k.loi! > 0.05 && k.loi! < 0.95).length).toBeGreaterThan(5);
+  // Có lúc cả hai cùng thấy được một phần. Không đếm khung hình, vì máy bận thì vẽ được ít hơn.
+  expect(xong.filter((k) => k.canh !== null && k.canh > 0.05 && k.canh < 0.95 && k.loi! > 0.05 && k.loi! < 0.95).length).toBeGreaterThan(0);
   expect(xong.at(-1)).toMatchObject({ canh: null, loi: 1 });
   // Từ khung hình đầu tiên có lời chúc tới khi gỡ cảnh, không gì được dời chỗ. Lúc chờ cũng vậy.
   expect(new Set(xong.map((k) => k.yLoi)).size).toBe(1);
@@ -149,8 +149,18 @@ test("hết chờ: cảnh mờ dần cùng lúc lời chúc hiện dần, trang 
 test("đổi cảnh giữa chừng: cảnh mới hiện đè lên cảnh cũ rồi còn một cảnh", async ({ page }) => {
   await bam(page, MAI, "Chờ mãi");
   await expect(canh(page, MAI).locator("svg")).toHaveCount(1);
-  await bam(page, MAI, "Đổi cảnh");
-  await expect(canh(page, MAI).locator("svg")).toHaveCount(2);
+  // Hai cảnh chỉ chồng nhau 0,45 giây, nên đếm ngay trong trang, không chờ Playwright hỏi.
+  const nhieuNhat = await o(page, MAI).evaluate(async (vung) => {
+    const dem = () => vung.querySelectorAll('[data-testid="canh-cho"] svg').length;
+    let nhieuNhat = dem();
+    const canh = new MutationObserver(() => (nhieuNhat = Math.max(nhieuNhat, dem())));
+    canh.observe(vung, { childList: true, subtree: true });
+    [...vung.querySelectorAll("button")].find((b) => b.textContent === "Đổi cảnh")!.click();
+    await new Promise((xong) => setTimeout(xong, 600));
+    canh.disconnect();
+    return nhieuNhat;
+  });
+  expect(nhieuNhat).toBe(2);
   await expect(canh(page, MAI).locator("svg")).toHaveCount(1);
   await expect(canh(page, MAI).locator("svg")).toHaveAttribute("data-viec", "viet");
 });

@@ -156,6 +156,47 @@ test("gạch rồi viết lại: gửi kèm cụm, tên thành {ten}, chạm l�
   expect(decodeURIComponent(gui.join("\n"))).not.toMatch(/quỳnh/i);
 });
 
+test("tên trùng chữ thường: tên An mà gạch “bình an” thì bản mới có “bình an” vẫn bị loại, bù câu khác", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("cum-tranh", JSON.stringify(["bình an cả năm"])));
+  await page.route("**/api/loi-chuc", (route) => {
+    const chu = ["Chúc anh bình an cả năm, bớt lo sổ sách.", "Cuối năm anh nhớ ghé nhà em ăn cơm.", "Cảm ơn anh đã kiên nhẫn chỉ em từng chút."];
+    const ds = chu.map((c, i) => ({ loai: "ban", id: `ai-${i + 1}`, the: "van-xuoi", chu: c, nguon: "ai" }));
+    return route.fulfill({ body: [...ds, { loai: "xong", nguon: "ai" }].map((s) => JSON.stringify(s)).join("\n") });
+  });
+  await page.goto(`/?m=${MA}`);
+  await page.getByLabel("Tên người nhận").fill("An");
+  await page.getByLabel("Kể một chuyện về người này").fill("Anh hay ở lại muộn chỉ em sửa từng cái báo cáo");
+  await nut(page, "Viết lời chúc").click();
+  await expect(the(page)).toHaveCount(3);
+  await expect(the(page).first()).toContainText("ghé nhà em ăn cơm");
+  await expect(page.getByText("bình an cả năm, bớt lo")).toHaveCount(0);
+  await expect(page.getByText("Câu viết sẵn", { exact: true })).toHaveCount(1);
+});
+
+test("giữ phím xóa tới khi ô trống: chép và viết lại đều dùng chữ trước khi sửa, không sót một chữ cái", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (s: string) => Promise.resolve(void (document.title = s)) } }),
+  );
+  await mo(page);
+  const goc = await the(page).nth(1).innerText();
+  await cum(page, "Năm nay nhớ ngủ đủ giấc").click();
+  await nut(page, "Sửa").click();
+  await oSua(page).fill("Em");
+  await oSua(page).press("End");
+  await oSua(page).press("Backspace");
+  await oSua(page).press("Backspace");
+  await expect(oSua(page)).toHaveValue("");
+  await page
+    .getByRole("listitem")
+    .filter({ has: oSua(page) })
+    .getByRole("button", { name: "Sao chép" })
+    .click();
+  await expect(page).toHaveTitle(goc);
+  await nut(page, "Viết lại").click();
+  await expect(the(page).first()).toContainText("Lần 2");
+  await expect(page.getByRole("region", { name: "Lời bạn đã sửa" })).toHaveCount(0);
+});
+
 test("cụm gạch lúc chưa điền tên, sau đó điền tên trùng thì vẫn được che", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("cum-tranh", JSON.stringify(["ghé nhà Trâm ăn cơm"])));
   const than = await mo(page, { ten: "Trâm" });
