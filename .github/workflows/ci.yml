@@ -166,6 +166,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run do:js
+      - run: npm run do:canh
+        if: ${{ !cancelled() }}
       - run: node scripts/do-lighthouse.mjs
         if: ${{ !cancelled() }}
       - name: Lưu báo cáo Lighthouse

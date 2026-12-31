@@ -89,10 +89,6 @@ export default function KetQua({ giau, dangSua, ban, lan, dangViet, cham, layCau
   if (giau) return null;
   return (
     <>
-      {/* Giữ chỗ sẵn khi đang chờ, để cảnh hiện ra không đẩy trang. */}
-      <div ref={khungCho} tabIndex={-1} className={`mx-auto max-w-2xl outline-none scroll-my-24 px-5 ${choBanDau ? "min-h-56" : ""}`}>
-        <KhungCho dangCho={choBanDau} chu="Ông đồ đang mài mực" />
-      </div>
       <p role="status" className="mx-auto max-w-2xl px-5 font-bold not-empty:pb-6">
         {!nhan.length && san.dangCho && "Đang lấy lời chúc…"}
         {!nhan.length && san.hong && "Chưa lấy được lời chúc. Bạn xem lại mạng rồi bấm lần nữa nha."}
@@ -110,26 +106,31 @@ export default function KetQua({ giau, dangSua, ban, lan, dangViet, cham, layCau
           </ul>
         </section>
       )}
-      {the.length > 0 && (
-        <section aria-labelledby="tua-ket-qua" className="mx-auto grid max-w-2xl gap-4 px-5 pb-8">
-          <h2 id="tua-ket-qua" ref={tua} tabIndex={-1} className="font-tua text-2xl font-extrabold text-do outline-none">
-            Lời chúc cho bạn chọn
-          </h2>
-          <div className="grid gap-1 text-sm text-mo empty:hidden">
-            <p>Chạm vào chỗ chưa ưng để sửa hoặc bỏ.</p>
-            {!coAi && <p>Đây là câu viết sẵn, chưa dựa vào chuyện bạn kể.</p>}
-            {ghiChu && <p>{ghiChu}</p>}
-            {coAi && daDoiXungHo && <p>Lời này viết theo cách xưng hô cũ. Bấm “Viết lời chúc” lần nữa để đổi.</p>}
-          </div>
-          <ul className="grid gap-4">
-            {the.map(({ id, laAi, chu }) => {
-              const ban = daSua.ban.find((b) => b.khoa === khoaCua(id));
-              const nhanThe = ban ? "Bạn đã sửa" : coAi && !laAi ? "Câu viết sẵn" : undefined;
-              return <TheLoiChuc key={khoaCua(id)} chu={ban?.chu ?? chu} nhan={nhanThe} sua={(moi) => sua(khoaCua(id), moi, chu)} gach={gach} />;
-            })}
-          </ul>
-        </section>
-      )}
+      {/* Cảnh chờ và lời chúc chung một ô: cảnh mờ đi phía sau trong lúc lời chúc hiện dần.
+          Giữ chỗ cho cảnh tới khi viết xong, để cảnh hiện ra hay mất đi đều không đẩy trang. */}
+      <div ref={khungCho} tabIndex={-1} className={`relative isolate mx-auto max-w-2xl scroll-my-24 outline-none ${dangViet || san.dangCho ? "min-h-80" : ""}`}>
+        <KhungCho dangCho={choBanDau} chu="Ông đồ đang mài mực" />
+        {the.length > 0 && (
+          <section aria-labelledby="tua-ket-qua" className="grid gap-4 px-5 pb-8 transition-opacity duration-600 ease-in-out starting:opacity-0">
+            <h2 id="tua-ket-qua" ref={tua} tabIndex={-1} className="font-tua text-2xl font-extrabold text-do outline-none">
+              Lời chúc cho bạn chọn
+            </h2>
+            <div className="grid gap-1 text-sm text-mo empty:hidden">
+              <p>Chạm vào chỗ chưa ưng để sửa hoặc bỏ.</p>
+              {!coAi && <p>Đây là câu viết sẵn, chưa dựa vào chuyện bạn kể.</p>}
+              {ghiChu && <p>{ghiChu}</p>}
+              {coAi && daDoiXungHo && <p>Lời này viết theo cách xưng hô cũ. Bấm “Viết lời chúc” lần nữa để đổi.</p>}
+            </div>
+            <ul className="grid gap-4">
+              {the.map(({ id, laAi, chu }) => {
+                const ban = daSua.ban.find((b) => b.khoa === khoaCua(id));
+                const nhanThe = ban ? "Bạn đã sửa" : coAi && !laAi ? "Câu viết sẵn" : undefined;
+                return <TheLoiChuc key={khoaCua(id)} chu={ban?.chu ?? chu} nhan={nhanThe} sua={(moi) => sua(khoaCua(id), moi, chu)} gach={gach} />;
+              })}
+            </ul>
+          </section>
+        )}
+      </div>
       <div className="mx-auto grid max-w-2xl justify-items-start gap-4 px-5 pb-8 empty:hidden">
         <p role="status" className="font-bold empty:absolute">
           {dangViet && nhan.length > 0 && "Đang viết thêm…"}

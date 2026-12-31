@@ -51,7 +51,7 @@ if (muc !== "fast") {
 }
 if (muc === "full") {
   dungNeuHong([await chay("build", "node_modules/next/dist/bin/next", "build")]);
-  dungNeuHong([await chay("dung lượng", "scripts/do-js.mjs")]);
+  dungNeuHong([await chay("dung lượng", "scripts/do-js.mjs"), await chay("cảnh ông đồ", "scripts/do-canh.mjs")]);
   // Đo tốc độ một mình, chạy chung với việc khác thì số bị xấu oan.
   dungNeuHong([await chay("tốc độ", "scripts/do-lighthouse.mjs")]);
   dungNeuHong([await chay("e2e", "scripts/e2e.mjs")]);

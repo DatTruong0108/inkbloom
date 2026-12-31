@@ -93,6 +93,42 @@ for (const mau of ["light", "dark"] as const)
     await kiemTiepCan(page);
   });
 
+test("lời chúc ra thì cảnh mờ dần phía sau, tiêu đề không nhảy chỗ", async ({ page }) => {
+  await moVaViet(page);
+  await expect(page.getByTestId("canh-cho").locator("svg")).toBeVisible();
+  await gui(page, BA[0]);
+  const y = await page.evaluate(async () => {
+    const ds: number[] = [];
+    const tu = performance.now();
+    while (performance.now() - tu < 900) {
+      await new Promise(requestAnimationFrame);
+      const tua = document.querySelector("#tua-ket-qua");
+      if (tua) ds.push(Math.round(tua.getBoundingClientRect().top + scrollY));
+    }
+    return ds;
+  });
+  expect(y.length).toBeGreaterThan(10);
+  expect(new Set(y).size).toBe(1);
+  await expect(page.getByTestId("canh-cho")).toHaveCount(0);
+});
+
+test("không tải được cảnh thì vẫn có dòng chữ và lời chúc", async ({ page }) => {
+  let daChan = 0;
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    const r = await route.fetch();
+    const chu = await r.text();
+    if (!chu.includes("@keyframes ong-do-")) return route.fulfill({ response: r, body: chu });
+    daChan++;
+    return route.abort();
+  });
+  await moVaViet(page);
+  await expect(status(page, "Ông đồ đang mài mực")).toBeVisible();
+  await gui(page, ...BA, XONG);
+  await expect(the(page)).toHaveCount(3);
+  expect(daChan).toBeGreaterThan(0);
+  expect(await (await page.request.get("/")).text()).not.toContain("@keyframes ong-do");
+});
+
 test("không request nào có tên người nhận, dù tên nằm trong chuyện hay ô xưng hô", async ({ page }) => {
   const gui: string[] = [];
   page.on("request", (r) => gui.push(decodeURIComponent(r.url()), r.postData() ?? "", JSON.stringify(r.headers())));

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import KhungCho from "../features/cho/KhungCho";
-import OngDo from "../features/cho/OngDo";
+import type { Viec } from "../features/cho/OngDo";
 
 const NUT = "min-h-12 rounded-lg border-2 border-muc px-4 font-bold outline-offset-2 focus-visible:outline-3 focus-visible:outline-do";
 const MAU = { "light dark": "Theo máy", light: "Sáng", dark: "Tối" };
@@ -10,22 +10,18 @@ const CHU = ["Ông đồ đang mài mực", "Đang soát vần"];
 
 // Giống luật prefers-reduced-motion trong globals.css, để thử mà không phải đổi cài đặt của máy.
 const CSS = `
-[data-giam] * { animation: none !important; transition: none !important; }
-@keyframes xem-thu-xoay { to { transform: rotate(1turn); } }
-.xem-thu-mau { animation: xem-thu-xoay 3s linear infinite; }`;
+[data-giam] * { animation: none !important; transition: none !important; }`;
 
-// Thêm hiệu ứng mới (G1-22, G1-23, ...) thì thêm một dòng ở đây.
-const HIEU_UNG: { ten: string; hinh?: React.ReactNode }[] = [
-  { ten: "Ông đồ mài mực", hinh: <OngDo /> },
-  { ten: "Ông đồ chấm bút", hinh: <OngDo tuThe="cham" /> },
-  { ten: "Ông đồ viết", hinh: <OngDo tuThe="viet" /> },
-  { ten: "Hình tạm đứng yên" },
-  { ten: "Ô xoay để thử việc dừng", hinh: <div className="xem-thu-mau m-6 size-28 rounded-2xl bg-dieu" /> },
+const CANH: { ten: string; viec: Viec }[] = [
+  { ten: "Ông đồ mài mực", viec: "mai" },
+  { ten: "Ông đồ chấm bút viết lại", viec: "viet" },
 ];
+const LOI_MAU = ["Lời chúc mẫu thứ nhất, hiện dần trong lúc cảnh mờ đi.", "Lời chúc mẫu thứ hai.", "Lời chúc mẫu thứ ba."];
 
-function ThuMot({ ten, hinh }: (typeof HIEU_UNG)[number]) {
+function ThuMot({ ten, viec: viecDau, giam }: (typeof CANH)[number] & { giam: boolean }) {
   const [dangCho, datDangCho] = useState(false);
-  const [viec, datViec] = useState(0);
+  const [chu, datChu] = useState(0);
+  const [viec, datViec] = useState(viecDau);
   const [hetGio, datHetGio] = useState<number | null>(null);
   useEffect(() => {
     if (!dangCho || hetGio === null) return;
@@ -34,7 +30,8 @@ function ThuMot({ ten, hinh }: (typeof HIEU_UNG)[number]) {
   }, [dangCho, hetGio]);
   const batDau = (ms: number | null) => {
     datHetGio(ms);
-    datViec(0);
+    datChu(0);
+    datViec(viecDau);
     datDangCho(true);
   };
   return (
@@ -49,16 +46,32 @@ function ThuMot({ ten, hinh }: (typeof HIEU_UNG)[number]) {
         <button type="button" onClick={() => (dangCho ? datDangCho(false) : batDau(null))} className={NUT}>
           {dangCho ? "Có kết quả" : "Chờ mãi"}
         </button>
-        <button type="button" onClick={() => datViec((v) => (v + 1) % CHU.length)} className={NUT}>
+        <button type="button" onClick={() => datChu((v) => (v + 1) % CHU.length)} className={NUT}>
           Đổi dòng chữ
         </button>
+        <button type="button" onClick={() => datViec((v) => (v === "mai" ? "viet" : "mai"))} className={NUT}>
+          Đổi cảnh
+        </button>
+        <button type="button" disabled={dangCho} onClick={() => batDau(2000)} className={`${NUT} disabled:border-ke disabled:text-mo`}>
+          Thử cảnh mờ, lời chúc hiện
+        </button>
       </div>
-      <div>
-        <KhungCho dangCho={dangCho} chu={CHU[viec]}>
-          {hinh}
-        </KhungCho>
-        {!dangCho && <p>Kết quả nằm ở đây, hiện ra ngay khi hết chờ.</p>}
+      {/* Giống ô trong KetQua.tsx */}
+      <div className={`relative isolate ${dangCho ? "min-h-80" : ""}`}>
+        {/* Nút giảm chuyển động ở trang này không đổi cài đặt của máy, nên phải tự chọn cảnh đứng yên được. */}
+        <KhungCho dangCho={dangCho} chu={CHU[chu]} viec={giam ? "mai" : viec} />
+        {!dangCho && (
+          <div className="grid gap-4 transition-opacity duration-600 ease-in-out starting:opacity-0">
+            <p>Kết quả nằm ở đây, hiện ra ngay khi hết chờ.</p>
+            {LOI_MAU.map((loi) => (
+              <p key={loi} className="min-h-24 rounded-2xl border-2 border-ke p-4">
+                {loi}
+              </p>
+            ))}
+          </div>
+        )}
       </div>
+      <p className="text-mo">Dòng này nằm dưới ô, không được nhảy lên khi cảnh tắt.</p>
     </section>
   );
 }
@@ -91,8 +104,8 @@ export default function XemThu() {
           ))}
         </div>
       </fieldset>
-      {HIEU_UNG.map((h) => (
-        <ThuMot key={h.ten} {...h} />
+      {CANH.map((c) => (
+        <ThuMot key={c.ten} {...c} giam={giam} />
       ))}
     </div>
   );

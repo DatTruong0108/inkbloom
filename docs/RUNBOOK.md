@@ -14,7 +14,7 @@ Mở terminal ở thư mục dự án rồi chép lệnh. Muốn dừng lệnh �
 | Kiểm code | [`npm run check:task`](#check) | Không |
 | Test giao diện | [`npm run e2e`](#e2e) | Không |
 | Xem thử hiệu ứng chờ | [`npm run dev`, mở `/xem-thu`](#xem-thu) | Không |
-| Đo dung lượng, tốc độ | [`npm run do:js`, `npm run do:lighthouse`](#do) | Không |
+| Đo dung lượng, tốc độ | [`npm run do:js`, `npm run do:canh`, `npm run do:lighthouse`](#do) | Không |
 
 ## Trước khi chạy lệnh có gọi Gemini
 
@@ -236,6 +236,8 @@ Chạy `npm run dev` rồi mở http://localhost:3000/xem-thu. Trang này chỉ 
 
 **Mở trên điện thoại:** điện thoại và máy tính cùng một Wi-Fi. Khi `npm run dev` chạy, terminal in dòng `Network: http://192.168...`. Mở địa chỉ đó trên điện thoại, thêm `/xem-thu` ở cuối.
 
+**Các nút:** “Chờ mãi” để xem cảnh chạy bao lâu tùy ý. “Thử cảnh mờ, lời chúc hiện” chờ 2 giây rồi cho cảnh mờ đi cùng lúc lời chúc hiện ra. “Đổi cảnh” chuyển giữa mài mực và viết.
+
 | Thấy | Nghĩa là | Làm gì |
 | --- | --- | --- |
 | Điện thoại không mở được trang | Tường lửa Windows chặn, hoặc khác Wi-Fi | Cho phép Node.js trong mạng riêng (Private) |
@@ -250,6 +252,7 @@ Chạy `npm run dev` rồi mở http://localhost:3000/xem-thu. Trang này chỉ 
 | Lệnh | Để làm gì |
 | --- | --- |
 | `npm run do:js` | Đo JavaScript lần đầu, tối đa 175 KB |
+| `npm run do:canh` | Đo cảnh ông đồ gồm hình, chuyển động và code, tối đa 12 KB nén. Chạy trong vài giây, không cần build |
 | `npm run do:lighthouse` | Lighthouse 3 lần, lấy trung vị. Báo cáo ở `bao-cao-lighthouse/` |
 
-Cả hai tự build trước nên mất vài phút. Khi đo tốc độ thì đừng chạy việc nặng khác.
+`do:js` và `do:lighthouse` tự build trước nên mất vài phút. Khi đo tốc độ thì đừng chạy việc nặng khác.

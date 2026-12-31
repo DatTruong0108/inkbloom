@@ -852,6 +852,7 @@
 
 **Ghi chú thực hiện (2026-12-30):**
 - **Cách dùng ở G1-19:** luôn đặt `<KhungCho dangCho chu />` trong trang, chỉ đổi `dangCho`. Hiện kết quả ngay bên dưới, không cần chờ khung chờ tắt.
+- **Đổi ở G1-22 (D-54):** `KhungCho` không nhận hình từ ngoài nữa mà nhận `viec`, và cảnh luôn mờ 600 ms thay cho “hiện ít nhất 500 ms”. Hai hình tạm ở `/xem-thu` đã bỏ.
 - **Khung chờ thu lại nằm sau kết quả** (`-z-10`). Khối cha có màu nền thì phải thêm `isolate`, không thì khung bị nền che mất.
 - **Hiệu ứng mới** chỉ dùng animation CSS thì tự dừng khi khuất. Thêm một dòng vào `HIEU_UNG` trong `XemThu.tsx` là có đủ nút thử.
 - **Thử bằng điện thoại:** `next.config.ts` cho phép địa chỉ mạng nội bộ của máy, chỉ khi chạy dev. Đã thử qua địa chỉ Wi-Fi bằng trình duyệt giả lập điện thoại, chưa thử trên máy thật.
@@ -946,37 +947,42 @@
 - [x] **Bước 1, hình tĩnh:** giống mẫu ở mặt tròn cười hiền, mắt cong, má hồng, tóc râu bạc, khăn đóng nhiều nếp, áo dài xanh chàm, nền tròn vàng nhạt, bàn gỗ, nghiên tròn, giấy đỏ, gác bút. Mài mực và chấm bút dùng chung một bàn tay. Tư thế viết có cánh tay riêng theo `3-viet.png`: khuỷu chống ra ngoài, thấy mu bàn tay, các ngón trước cán bút, ngón cái sau. Bút giống hệt bút lúc chấm
 - [x] Màu phẳng, không gradient, mỗi mảng lớn tối đa một mảng bóng, áo 2 đến 3 nếp. Nghiên luôn có mực. Một mẫu mai 5 cánh tròn lặp bằng `<use>`: 4 đến 5 bông đứng yên phía sau, 6 đến 8 cánh rời
 - [ ] Thứ tự lớp từ sau ra trước: nền tròn, hoa và cánh phía sau, thân, đầu và râu, bàn, giấy và nét mực, nghiên, tay áo, lòng bàn tay, bút hoặc thỏi mực, đầu ngón tay, cánh rơi phía trước. Riêng tư thế viết: tay áo, ngón cái, bút, mu bàn tay và các ngón. Cánh phía trước không bay qua mặt, tay, nghiên
-- [x] Hình tĩnh lúc viết: 3 nét ~ dài khoảng 1/3 bề ngang giấy, nằm thấp hơn bàn tay, không chạm tay còn lại. Hai nét trên đã xong, nét thứ ba viết dở, chỉ đầu ngòi chạm cuối nét đó. Tay và bút không che nét đã xong
 - [x] Bạn duyệt hình tĩnh ở bề ngang 160px và 320px, nền sáng và tối, trước khi làm bước 2
   - [x] Mài mực, chấm bút, số lượng hoa
   - [x] Tư thế viết, vẽ lại lần 2
-- [ ] **Bước 2, mài mực:** bàn tay và thỏi mực đi cùng nhau theo vòng tròn nhỏ, chân thỏi mực luôn trong lòng nghiên, cánh mai rơi nhẹ
-- [ ] **Bước 2, chấm bút viết lại:** chấm nghiên, nhấc lên, đưa sang giấy, viết 3 nét như dấu ~, rồi lặp lại. Nét hiện đúng lúc ngòi bút đi qua, ngòi luôn ở cuối nét đang viết, không dùng `stroke-dashoffset`
-- [ ] **Bước 2, đổi cánh tay:** chấm xong thì nhấc bút, đưa về phía giấy. Khi bút ở trên không, giữa nghiên và giấy, đổi sang cánh tay viết trong một khung hình, không mờ dần. Cây bút liền mạch, đúng cùng vị trí và góc nghiêng ở khung trước và sau khi đổi. Viết xong thì đổi ngược lại
-- [ ] Tay áo, bàn tay và bút không rời nhau ở bất kỳ khung hình nào. Hai tay không chạm nhau. Tay còn lại, đầu và thân đứng yên
-- [ ] Cả SVG, CSS và code của cảnh tối đa 12 KB nén. Vượt thì bỏ bớt nếp áo và bóng trước, không bớt khuôn mặt và bàn tay. Chỉ dùng `transform` và `opacity`
-- [ ] Giảm chuyển động: đứng yên ở tư thế mài mực, vẫn có chữ
+- [x] **Bước 2, mài mực:** dùng bản chuyển động chủ dự án đưa (D-54), 4 giây một chu kỳ gồm hai vòng mài. Thân ngả theo tay, đầu nghiêng theo thân. 7 cánh mai rơi chậm, 5 bông đứng yên
+- [x] **Bước 2, chấm bút viết lại:** 10 giây một vòng. Bắt đầu bằng giấy trống, chấm nghiên, sang giấy viết chữ “Xuân”, ngắm một nhịp rồi chữ mờ hết trong lúc tay về nghiên. Chữ viết xuôi theo phía ông đồ, người xem thấy ngược là đúng ý. Mỗi chấm mực hiện khi ngòi đi qua, cách ngòi không quá 2 đơn vị
+- [x] **Bước 2, cánh tay:** bắp tay, khuỷu, cẳng tay, miệng tay áo nối nhau. Vai gắn thân và bàn tay gắn cổ tay lệch không quá 0,5 đơn vị, chỗ nối hở không quá 3, đo cả giữa hai mốc. Bàn tay lật quanh cán bút lúc bút ở trên không
+- [x] Mọi nơi hiện cảnh chờ dùng `CanhCho` qua `KhungCho`. Hết chờ thì cảnh mờ 0,6 giây rồi gỡ, lời chúc hiện dần cùng lúc trong cùng ô, trang không nhảy. Đang mờ mà bị khuất vẫn gỡ được
+- [x] Cả SVG, CSS và code của cảnh tối đa 12 KB nén. Vượt thì bỏ bớt nếp áo và bóng trước, không bớt khuôn mặt và bàn tay. Hiện 10,9 KB. Chỉ dùng `transform` và `opacity`
+- [x] Giảm chuyển động: đứng yên ở tư thế mài mực, vẫn có chữ
+- [x] Cảnh tải riêng lúc trình duyệt rảnh, không nằm trong HTML từ server và không tính vào JavaScript lần đầu. Không tải được thì vẫn còn dòng chữ
 - [ ] [TẠM HOÃN] Nhà có tang: không hoa rơi, nét mực chậm, nền trầm
 
 **Verification:**
-- [ ] `npm run do:canh` in dung lượng và báo lỗi khi vượt 12 KB
-- [ ] Tests pass: `npm run e2e -- --project=xem-thu`, kiểm giảm chuyển động và dừng khi khuất. Test chạy trên dev, vì `/xem-thu` không có ở production
-- [ ] Chụp ít nhất 8 thời điểm của mỗi cảnh, tự kiểm chồng lớp trước khi đưa bạn duyệt
+- [x] `npm run do:canh` in dung lượng và báo lỗi khi vượt 12 KB
+- [x] Tests pass: `npm run e2e -- --project=xem-thu`, kiểm giảm chuyển động và dừng khi khuất. Test chạy trên dev, vì `/xem-thu` không có ở production
+- [x] Chụp 8 thời điểm cảnh mài và 16 thời điểm cảnh viết để kiểm chồng lớp
 - [ ] Bạn duyệt cảnh ở `/xem-thu` trên điện thoại
 
 **Dependencies:** G1-21
 
 **Files likely touched:**
-- `src/app/features/cho/OngDo.tsx`, `ong-do.css`, `src/app/xem-thu/page.dev.tsx`, `scripts/do-js.mjs`
-- `e2e/xem-thu/chuyen-dong.spec.ts`
+- `src/app/features/cho/OngDo.tsx`, `ong-do-nhip.ts` (tính keyframes), `CanhCho.tsx`, `KhungCho.tsx`, `use-cho.ts`, `src/app/features/loi-chuc/KetQua.tsx`, `src/app/xem-thu/XemThu.tsx`, `scripts/do-canh.mjs`
+- `e2e/xem-thu/chuyen-dong.spec.ts`, `khung-cho.spec.ts`, `e2e/ai.spec.ts`
 
 **Estimated scope:** Medium, tách 2 commit: hình vẽ, rồi chuyển động
+
+**Ghi chú thực hiện (2026-12-31):**
+- **Lỗi còn trong `OngDo.tsx`, chờ bạn quyết:** tắt chuyển động thì cảnh `viet` mất bàn tay cầm bút. Hiện né bằng cách `KhungCho` luôn dùng cảnh `mai` khi máy bật giảm chuyển động. Dùng thẳng `CanhCho viec="viet"` ở chỗ khác thì vẫn gặp.
+- **Bản cũ có ba nét ~ và đổi tay trong một khung hình** đã bỏ hẳn, cả code lẫn test.
+- **Chưa thử trên iPhone thật.** `npm run e2e` có WebKit nhưng test của `/xem-thu` chỉ chạy bằng Chromium.
 
 ## Task G1-23: Nét mực nở hoa, giấy đỏ
 
 **Description:** Hiệu ứng khi từng bản sắp hiện và khi chuyển tab. Nét mực nối với hình bút lông trong logo.
 
-**Skill**: `frontend-ui-engineering`
+**Skill**: `frontend-ui-engineering`, `ui-ux-pro-max`
 
 **Acceptance criteria:**
 - [ ] Mỗi bản có một nét mực kéo qua rồi nở thành hoa. Chữ đọc được ngay, không chờ hết nét

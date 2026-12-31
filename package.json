@@ -14,6 +14,7 @@
     "test:phu": "vitest run --coverage",
     "e2e": "node scripts/e2e.mjs",
     "do:js": "npm run build && node scripts/do-js.mjs",
+    "do:canh": "node scripts/do-canh.mjs",
     "do:lighthouse": "npm run build && node scripts/do-lighthouse.mjs",
     "kiem-tra-key": "node --env-file=.env.local scripts/kiem-tra-key.mjs",
     "thu-tho": "node --env-file=.env.local scripts/thu-tho.mjs",

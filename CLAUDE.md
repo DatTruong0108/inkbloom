@@ -7,7 +7,7 @@ Web app Tết 2027 cho dưới 50 bạn bè và người thân, phi thương m�
 ## Lệnh
 - `npm run dev`, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`
 - `npm run check:fast`: typecheck, lint, format, phần sàn. `check:task`: thêm unit test. `check:full`: thêm độ phủ `src/lib`, build, dung lượng, tốc độ và e2e
-- `npm run do:js`: đo JavaScript lần đầu. `npm run do:lighthouse`: đo tốc độ, lấy trung vị
+- `npm run do:js`: đo JavaScript lần đầu. `npm run do:canh`: đo dung lượng cảnh ông đồ. `npm run do:lighthouse`: đo tốc độ, lấy trung vị
 - `npm run e2e -- <tên>`: test giao diện. Import `test` từ `e2e/ho-tro.ts`, không lấy thẳng từ Playwright, để luôn chặn mạng ngoài
 - `npm run format`: sửa format. Không format `src/data` và file `.md`
 - `npm run kiem-tra-key`: xem key Gemini dùng được model nào
@@ -38,7 +38,7 @@ Quy định này thay cho hướng dẫn chung về việc chạy `code-reviewer
 - `src/app/server/goi-ai.ts`: gọi Gemini, tự sang model kế tiếp theo hai danh sách nhanh và mạnh. File duy nhất trong app được dùng `@google/genai`
 - `src/lib/ten-nguoi.ts`: che tên người nhận trước khi gửi, thay `{ten}` sau khi nhận. `src/lib/doc-su-kien.ts` + `src/app/features/loi-chuc/use-loi-chuc.ts`: gọi `/api/loi-chuc` từ trình duyệt, hủy được, thiếu thì bù câu viết sẵn
 - `src/lib/tach-cum.ts`: tách lời chúc thành cụm để chạm, danh sách cụm tránh. `src/app/components/BanPhim.tsx`: lo bàn phím ảo
-- `src/app/features/cho/KhungCho.tsx` + `use-cho.ts`: khung chung cho mọi hiệu ứng chờ, lo việc khi nào hiện, khi nào dừng, đọc gì. Hiệu ứng mới thì thêm vào trang `/xem-thu` (chỉ có ở dev)
+- `src/app/features/cho/KhungCho.tsx` + `use-cho.ts`: khung chung cho cảnh chờ, lo khi nào hiện, khi nào dừng, đọc gì, tải cảnh lúc rảnh. Nơi cần cảnh chờ thì đặt `KhungCho` chung ô `relative isolate` với kết quả. `CanhCho.tsx` lo mờ dần và đổi cảnh, `OngDo.tsx` + `ong-do-nhip.ts` là hình và nhịp, không dùng thẳng (D-54). Xem thử ở `/xem-thu` (chỉ có ở dev)
 - `src/lib/thiep.ts` + `src/app/thiep/[ma]/anh/route.tsx`: thiệp nén trong link, vẽ PNG 1080×1920
 
 ## Luật không được phá

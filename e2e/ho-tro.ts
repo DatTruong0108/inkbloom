@@ -28,6 +28,8 @@ export const test = goc.extend<{ canhGac: void }>({
 
 /** Chạy mọi luật của axe, gồm cả nhóm khuyến nghị. Chỉ in luật và phần tử để dễ đọc. */
 export async function kiemTiepCan(page: Page) {
+  // Chữ đang hiện dần thì axe đo ra độ tương phản của lúc dở dang, nên chờ xong đã.
+  await page.waitForFunction(() => !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState === "running"));
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 }
