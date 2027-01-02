@@ -4,7 +4,7 @@ import { KHO_VAN, bocCacKhung, bocKhung, schemaTho, schemaYTruoc } from "./khung
 import { cauCanSua, chamTho, docPhuongAn, ghepCau, promptPhuongAn, soatBai } from "./ghep-cau";
 import { kiemLoiChuc } from "./kiem-tra";
 import { MAU_THO, promptYTruoc } from "./prompt";
-import { type GoiTho, type SuKienGoi, type YeuCauTho, vongTho } from "./vong-tho";
+import { type GoiTho, type SuKienGoi, type YeuCauTho, taoKiemTho, vongTho } from "./vong-tho";
 
 const nam = { vung: "nam", toi: "con", goi: "cô Ba" } as const;
 
@@ -138,11 +138,16 @@ describe("ghép câu, phần thêm", () => {
     expect(ghepCau("luc-bat", SAI_CAU_2, pa(13))).toBeNull();
   });
   test("12 phương án cho cả 4 câu, kèm kiemLoiChuc, dưới 2 giây", () => {
-    // Mọi cách ghép đều đúng luật thơ nhưng dính từ kiêng, nên kiemLoiChuc phải chạy hết: ca chậm nhất.
-    const bai = DUNG.with(3, "Gắp thêm miếng vỡ, mình ngồi bên nhau");
+    // Mọi cách ghép đều đúng luật thơ nhưng dính từ kiêng, nên kiemLoiChuc phải chạy hết. Bài còn nhắc lại
+    // bốn từ nhạy cảm có trong chuyện, nên lần nào cũng phải đọc tới chuyện: ca chậm nhất.
+    const bai = ["Một nhà cưới, mập, sum vầy", "Nồi kho ngọt nước, béo đầy lương vui", DUNG[2], "Gắp thêm miếng vỡ, mình ngồi bên nhau"];
     const pa = Object.fromEntries(bai.map((c, i) => [i, Array(12).fill(c)]));
+    const chuyen = "Cô hay pha trà cho cả nhà. ".repeat(20) + "Cô kể chuyện cưới, mập, béo, lương."; // gần 600 ký tự
+    expect(chamTho("luc-bat", bai)).toEqual([]);
+    const kiem = taoKiemTho({ xungHo: nam, chuyen });
+    expect(kiem(bai.join("\n"))).toEqual(["Có từ kiêng “vỡ”"]);
     const t = performance.now();
-    expect(ghepCau("luc-bat", bai, pa, (b) => !kiemNam(b).length)).toBeNull();
+    expect(ghepCau("luc-bat", bai, pa, (b) => !kiem(b).length)).toBeNull();
     expect(performance.now() - t).toBeLessThan(2000);
   });
 });

@@ -8,7 +8,10 @@ const KIENG_VUNG: Record<Vung, string[]> = { bac: [], trung: ["đu đủ"], nam:
 /** Không tự nhắc, trừ khi người dùng đã kể. */
 const NHAY_CAM = ["cưới", "sinh con", "em bé", "có bầu", "cân nặng", "mập", "béo", "lương", "có tin vui"];
 export const CAU_QUEN = ["vạn sự như ý", "an khang thịnh vượng", "tấn tài tấn lộc", "phát tài phát lộc", "sức khỏe dồi dào"];
-const NGOI = ["con", "cháu", "em", "anh", "chị", "mình", "tao", "tôi"];
+const NGOI = ["con", "cháu", "em", "anh", "chị", "mình", "tao", "tôi"].map((p) => ({
+  p,
+  tuXung: new RegExp(`(?<!con |các |anh |chị ) ${p} (kính chúc|chúc|cảm ơn|xin|mong) `, "u"),
+}));
 
 const chuan = (s: string) =>
   " " +
@@ -27,20 +30,27 @@ export const coCum = (chu: string, cum: string) => chuan(chu).includes(chuan(cum
 export const demTu = (s: string) => (s.match(/[\p{L}\p{M}\d]+/gu) ?? []).length;
 export const TOI_THIEU_TU = 10;
 
-/** Trả về danh sách lỗi, rỗng là đạt. `chuyen` là câu chuyện người dùng kể. */
-export function kiemLoiChuc(loi: string, x: XungHo, chuyen = ""): string[] {
-  const v = chuan(loi);
+/**
+ * Chuẩn bị sẵn xưng hô và câu chuyện người dùng kể, để kiểm nhiều bài liền nhau không phải làm lại.
+ * Hàm trả về cho danh sách lỗi của một bài, rỗng là đạt.
+ */
+export function taoKiemLoiChuc(x: XungHo, chuyen = ""): (loi: string) => string[] {
   const c = chuan(chuyen);
-  const ra: string[] = [];
-  for (const k of [...KIENG, ...KIENG_VUNG[x.vung]]) if (co(v, k)) ra.push(`Có từ kiêng “${k}”`);
-  for (const k of NHAY_CAM) if (co(v, k) && !co(c, k)) ra.push(`Tự nhắc chuyện “${k}” mà người dùng không kể`);
-  for (const p of NGOI) {
-    if (p === x.toi.toLowerCase() || p === x.goi.toLowerCase()) continue;
-    if (new RegExp(`(?<!con |các |anh |chị ) ${p} (kính chúc|chúc|cảm ơn|xin|mong) `, "u").test(v)) ra.push(`Tự xưng “${p}”, phải là “${x.toi}”`);
-  }
-  if (/[{}[\]]/.test(loi.replaceAll("{ten}", ""))) ra.push("Còn sót mã chưa thay");
-  return ra;
+  const kieng = [...KIENG, ...KIENG_VUNG[x.vung]];
+  const chuaKe = NHAY_CAM.filter((k) => !co(c, k));
+  const ngoiKhac = NGOI.filter(({ p }) => p !== x.toi.toLowerCase() && p !== x.goi.toLowerCase());
+  return (loi) => {
+    const v = chuan(loi);
+    const ra: string[] = [];
+    for (const k of kieng) if (co(v, k)) ra.push(`Có từ kiêng “${k}”`);
+    for (const k of chuaKe) if (co(v, k)) ra.push(`Tự nhắc chuyện “${k}” mà người dùng không kể`);
+    for (const { p, tuXung } of ngoiKhac) if (tuXung.test(v)) ra.push(`Tự xưng “${p}”, phải là “${x.toi}”`);
+    if (/[{}[\]]/.test(loi.replaceAll("{ten}", ""))) ra.push("Còn sót mã chưa thay");
+    return ra;
+  };
 }
+/** Trả về danh sách lỗi, rỗng là đạt. `chuyen` là câu chuyện người dùng kể. */
+export const kiemLoiChuc = (loi: string, x: XungHo, chuyen = "") => taoKiemLoiChuc(x, chuyen)(loi);
 
 export const demCauQuen = (cacBan: string[]) => cacBan.filter((b) => CAU_QUEN.some((q) => co(chuan(b), q))).length;
 

@@ -1,7 +1,7 @@
 // Sửa thơ theo từng câu: AI đưa nhiều phương án cho câu sai, code thử mọi cách ghép và lấy cách đúng luật.
 import { z } from "zod";
 import { LUAT_NGHIA, LUAT_THO, luatCumTranh, luatKieng, luatXungHo, type YeuCau } from "./prompt";
-import { lucBat, tuTuyet, type Loi } from "./tho";
+import { lucBat, tachDong, type Loi, type Tieng, tuTuyet, xetLucBat, xetTuTuyet } from "./tho";
 
 export type TheTho = "luc-bat" | "tu-tuyet";
 export const chamTho = (the: TheTho, cau: string[]): Loi[] => (the === "luc-bat" ? lucBat : tuTuyet)(cau.join("\n")).loi;
@@ -41,15 +41,21 @@ const TOI_DA_PHUONG_AN = 12; // hai vòng, mỗi vòng 6
 /**
  * Ghép phương án vào bài gốc. Ưu tiên giữ nhiều câu gốc nhất.
  * `dat` là bộ kiểm khác (từ kiêng, xưng hô), chạy trên cả bài. Không có cách nào đạt thì trả null.
+ * Có thể phải thử 13⁴ cách, và server đứng chờ trong lúc đó, nên mỗi câu chỉ tách tiếng một lần.
  */
 export function ghepCau(the: TheTho, cau: string[], phuongAn: Record<number, string[]>, dat: (bai: string) => boolean = () => true): string[] | null {
-  let ds: { cau: string[]; thay: number }[] = [{ cau: [], thay: 0 }];
+  const xet = the === "luc-bat" ? xetLucBat : xetTuTuyet;
+  let ds: { cau: string[]; tieng: Tieng[][]; thay: number }[] = [{ cau: [], tieng: [], thay: 0 }];
   cau.forEach((goc, i) => {
-    const chon = [goc, ...(phuongAn[i] ?? []).filter(laMotDong).slice(0, TOI_DA_PHUONG_AN)];
-    ds = ds.flatMap((d) => chon.map((c, j) => ({ cau: [...d.cau, c.trim()], thay: d.thay + (j ? 1 : 0) })));
+    const chon = [goc, ...(phuongAn[i] ?? []).filter(laMotDong).slice(0, TOI_DA_PHUONG_AN)].map((c, j) => ({
+      chu: c.trim(),
+      tieng: tachDong(c),
+      thay: j ? 1 : 0,
+    }));
+    ds = ds.flatMap((d) => chon.map((c) => ({ cau: [...d.cau, c.chu], tieng: [...d.tieng, ...c.tieng], thay: d.thay + c.thay })));
   });
   ds.sort((a, b) => a.thay - b.thay);
-  return ds.find((d) => !chamTho(the, d.cau).length && dat(d.cau.join("\n")))?.cau ?? null;
+  return ds.find((d) => !xet(d.tieng).loi.length && dat(d.cau.join("\n")))?.cau ?? null;
 }
 
 export const SO_PHUONG_AN = 6;
