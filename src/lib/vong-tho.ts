@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { type BaiSua, type KiemChu, type TheTho, docPhuongAn, ghepCau, laMotDong, promptPhuongAn, schemaPhuongAn, soatBai } from "./ghep-cau";
 import { bocCacKhung, bocKhung, moTaKhung, moTaYTruoc, schemaTho, schemaThoThuong, schemaYTruoc } from "./khung-van";
-import { kiemLoiChuc } from "./kiem-tra";
+import { taoKiemLoiChuc } from "./kiem-tra";
 import { type CongThuc, type YeuCau, SO_BAI_THO, promptLoiChuc, promptYTruoc } from "./prompt";
 
 export const TOI_DA_LUOT = 3;
@@ -56,13 +56,11 @@ export const docBai = (json: unknown) =>
     .slice(0, SO_BAI_THO);
 
 /** Kiểm từ kiêng và xưng hô cho thơ. */
-export const taoKiemTho =
-  (y: Pick<YeuCauTho, "xungHo" | "chuyen">): KiemChu =>
-  (chu) => [
-    ...kiemLoiChuc(chu, y.xungHo, y.chuyen),
-    // Tên thật có thể nhiều tiếng và khác thanh, thay vào là thơ sai luật.
-    ...(chu.includes("{ten}") ? ["Không dùng mã {ten} trong thơ"] : []),
-  ];
+export const taoKiemTho = (y: Pick<YeuCauTho, "xungHo" | "chuyen">): KiemChu => {
+  const kiem = taoKiemLoiChuc(y.xungHo, y.chuyen);
+  // Tên thật có thể nhiều tiếng và khác thanh, thay vào là thơ sai luật.
+  return (chu) => [...kiem(chu), ...(chu.includes("{ten}") ? ["Không dùng mã {ten} trong thơ"] : [])];
+};
 
 const deBai = (y: YeuCauTho, congThuc: CongThuc, kieu: CachViet["kieu"]) => {
   if (kieu === "y-truoc") {

@@ -36,7 +36,8 @@ function nhomVan(van: string): string {
 
 export const hiepVan = (a: Tieng, b: Tieng) => a.van === b.van || nhomVan(a.van) === nhomVan(b.van);
 
-const tachDong = (tho: string) =>
+/** Phần tốn thời gian nhất khi chấm. Chấm nhiều cách ghép từ cùng vài câu thì tách mỗi câu một lần, như ghepCau. */
+export const tachDong = (tho: string) =>
   tho
     .split("\n")
     .map((d) => d.match(/[\p{L}\p{M}]+/gu) ?? [])
@@ -52,8 +53,8 @@ function xetVan(loi: Loi[], a: Tieng | undefined, b: Tieng | undefined, i: numbe
   if (a && b && !hiepVan(a, b)) loi.push({ dong: i, tieng: viTri, vi: `Câu ${i + 1}, tiếng ${viTri} “${b.chu}” không vần với “${a.chu}”` });
 }
 
-export function lucBat(tho: string): KetQua {
-  const D = tachDong(tho);
+export const lucBat = (tho: string): KetQua => xetLucBat(tachDong(tho));
+export function xetLucBat(D: Tieng[][]): KetQua {
   const loi: Loi[] = [];
   if (D.length < 2 || D.length % 2) loi.push({ dong: D.length - 1, tieng: 0, vi: "Số câu phải chẵn: một câu 6 rồi một câu 8" });
   D.forEach((d, i) => {
@@ -79,8 +80,8 @@ export function lucBat(tho: string): KetQua {
   return { dong: D, loi };
 }
 
-export function tuTuyet(tho: string): KetQua {
-  const D = tachDong(tho);
+export const tuTuyet = (tho: string): KetQua => xetTuTuyet(tachDong(tho));
+export function xetTuTuyet(D: Tieng[][]): KetQua {
   const loi: Loi[] = [];
   if (D.length !== 4) loi.push({ dong: D.length - 1, tieng: 0, vi: `Bài có ${D.length} câu, cần 4` });
   D.forEach((d, i) => d.length !== 7 && loi.push({ dong: i, tieng: 0, vi: `Câu ${i + 1} có ${d.length} tiếng, cần 7` }));
