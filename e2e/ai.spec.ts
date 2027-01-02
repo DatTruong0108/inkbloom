@@ -131,6 +131,8 @@ test("bản nào ra thì chạy nét mực của thẻ đó, không vẽ lại t
 });
 
 test("không tải được cảnh thì vẫn có dòng chữ và lời chúc", async ({ page }) => {
+  // Tắt lượt tải trước lúc rảnh, để lần hỏng đếm được là lần tải sau khi bấm viết. Chỉ lần đó mới có thể làm sập trang.
+  await page.addInitScript(() => Object.assign(window, { requestIdleCallback: () => 0, cancelIdleCallback: () => {} }));
   let daChan = 0;
   await page.route("**/_next/static/**/*.js*", async (route) => {
     const r = await route.fetch();
@@ -141,9 +143,12 @@ test("không tải được cảnh thì vẫn có dòng chữ và lời chúc", 
   });
   await moVaViet(page);
   await expect(status(page, "Ông đồ đang mài mực")).toBeVisible();
+  // Chờ cảnh hỏng thật rồi mới gửi lời chúc, không thì máy chậm sẽ kiểm trang lúc cảnh chưa hỏng.
+  await expect(() => expect(daChan).toBeGreaterThan(0)).toPass({ timeout: 5000 });
+  await page.waitForTimeout(500); // trang có sập thì sập sau khi file hỏng một chút, kiểm ngay sẽ không thấy
+  await expect(status(page, "Ông đồ đang mài mực")).toBeVisible();
   await gui(page, ...BA, XONG);
   await expect(the(page)).toHaveCount(3);
-  expect(daChan).toBeGreaterThan(0);
   expect(await (await page.request.get("/")).text()).not.toContain("@keyframes ong-do");
   await page.unrouteAll({ behavior: "ignoreErrors" }); // file tải trước có thể còn dở khi test kết thúc
 });
