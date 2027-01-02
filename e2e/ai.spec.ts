@@ -143,7 +143,8 @@ test("không tải được cảnh thì vẫn có dòng chữ và lời chúc", 
   await expect(status(page, "Ông đồ đang mài mực")).toBeVisible();
   await gui(page, ...BA, XONG);
   await expect(the(page)).toHaveCount(3);
-  expect(daChan).toBeGreaterThan(0);
+  // Lời chúc có thể ra trước khi file cảnh tải xong, nên chờ chứ không đếm một lần.
+  await expect(() => expect(daChan).toBeGreaterThan(0)).toPass({ timeout: 5000 });
   expect(await (await page.request.get("/")).text()).not.toContain("@keyframes ong-do");
   await page.unrouteAll({ behavior: "ignoreErrors" }); // file tải trước có thể còn dở khi test kết thúc
 });
