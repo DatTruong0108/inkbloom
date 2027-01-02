@@ -14,6 +14,10 @@ const CHU_AI = "chữ AI vừa viết";
 const KEY = "khoa-gia";
 const DANG = { type: "object", properties: { ban: { type: "array", items: { type: "string" } } }, required: ["ban"] };
 
+// Máy CI có lúc khựng vài trăm ms. Việc phải kịp trước hạn thì cần dư nhiều, nên đừng rút ngắn hai số này.
+const DOI_MODEL = 800;
+const CHAM = 1200; // dài hơn DOI_MODEL
+
 // Máy chủ giả đứng thay Gemini. Mỗi model một cách trả lời.
 type Than = { contents: unknown; generationConfig: Record<string, unknown> };
 type YeuCauNhan = { model: string; than: Than; dut: Promise<void> };
@@ -228,7 +232,7 @@ describe("tạm nghỉ sau khi 429", () => {
   });
 
   test("lượt bắt đầu trước lần 429 mà chạy xong sau thì không xóa thời gian nghỉ", async () => {
-    traLoi[CHINH] = (res) => void setTimeout(() => tot(res), 500);
+    traLoi[CHINH] = (res) => void setTimeout(() => tot(res), CHAM);
     const chayTruoc = chay();
     await vi.waitFor(() => expect(model()).toEqual([CHINH]));
     traLoi[CHINH] = loi(429);
@@ -241,7 +245,7 @@ describe("tạm nghỉ sau khi 429", () => {
     await goi();
     lech = 1.1 * PHUT;
     nhan = [];
-    traLoi[CHINH] = (res) => void setTimeout(() => tot(res), 500);
+    traLoi[CHINH] = (res) => void setTimeout(() => tot(res), CHAM);
     const chayTruoc = chay();
     await vi.waitFor(() => expect(model()).toEqual([CHINH]));
     traLoi[CHINH] = loi(429);
@@ -256,7 +260,7 @@ describe("tạm nghỉ sau khi 429", () => {
 
   test("model kế vừa bị request khác làm hết lượt thì bỏ qua", async () => {
     vi.stubEnv("GEMINI_MODEL_MANH", FLASH);
-    traLoi[CHINH] = (res) => void setTimeout(() => loi(500)(res), 500);
+    traLoi[CHINH] = (res) => void setTimeout(() => loi(500)(res), CHAM);
     traLoi[DU_PHONG] = loi(429);
     const dangCho = chay();
     await chay({ chiModel: DU_PHONG });
@@ -289,7 +293,7 @@ describe("tạm nghỉ sau khi 429", () => {
 test("chỉ đổi vì chậm một lần, model sau được chạy tới hạn tổng", async () => {
   vi.stubEnv("GEMINI_MODEL_MANH", FLASH);
   traLoi[CHINH] = traLoi[DU_PHONG] = treo;
-  const r = await chay({ han: { doiModel: 300, tong: 1200 } });
+  const r = await chay({ han: { doiModel: DOI_MODEL, tong: 1800 } });
   expect(r.hong).toMatchObject({ ma: "QUA_HAN", model: DU_PHONG });
   expect(model()).toEqual([CHINH, DU_PHONG]);
 });
@@ -298,7 +302,7 @@ test("429 không tính là đổi vì chậm", async () => {
   vi.stubEnv("GEMINI_MODEL_MANH", FLASH);
   traLoi[CHINH] = loi(429);
   traLoi[DU_PHONG] = treo;
-  const r = await chay({ han: { doiModel: 300, tong: 4000 } });
+  const r = await chay({ han: { doiModel: DOI_MODEL, tong: 4000 } });
   expect(r).toMatchObject({ batDau: [CHINH, DU_PHONG, FLASH], hong: undefined });
   expect(hetLuot).toEqual([CHINH]);
 });
@@ -341,7 +345,7 @@ test("phần suy nghĩ không lẫn vào chữ trả ra", async () => {
 
 test("quá hạn đổi model mà chưa có chữ thì hủy model chính rồi sang dự phòng", async () => {
   traLoi[CHINH] = treo;
-  const r = await chay({ han: { doiModel: 300, tong: 4000 } });
+  const r = await chay({ han: { doiModel: DOI_MODEL, tong: 4000 } });
   expect(r).toMatchObject({ batDau: [CHINH, DU_PHONG], hong: undefined });
   await nhan[0].dut;
 });
@@ -349,26 +353,26 @@ test("quá hạn đổi model mà chưa có chữ thì hủy model chính rồi 
 test("có chữ rồi thì hạn đổi model không cắt ngang", async () => {
   traLoi[CHINH] = (res) => {
     mo(res).write(manh("{"));
-    setTimeout(() => res.end(manh("}", "STOP")), 800);
+    setTimeout(() => res.end(manh("}", "STOP")), CHAM);
   };
-  expect(await chay({ han: { doiModel: 300, tong: 4000 } })).toMatchObject({ batDau: [CHINH], chu: "{}" });
+  expect(await chay({ han: { doiModel: DOI_MODEL, tong: 4000 } })).toMatchObject({ batDau: [CHINH], chu: "{}" });
 });
 
 test("có chữ mà chưa có bản đạt thì vẫn đổi model", async () => {
   traLoi[CHINH] = viet1ManhRoiTreo;
-  expect((await chay({ han: { doiModel: 300, tong: 4000 }, coBanDat: () => false })).batDau).toEqual([CHINH, DU_PHONG]);
+  expect((await chay({ han: { doiModel: DOI_MODEL, tong: 4000 }, coBanDat: () => false })).batDau).toEqual([CHINH, DU_PHONG]);
 });
 
 test("đã có bản đạt thì ở lại model chính, dù chưa thấy chữ mới", async () => {
-  traLoi[CHINH] = (res) => void setTimeout(() => tot(res), 600);
-  const r = await chay({ han: { doiModel: 300, tong: 4000 }, coBanDat: () => true });
+  traLoi[CHINH] = (res) => void setTimeout(() => tot(res), CHAM);
+  const r = await chay({ han: { doiModel: DOI_MODEL, tong: 4000 }, coBanDat: () => true });
   expect(r).toEqual({ batDau: [CHINH], chu: '{"ban":["a"]}', hong: undefined });
   expect(model()).toEqual([CHINH]);
 });
 
 test("hết hạn tổng thì dừng hẳn, không gọi dự phòng", async () => {
   traLoi[CHINH] = treo;
-  const r = await chay({ han: { tong: 300 } });
+  const r = await chay({ han: { tong: 800 } });
   expect(r.hong).toMatchObject({ ma: "QUA_HAN", model: CHINH });
   expect(model()).toEqual([CHINH]);
   await nhan[0].dut;
@@ -377,20 +381,20 @@ test("hết hạn tổng thì dừng hẳn, không gọi dự phòng", async () 
 test("hạn tổng tính chung cho cả hai model", async () => {
   traLoi = { [CHINH]: treo, [DU_PHONG]: treo };
   const batDau = Date.now();
-  const r = await chay({ han: { doiModel: 500, tong: 1000 } });
+  const r = await chay({ han: { doiModel: DOI_MODEL, tong: 2 * DOI_MODEL } });
   expect(r.hong).toMatchObject({ ma: "QUA_HAN", model: DU_PHONG });
-  expect(Date.now() - batDau).toBeLessThan(1400);
+  expect(Date.now() - batDau).toBeLessThan(2.8 * DOI_MODEL); // tính riêng thì mất ít nhất 3 lần
 });
 
 test("không có dự phòng thì hạn đổi model không cắt model chính", async () => {
-  traLoi[CHINH] = (res) => void setTimeout(() => tot(res), 600);
-  expect((await chay({ chiModel: CHINH, han: { doiModel: 300, tong: 4000 } })).hong).toBeUndefined();
+  traLoi[CHINH] = (res) => void setTimeout(() => tot(res), CHAM);
+  expect((await chay({ chiModel: CHINH, han: { doiModel: DOI_MODEL, tong: 4000 } })).hong).toBeUndefined();
 });
 
 test("model kế vừa bị request khác làm hết lượt thì hạn đổi model không cắt model đang chạy", async () => {
-  traLoi[CHINH] = (res) => void setTimeout(() => tot(res), 600);
+  traLoi[CHINH] = (res) => void setTimeout(() => tot(res), CHAM);
   traLoi[DU_PHONG] = loi(429);
-  const dangCho = chay({ han: { doiModel: 300, tong: 4000 } });
+  const dangCho = chay({ han: { doiModel: DOI_MODEL, tong: 4000 } });
   await chay({ chiModel: DU_PHONG });
   expect(await dangCho).toEqual({ batDau: [CHINH], chu: '{"ban":["a"]}', hong: undefined });
 });
